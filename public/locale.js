@@ -39,10 +39,12 @@ window.Loc = (() => {
     try { return Intl.getCanonicalLocales(l)[0]; } catch (e) { return 'en'; }
   }
   const cache = new Map();
-  function money(n, cur, loc) {
-    const k = cur + '|' + loc; let f = cache.get(k);
-    if (!f) { try { f = new Intl.NumberFormat(loc, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol' }); } catch (e) { try { f = new Intl.NumberFormat(loc, { style: 'currency', currency: cur }); } catch (e2) { f = { format: x => cur + ' ' + x.toFixed(2) }; } } cache.set(k, f); }
-    return f.format(n);
+  function money(n, cur, loc, sign) {
+    const k = cur + '|' + loc + '|' + (sign ? 1 : 0); let f = cache.get(k);
+    const sd = sign ? { signDisplay: 'exceptZero' } : {};
+    if (!f) { try { f = new Intl.NumberFormat(loc, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', ...sd }); } catch (e) { try { f = new Intl.NumberFormat(loc, { style: 'currency', currency: cur, ...sd }); } catch (e2) { f = { format: x => (sign && x > 0 ? '+' : '') + cur + ' ' + x.toFixed(2) }; } } cache.set(k, f); }
+    /* Use a true minus sign where the locale writes a plain hyphen, and keep the locale's own order so right-to-left languages read correctly. */
+    return f.format(n === 0 ? 0 : n).replace(/-/g, '\u2212');
   }
   function number(n, loc) { const k = 'n|' + loc; let f = cache.get(k); if (!f) { try { f = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }); } catch (e) { f = new Intl.NumberFormat('en'); } cache.set(k, f); } return f.format(n); }
   function currencyName(code, loc) { try { return new Intl.DisplayNames([loc], { type: 'currency' }).of(code) || code; } catch (e) { return code; } }
