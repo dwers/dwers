@@ -19,6 +19,7 @@ window.ICONS = {
   chev: '<path d="m6 9 6 6 6-6"/>',
   right: '<path d="m9 6 6 6-6 6"/>',
   dl: '<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',
+  cloud: '<path d="M7 18h10.5a4.5 4.5 0 0 0 .7-8.95A6 6 0 0 0 6.6 8.2 4.9 4.9 0 0 0 7 18z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v12H4Z"/><circle cx="12" cy="13" r="3.5"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',

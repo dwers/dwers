@@ -471,5 +471,20 @@
 "{n} repeats added.": "{n} دہرائے گئے اندراج شامل ہوئے۔",
 "{n} returns money": "{n} رقم واپس کریں گے",
 "{n} says you gave a loan": "{n} کہتے ہیں آپ نے قرض دیا",
-"{n} waiting for your answer": "{n} آپ کے جواب کے منتظر"
+"{n} waiting for your answer": "{n} آپ کے جواب کے منتظر",
+"Google Drive backup": "گوگل ڈرائیو بیک اپ",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "آپ کی گوگل ڈرائیو کے ایک نجی Dwers فولڈر میں محفوظ۔ اسے صرف Dwers دیکھ سکتا ہے۔",
+"Back up now": "ابھی بیک اپ لیں",
+"Restore from Drive": "ڈرائیو سے واپس لائیں",
+"Last backup: {d}": "آخری بیک اپ: {d}",
+"No backup yet.": "ابھی کوئی بیک اپ نہیں۔",
+"Backed up to Google Drive.": "گوگل ڈرائیو میں بیک اپ ہو گیا۔",
+"Restored from Google Drive.": "گوگل ڈرائیو سے واپس آ گیا۔",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "اپنے ریکارڈ {d} کے بیک اپ سے بدل دیں؟ دوسروں کے ساتھ شیئر کیے قرض ویسے ہی رہیں گے۔",
+"Google Drive backup is not switched on yet.": "گوگل ڈرائیو بیک اپ ابھی آن نہیں ہوا۔",
+"Pick the same Google account you signed in with.": "وہی گوگل اکاؤنٹ چنیں جس سے آپ نے سائن ان کیا تھا۔",
+"Please allow Dwers to use its Google Drive folder, then try again.": "Dwers کو اس کا گوگل ڈرائیو فولڈر استعمال کرنے کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
+"Backing up…": "بیک اپ ہو رہا ہے…",
+"Restore": "واپس لائیں",
+"That backup file could not be read.": "یہ بیک اپ فائل پڑھی نہیں جا سکی۔"
 };

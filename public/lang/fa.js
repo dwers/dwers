@@ -471,5 +471,20 @@
 "{n} repeats added.": "{n} تکرار اضافه شد.",
 "{n} returns money": "{n} پول را برمی‌گرداند",
 "{n} says you gave a loan": "{n} می‌گوید شما قرض دادید",
-"{n} waiting for your answer": "{n} در انتظار پاسخ شماست"
+"{n} waiting for your answer": "{n} در انتظار پاسخ شماست",
+"Google Drive backup": "پشتیبان در Google Drive",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "در یک پوشهٔ خصوصی Dwers در Google Drive شما ذخیره می‌شود. فقط Dwers آن را می‌بیند.",
+"Back up now": "همین حالا پشتیبان بگیر",
+"Restore from Drive": "بازگردانی از Drive",
+"Last backup: {d}": "آخرین پشتیبان: {d}",
+"No backup yet.": "هنوز پشتیبانی نیست.",
+"Backed up to Google Drive.": "در Google Drive پشتیبان گرفته شد.",
+"Restored from Google Drive.": "از Google Drive بازگردانی شد.",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "سوابق شما با پشتیبان {d} جایگزین شود؟ قرض‌های مشترک با دیگران همان‌طور می‌مانند.",
+"Google Drive backup is not switched on yet.": "پشتیبان‌گیری در Google Drive هنوز روشن نشده است.",
+"Pick the same Google account you signed in with.": "همان حساب Google را که با آن وارد شدید انتخاب کنید.",
+"Please allow Dwers to use its Google Drive folder, then try again.": "به Dwers اجازه دهید از پوشهٔ خود در Google Drive استفاده کند، سپس دوباره امتحان کنید.",
+"Backing up…": "در حال پشتیبان‌گیری…",
+"Restore": "بازگردانی",
+"That backup file could not be read.": "این فایل پشتیبان خوانده نشد."
 };

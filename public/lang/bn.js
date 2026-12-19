@@ -471,5 +471,20 @@
 "{n} repeats added.": "{n}টি পুনরাবৃত্ত এন্ট্রি যোগ হয়েছে।",
 "{n} returns money": "{n} টাকা ফেরত দেবেন",
 "{n} says you gave a loan": "{n} বলছেন আপনি ঋণ দিয়েছেন",
-"{n} waiting for your answer": "{n} আপনার উত্তরের অপেক্ষায়"
+"{n} waiting for your answer": "{n} আপনার উত্তরের অপেক্ষায়",
+"Google Drive backup": "Google Drive ব্যাকআপ",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "আপনার Google Drive-এর একটি ব্যক্তিগত Dwers ফোল্ডারে সেভ হয়। শুধু Dwers এটি দেখতে পারে।",
+"Back up now": "এখনই ব্যাকআপ নিন",
+"Restore from Drive": "Drive থেকে ফিরিয়ে আনুন",
+"Last backup: {d}": "শেষ ব্যাকআপ: {d}",
+"No backup yet.": "এখনো কোনো ব্যাকআপ নেই।",
+"Backed up to Google Drive.": "Google Drive-এ ব্যাকআপ হয়েছে।",
+"Restored from Google Drive.": "Google Drive থেকে ফিরিয়ে আনা হয়েছে।",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "{d}-এর ব্যাকআপ দিয়ে আপনার হিসাব বদলাবেন? অন্যদের সাথে শেয়ার করা ঋণ যেমন আছে তেমনই থাকবে।",
+"Google Drive backup is not switched on yet.": "Google Drive ব্যাকআপ এখনো চালু হয়নি।",
+"Pick the same Google account you signed in with.": "যে Google অ্যাকাউন্ট দিয়ে সাইন ইন করেছেন সেটিই বেছে নিন।",
+"Please allow Dwers to use its Google Drive folder, then try again.": "Dwers-কে তার Google Drive ফোল্ডার ব্যবহার করতে দিন, তারপর আবার চেষ্টা করুন।",
+"Backing up…": "ব্যাকআপ হচ্ছে…",
+"Restore": "ফিরিয়ে আনুন",
+"That backup file could not be read.": "এই ব্যাকআপ ফাইলটি পড়া যায়নি।"
 };

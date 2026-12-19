@@ -471,5 +471,20 @@
 "{n} repeats added.": "{n} Wiederholungen hinzugefügt.",
 "{n} returns money": "{n} zahlt Geld zurück",
 "{n} says you gave a loan": "{n} sagt, du hast Geld verliehen",
-"{n} waiting for your answer": "{n} wartet auf deine Antwort"
+"{n} waiting for your answer": "{n} wartet auf deine Antwort",
+"Google Drive backup": "Google-Drive-Sicherung",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "Wird in einem privaten Dwers-Ordner in deinem Google Drive gespeichert. Nur Dwers kann ihn sehen.",
+"Back up now": "Jetzt sichern",
+"Restore from Drive": "Aus Drive wiederherstellen",
+"Last backup: {d}": "Letzte Sicherung: {d}",
+"No backup yet.": "Noch keine Sicherung.",
+"Backed up to Google Drive.": "In Google Drive gesichert.",
+"Restored from Google Drive.": "Aus Google Drive wiederhergestellt.",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "Deine Einträge durch die Sicherung vom {d} ersetzen? Mit anderen geteilte Darlehen bleiben, wie sie sind.",
+"Google Drive backup is not switched on yet.": "Die Google-Drive-Sicherung ist noch nicht eingeschaltet.",
+"Pick the same Google account you signed in with.": "Wähle dasselbe Google-Konto, mit dem du angemeldet bist.",
+"Please allow Dwers to use its Google Drive folder, then try again.": "Erlaube Dwers, seinen Google-Drive-Ordner zu nutzen, und versuche es erneut.",
+"Backing up…": "Wird gesichert…",
+"Restore": "Wiederherstellen",
+"That backup file could not be read.": "Diese Sicherungsdatei konnte nicht gelesen werden."
 };

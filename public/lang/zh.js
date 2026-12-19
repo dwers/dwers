@@ -471,5 +471,20 @@
 "{n} repeats added.": "已添加 {n} 条重复记录。",
 "{n} returns money": "{n} 要还钱",
 "{n} says you gave a loan": "{n} 说您借出了钱",
-"{n} waiting for your answer": "{n} 在等您回复"
+"{n} waiting for your answer": "{n} 在等您回复",
+"Google Drive backup": "Google 云端硬盘备份",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "保存在您 Google 云端硬盘中的私密 Dwers 文件夹里，只有 Dwers 能看到。",
+"Back up now": "立即备份",
+"Restore from Drive": "从云端硬盘恢复",
+"Last backup: {d}": "上次备份：{d}",
+"No backup yet.": "还没有备份。",
+"Backed up to Google Drive.": "已备份到 Google 云端硬盘。",
+"Restored from Google Drive.": "已从 Google 云端硬盘恢复。",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "用 {d} 的备份替换您的记录吗？与他人共享的借款保持不变。",
+"Google Drive backup is not switched on yet.": "Google 云端硬盘备份还没有开启。",
+"Pick the same Google account you signed in with.": "请选择您登录时使用的同一个 Google 账号。",
+"Please allow Dwers to use its Google Drive folder, then try again.": "请允许 Dwers 使用它的 Google 云端硬盘文件夹，然后再试一次。",
+"Backing up…": "正在备份…",
+"Restore": "恢复",
+"That backup file could not be read.": "无法读取这个备份文件。"
 };

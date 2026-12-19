@@ -471,5 +471,20 @@
 "{n} repeats added.": "Добавлено повторов: {n}.",
 "{n} returns money": "{n} возвращает деньги",
 "{n} says you gave a loan": "{n} говорит, что вы дали в долг",
-"{n} waiting for your answer": "{n} ждёт вашего ответа"
+"{n} waiting for your answer": "{n} ждёт вашего ответа",
+"Google Drive backup": "Резервная копия в Google Диске",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "Хранится в личной папке Dwers на вашем Google Диске. Её видит только Dwers.",
+"Back up now": "Сохранить копию",
+"Restore from Drive": "Восстановить с Диска",
+"Last backup: {d}": "Последняя копия: {d}",
+"No backup yet.": "Копий пока нет.",
+"Backed up to Google Drive.": "Копия сохранена в Google Диске.",
+"Restored from Google Drive.": "Восстановлено из Google Диска.",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "Заменить ваши записи копией от {d}? Долги, которыми вы делитесь с другими, не изменятся.",
+"Google Drive backup is not switched on yet.": "Резервное копирование в Google Диск ещё не включено.",
+"Pick the same Google account you signed in with.": "Выберите тот же аккаунт Google, с которым вы вошли.",
+"Please allow Dwers to use its Google Drive folder, then try again.": "Разрешите Dwers использовать свою папку на Google Диске и попробуйте снова.",
+"Backing up…": "Сохраняем копию…",
+"Restore": "Восстановить",
+"That backup file could not be read.": "Не удалось прочитать файл копии."
 };

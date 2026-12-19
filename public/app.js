@@ -464,6 +464,7 @@ function vSettings() {
   </div></div>
   <div class="sgroup"><h3>${t('Data')}</h3><div class="set">
   ${it('tag', t('Categories'), t('Add your own categories and subcategories'), I('right', 'flip'), 'cats')}
+  ${g ? it('cloud', t('Google Drive backup'), s.bk ? t('Last backup: {d}', { d: esc(fmtD(s.bk) + ' ' + fmtT(s.bk)) }) : t('No backup yet.'), I('right', 'flip'), 'drive') : ''}
   ${it('dl', t('Export all data'), t('All entries as a CSV file for Excel'), I('right', 'flip'), 'exportall')}
   ${it('trash', g ? t('Delete my account') : t('Delete data on this device'), g ? t('Removes your records and username for good') : t('Removes every record on this device'), I('right', 'flip'), 'reset')}
   </div></div>
@@ -471,7 +472,7 @@ function vSettings() {
   ${it('help', t('Your privacy'), t('Your records are private to you. People you share a loan with see only that loan and its chat. Dwers only keeps records: no money moves through it.'), '')}
   ${it('star', t('Plan'), t('Dwers is free while we launch.'), '')}
   ${g ? it('logout', t('Sign out'), '', I('right', 'flip'), 'signout') : ''}
-  </div></div><p class="small mute" style="text-align:center;margin-top:18px">Dwers 1.0</p></div>`;
+  </div></div><p class="small mute" style="text-align:center;margin-top:18px">Dwers 1.1</p></div>`;
 }
 function vPlans() { return vSettings(); }
 function curList() {
@@ -863,6 +864,37 @@ document.addEventListener('click', ev => {
     case 'ctype': S.ct = v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); break;
     case 'addsub': { const [tp, cid] = v.split(':'); sheet(`${shd(t('Add subcategory'))}<form data-f="sub"><input type="hidden" name="tp" value="${tp}"><input type="hidden" name="cid" value="${esc(cid)}"><div class="fld"><label for="sb">${t('Name')}</label><input id="sb" name="name" required maxlength="30"></div><button class="btn acc full">${t('Add')}</button></form>`); break; }
     case 'link': linkSheet(); break;
+    case 'drive': sheet(`${shd(t('Google Drive backup'))}<p>${t('Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.')}</p><p class="mute small" style="margin-top:-4px">${state.set.bk ? t('Last backup: {d}', { d: esc(fmtD(state.set.bk) + ' ' + fmtT(state.set.bk)) }) : t('No backup yet.')}</p><div class="btns"><button class="btn" data-a="bkread">${I('rotate')}${t('Restore from Drive')}</button><button class="btn pri" data-a="bkup">${I('cloud')}${t('Back up now')}</button></div>`); break;
+    case 'bkup': {
+      if (!navigator.onLine) { toast(t('No internet connection. Try again when you are online.')); break; }
+      const at = dtstr(new Date()), data = { app: 'dwers', v: 2, at, state: { ...metaOut(), ents: state.ents, people: state.people.filter(p => !p.auto), loans: state.loans, msgs: state.msgs } };
+      const p = Sync.driveBackup(data); toast(t('Backing up…'));
+      p.then(() => { state.set.bk = at; save(); closeSheet(); render(); toast(t('Backed up to Google Drive.')); }).catch(e => { if (/popup-closed|cancelled-popup/.test(e?.code || '')) return; toast(authMsg(e)); });
+      break;
+    }
+    case 'bkread': {
+      if (!navigator.onLine) { toast(t('No internet connection. Try again when you are online.')); break; }
+      Sync.driveRead().then(r => {
+        if (!r) { toast(t('No backup yet.')); return; }
+        const b = r.data; if (!b || b.app !== 'dwers' || !b.state || !Array.isArray(b.state.ents)) { toast(t('That backup file could not be read.')); return; }
+        S.bk = b; const d = b.at ? fmtD(b.at) + ' ' + fmtT(b.at) : fmtD(dtstr(new Date(r.file.modifiedTime)));
+        sheet(`${shd(t('Restore from Drive'))}<p>${t('Replace your records with the backup from {d}? Loans shared with others stay as they are.', { d: esc(d) })}</p><div class="btns"><button class="btn" data-a="close">${t('Cancel')}</button><button class="btn pri" data-a="dorestore">${t('Restore')}</button></div>`);
+      }).catch(e => { if (/popup-closed|cancelled-popup/.test(e?.code || '')) return; toast(authMsg(e)); });
+      break;
+    }
+    case 'dorestore': {
+      const b = S.bk?.state; if (!b) break;
+      const has = (arr, id) => arr.some(x => x.id === id);
+      const people = (b.people || []).slice(); for (const p of state.people) if ((p.auto || p.uid) && !has(people, p.id)) people.push(p);
+      const loans = (b.loans || []).filter(l => !l.sh).concat(state.loans.filter(l => l.sh));
+      const msgs = (b.msgs || []).filter(m => !m.sh).concat(state.msgs.filter(m => m.sh));
+      const shLoan = new Set(state.loans.filter(l => l.sh).map(l => l.id));
+      const ents = (b.ents || []).filter(e => !e.loan || !shLoan.has(e.loan) || !(b.loans || []).some(l => l.id === e.loan && l.sh)).concat(state.ents.filter(e => e.loan && shLoan.has(e.loan) && !has(b.ents || [], e.id)));
+      const keepSet = { pin: state.set.pin, lang: state.set.lang, bk: state.set.bk };
+      Object.assign(state, { accs: b.accs?.length ? b.accs : state.accs, groups: b.groups || [], custom: b.custom || state.custom, extraSubs: b.extraSubs || {}, budgets: b.budgets || {}, set: { ...state.set, ...(b.set || {}), ...keepSet }, people, loans, msgs, ents });
+      if (!acc(state.cur) && !grp(state.cur)) state.cur = state.accs[0]?.id || 'p';
+      reconcile(); delete S.bk; save(); closeSheet(); render(); toast(t('Restored from Google Drive.')); break;
+    }
     case 'reset': sheet(`${shd(sess.mode === 'google' ? t('Delete your account?') : t('Delete everything on this device?'))}<p>${sess.mode === 'google' ? t('This removes all your records, your accounts and your username for good. Loans you shared stay visible to the other person.') : t('This removes every record you kept on this device. It can\'t be undone.')}</p><div class="btns"><button class="btn" data-a="close">${t('Cancel')}</button><button class="btn no" data-a="doreset">${t('Delete')}</button></div>`); break;
     case 'doreset': {
       if (sess.mode === 'google') { const h = state.me?.handle; closeSheet(); toast(t('Deleting…')); Sync.deleteAll(h).then(() => { lsSet(cacheKey(), null); toast(t('Your account is deleted.')); }).catch(e => toast(authMsg(e))); break; }
@@ -886,6 +918,9 @@ function authMsg(e) {
   if (c === 'auth/unauthorized-domain') return t('This web address is not allowed to sign in yet.');
   if (c === 'auth/requires-recent-login') return t('Please sign in again, then try once more.');
   if (c === 'permission-denied') return t('The server said no. Please try again later.');
+  if (c === 'dwers/drive-off') return t('Google Drive backup is not switched on yet.');
+  if (c === 'dwers/drive-scope') return t('Please allow Dwers to use its Google Drive folder, then try again.');
+  if (c === 'auth/user-mismatch') return t('Pick the same Google account you signed in with.');
   return t('Something went wrong. Please try again.') + (c ? ' (' + c + ')' : '');
 }
 document.addEventListener('submit', ev => {

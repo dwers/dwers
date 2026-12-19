@@ -471,5 +471,20 @@
 "{n} repeats added.": "Se añadieron {n} repeticiones.",
 "{n} returns money": "{n} te devuelve dinero",
 "{n} says you gave a loan": "{n} dice que le prestaste",
-"{n} waiting for your answer": "{n} esperan tu respuesta"
+"{n} waiting for your answer": "{n} esperan tu respuesta",
+"Google Drive backup": "Copia en Google Drive",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "Se guarda en una carpeta privada de Dwers en tu Google Drive. Solo Dwers puede verla.",
+"Back up now": "Hacer copia ahora",
+"Restore from Drive": "Restaurar desde Drive",
+"Last backup: {d}": "Última copia: {d}",
+"No backup yet.": "Todavía no hay copia.",
+"Backed up to Google Drive.": "Copia guardada en Google Drive.",
+"Restored from Google Drive.": "Restaurado desde Google Drive.",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "¿Reemplazar tus registros con la copia del {d}? Los préstamos compartidos con otros se quedan como están.",
+"Google Drive backup is not switched on yet.": "La copia en Google Drive aún no está activada.",
+"Pick the same Google account you signed in with.": "Elige la misma cuenta de Google con la que iniciaste sesión.",
+"Please allow Dwers to use its Google Drive folder, then try again.": "Permite que Dwers use su carpeta de Google Drive y vuelve a intentarlo.",
+"Backing up…": "Haciendo copia…",
+"Restore": "Restaurar",
+"That backup file could not be read.": "No se pudo leer ese archivo de copia."
 };

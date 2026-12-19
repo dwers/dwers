@@ -471,5 +471,20 @@
 "{n} repeats added.": "{n} pengulangan ditambahkan.",
 "{n} returns money": "{n} mengembalikan uang",
 "{n} says you gave a loan": "{n} bilang Anda memberi pinjaman",
-"{n} waiting for your answer": "{n} menunggu jawaban Anda"
+"{n} waiting for your answer": "{n} menunggu jawaban Anda",
+"Google Drive backup": "Cadangan Google Drive",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "Disimpan di folder Dwers pribadi di Google Drive Anda. Hanya Dwers yang bisa melihatnya.",
+"Back up now": "Cadangkan sekarang",
+"Restore from Drive": "Pulihkan dari Drive",
+"Last backup: {d}": "Cadangan terakhir: {d}",
+"No backup yet.": "Belum ada cadangan.",
+"Backed up to Google Drive.": "Sudah dicadangkan ke Google Drive.",
+"Restored from Google Drive.": "Dipulihkan dari Google Drive.",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "Ganti catatan Anda dengan cadangan dari {d}? Pinjaman yang dibagikan dengan orang lain tetap seperti semula.",
+"Google Drive backup is not switched on yet.": "Cadangan Google Drive belum diaktifkan.",
+"Pick the same Google account you signed in with.": "Pilih akun Google yang sama dengan yang Anda pakai untuk masuk.",
+"Please allow Dwers to use its Google Drive folder, then try again.": "Izinkan Dwers memakai foldernya di Google Drive, lalu coba lagi.",
+"Backing up…": "Mencadangkan…",
+"Restore": "Pulihkan",
+"That backup file could not be read.": "File cadangan itu tidak bisa dibaca."
 };

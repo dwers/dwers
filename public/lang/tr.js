@@ -471,5 +471,20 @@
 "{n} repeats added.": "{n} tekrar eklendi.",
 "{n} returns money": "{n} para geri ödeyecek",
 "{n} says you gave a loan": "{n}, borç verdiğinizi söylüyor",
-"{n} waiting for your answer": "{n} yanıtınızı bekliyor"
+"{n} waiting for your answer": "{n} yanıtınızı bekliyor",
+"Google Drive backup": "Google Drive yedeği",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "Google Drive'ınızdaki gizli bir Dwers klasörüne kaydedilir. Onu yalnızca Dwers görebilir.",
+"Back up now": "Şimdi yedekle",
+"Restore from Drive": "Drive'dan geri yükle",
+"Last backup: {d}": "Son yedek: {d}",
+"No backup yet.": "Henüz yedek yok.",
+"Backed up to Google Drive.": "Google Drive'a yedeklendi.",
+"Restored from Google Drive.": "Google Drive'dan geri yüklendi.",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "Kayıtlarınız {d} tarihli yedekle değiştirilsin mi? Başkalarıyla paylaşılan borçlar olduğu gibi kalır.",
+"Google Drive backup is not switched on yet.": "Google Drive yedeği henüz açılmadı.",
+"Pick the same Google account you signed in with.": "Giriş yaptığınız Google hesabının aynısını seçin.",
+"Please allow Dwers to use its Google Drive folder, then try again.": "Dwers'in Google Drive klasörünü kullanmasına izin verin, sonra tekrar deneyin.",
+"Backing up…": "Yedekleniyor…",
+"Restore": "Geri yükle",
+"That backup file could not be read.": "Bu yedek dosyası okunamadı."
 };

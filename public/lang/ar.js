@@ -471,5 +471,20 @@
 "{n} repeats added.": "تمت إضافة {n} من التكرارات.",
 "{n} returns money": "{n} يعيد المال",
 "{n} says you gave a loan": "{n} يقول إنك أقرضته",
-"{n} waiting for your answer": "{n} بانتظار ردك"
+"{n} waiting for your answer": "{n} بانتظار ردك",
+"Google Drive backup": "نسخة احتياطية على Google Drive",
+"Saved in a private Dwers folder in your Google Drive. Only Dwers can see it.": "تُحفظ في مجلد Dwers خاص في Google Drive لديك. لا يراه إلا Dwers.",
+"Back up now": "انسخ الآن",
+"Restore from Drive": "استعادة من Drive",
+"Last backup: {d}": "آخر نسخة: {d}",
+"No backup yet.": "لا توجد نسخة احتياطية بعد.",
+"Backed up to Google Drive.": "تم النسخ إلى Google Drive.",
+"Restored from Google Drive.": "تمت الاستعادة من Google Drive.",
+"Replace your records with the backup from {d}? Loans shared with others stay as they are.": "هل تستبدل سجلاتك بالنسخة الاحتياطية من {d}؟ القروض المشتركة مع الآخرين تبقى كما هي.",
+"Google Drive backup is not switched on yet.": "النسخ الاحتياطي على Google Drive غير مفعّل بعد.",
+"Pick the same Google account you signed in with.": "اختر حساب Google نفسه الذي سجّلت الدخول به.",
+"Please allow Dwers to use its Google Drive folder, then try again.": "اسمح لـ Dwers باستخدام مجلده في Google Drive، ثم حاول مرة أخرى.",
+"Backing up…": "جارٍ النسخ…",
+"Restore": "استعادة",
+"That backup file could not be read.": "تعذّرت قراءة ملف النسخة الاحتياطية."
 };

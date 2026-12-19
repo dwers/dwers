@@ -122,6 +122,48 @@ window.Sync = (() => {
     for (let i = 0; i < ops.length; i += 400) { const b = db.batch(); ops.slice(i, i + 400).forEach(f => f(b)); b.commit().catch(err); }
   }
 
+
+  /* Google Drive backup: one private file in the app's own hidden Drive folder (drive.appdata scope).
+     The access token comes from a Google popup and lasts about an hour; it is kept in memory only. */
+  const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata', BK = 'dwers-backup.json';
+  let dTok = null, dExp = 0;
+  async function driveToken(force) {
+    if (!force && dTok && Date.now() < dExp) return dTok;
+    const u = auth.currentUser; if (!u) throw Object.assign(new Error('signin'), { code: 'dwers/signin' });
+    const p = new firebase.auth.GoogleAuthProvider(); p.addScope(DRIVE_SCOPE); if (u.email) p.setCustomParameters({ login_hint: u.email });
+    const r = await u.reauthenticateWithPopup(p);
+    const tok = r.credential && r.credential.accessToken; if (!tok) throw Object.assign(new Error('token'), { code: 'dwers/drive-token' });
+    dTok = tok; dExp = Date.now() + 50 * 60e3; return tok;
+  }
+  async function dfetch(url, opt = {}, retry = true) {
+    const tok = await driveToken();
+    const res = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + tok } });
+    if (res.status === 401 && retry) { dTok = null; return dfetch(url, opt, false); }
+    if (!res.ok) {
+      let j = {}; try { j = await res.json(); } catch (e) { }
+      const reasons = JSON.stringify(j); const off = /accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(reasons);
+      const insuf = /insufficient|ACCESS_TOKEN_SCOPE_INSUFFICIENT/i.test(reasons);
+      if (insuf) dTok = null;
+      throw Object.assign(new Error('drive ' + res.status), { code: off ? 'dwers/drive-off' : insuf ? 'dwers/drive-scope' : 'dwers/drive', status: res.status });
+    }
+    return res;
+  }
+  async function driveFind() {
+    const q = encodeURIComponent(`name='${BK}' and trashed=false`);
+    const r = await dfetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime,size)&orderBy=modifiedTime desc`);
+    const j = await r.json(); return (j.files || [])[0] || null;
+  }
+  async function driveBackup(data) {
+    const body = JSON.stringify(data), f = await driveFind();
+    if (f) { const r = await dfetch(`https://www.googleapis.com/upload/drive/v3/files/${f.id}?uploadType=media&fields=id,modifiedTime`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body }); return r.json(); }
+    const bd = 'dwers' + Math.random().toString(36).slice(2), meta = { name: BK, parents: ['appDataFolder'], mimeType: 'application/json' };
+    const mp = `--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`;
+    const r = await dfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: mp });
+    return r.json();
+  }
+  async function driveRead() { const f = await driveFind(); if (!f) return null; const r = await dfetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`); return { file: f, data: await r.json() }; }
+  const driveReady = () => !!(dTok && Date.now() < dExp);
+
   /* usernames and links between two people */
   const okHandle = h => /^[a-z0-9._]{3,20}$/.test(h);
   async function claimHandle(h, name) {
@@ -141,5 +183,5 @@ window.Sync = (() => {
     try { await auth.currentUser.delete(); }
     catch (e) { if (e.code === 'auth/requires-recent-login') { await auth.currentUser.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider()); await auth.currentUser.delete(); } else throw e; }
   }
-  return { init, available, user, signIn, signOut, push, view, okHandle, claimHandle, releaseHandle, findHandle, linkWith, lidFor: o => lidFor(o), deleteAll };
+  return { init, available, user, signIn, signOut, push, view, okHandle, claimHandle, releaseHandle, findHandle, linkWith, lidFor: o => lidFor(o), deleteAll, driveBackup, driveRead, driveFind, driveToken, driveReady };
 })();
