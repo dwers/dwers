@@ -20,8 +20,6 @@ const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] ||
 const curLang = () => { const l = state?.set?.lang; return !l || l === 'auto' ? Loc.pickLang() : l; };
 const LOC = () => Loc.locale(state?.set?.lang);
 const t = (s, v) => { let r = (window.L10N?.[curLang()]?.[s]) || s; if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]); return r; };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const CUR = { PKR: 'Rs ', USD: '$', GBP: '£', EUR: '€', CAD: 'C$', AUD: 'A$', INR: '₹', AED: 'AED ', SAR: 'SAR ' };
 
 /* ========== categories ========== */
@@ -60,12 +58,6 @@ const RELS = { family: ['Father', 'Mother', 'Brother', 'Sister', 'Son', 'Daughte
 const RELTYPES = ['Friend', 'Family', 'Employee', 'Customer', 'Supplier', 'Other'];
 const WAYS = ['Cash', 'Bank', 'Card', 'Other'];
 const REPEATS = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
-const PLANS = [
-  { id: 'free', name: 'Free', m: 0, biz: 1, feats: ['1 personal + 1 business', 'Entries, loans and shared loans', 'Reports and this month\'s PDF', 'Dark mode, app lock, backup', 'Shows ads'] },
-  { id: 'premium', name: 'Premium', m: 4.99, biz: 1, feats: ['No ads', 'PDF and Excel for any period', 'Receipt photos and budgets', 'Unlimited repeating entries'] },
-  { id: 'pro', name: 'Business Pro', m: 19.99, biz: 5, feats: ['Everything in Premium', 'Up to 5 businesses', 'Business groups and combined view', 'Audit trail, 2 staff logins'] },
-  { id: 'unl', name: 'Business Unlimited', m: 34.99, biz: 999, feats: ['Everything in Business Pro', 'Unlimited businesses', 'Unlimited staff and roles', 'Priority support'] }
-];
 const planOf = () => ({ id: 'free', name: 'Free', biz: 999 });
 
 /* ========== state ========== */
@@ -418,7 +410,7 @@ function rBudgets() {
   const id = state.cur, b = state.budgets[id] || {}, ms = monthStart(), list = inRange(entsIn([id]), ms, addD(sod(new Date()), 1));
   const rows = Object.entries(b).map(([c, lim]) => { const sp = sum(list.filter(e => e.cat === c), 'out'); const p = sp / lim * 100; const k = catOf(c);
     return `<div class="budget"><div class="l1"><div style="display:flex;gap:10px;align-items:center"><span style="color:${k.c}">${I(k.ic)}</span><b>${esc(t(k.name))}</b></div><button class="link" data-a="budget" data-v="${esc(c)}">${t('Edit')}</button></div><div class="tr"><i class="${p >= 100 ? 'x' : p >= 80 ? 'w' : ''}" style="width:${Math.min(100, p)}%"></i></div><div class="small" style="display:flex;justify-content:space-between"><span class="num">${fm(sp)} ${t('of')} ${fm(lim)}</span><span class="${p >= 100 ? 'out' : p >= 80 ? '' : 'mute'}" style="${p >= 80 && p < 100 ? 'color:var(--warn)' : ''}">${p >= 100 ? t('Over by {a}', { a: fm(sp - lim) }) : t('{a} left', { a: fm(lim - sp) })}</span></div></div>`; }).join('');
-  return `<div class="sec"><div class="hd"><h2>${t('Monthly budgets')} <span class="tagd">${t('Premium')}</span></h2><button class="btn sm pri" data-a="budget">${I('plus')}${t('Add budget')}</button></div><p class="note" style="margin:0 0 6px">${t('You get a warning at 80% and when a budget runs out.')}</p><div class="card">${rows || `<div class="empty">${t('No budgets yet.')}</div>`}</div></div>`;
+  return `<div class="sec"><div class="hd"><h2>${t('Monthly budgets')}</h2><button class="btn sm pri" data-a="budget">${I('plus')}${t('Add budget')}</button></div><p class="note" style="margin:0 0 6px">${t('You get a warning at 80% and when a budget runs out.')}</p><div class="card">${rows || `<div class="empty">${t('No budgets yet.')}</div>`}</div></div>`;
 }
 function calItems(ids, a, b) {
   const items = [];
@@ -516,7 +508,7 @@ function entrySheet(tp, e) {
   <div class="two"><div class="fld"><label for="f_rep">${t('Repeat')}</label><select id="f_rep" name="rep">${REPEATS.map(r => `<option value="${r}" ${(e?.rep || 'none') === r ? 'selected' : ''}>${t(r === 'none' ? 'Does not repeat' : r)}</option>`).join('')}</select></div>
   <div class="fld"><label for="f_pid">${t('Person (optional)')}</label><select id="f_pid" name="pid"><option value="">${t('Nobody')}</option>${state.people.map(p => `<option value="${p.id}" ${e?.pid === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
   ${accs.length > 1 ? `<div class="fld"><label for="f_acc">${t('Account')}</label><select id="f_acc" name="acc">${accs.map(a => `<option value="${a.id}" ${a.id === accSel ? 'selected' : ''}>${esc(a.name === 'Personal' ? t('Personal') : a.name)}</option>`).join('')}</select></div>` : `<input type="hidden" name="acc" value="${accSel}">`}
-  <div class="fld"><span class="lb">${t('Receipt photo (optional)')} <span class="tagd">${t('Premium')}</span></span><div class="rcpt" id="rcptw">${rcptHtml()}</div></div>
+  <div class="fld"><span class="lb">${t('Receipt photo (optional)')}</span><div class="rcpt" id="rcptw">${rcptHtml()}</div></div>
   <button class="btn acc full" style="min-height:52px">${I('check')}${t('Save')}</button></form>`);
 }
 const rcptHtml = () => `${S.rcpt ? `<img src="${S.rcpt}" alt="${t('Receipt')}"><button type="button" class="btn sm" data-a="rmrcpt">${t('Remove')}</button>` : ''}<span class="btn sm filebtn">${I('cam')}${S.rcpt ? t('Change') : t('Add photo')}<input type="file" accept="image/*" id="f_rcpt" aria-label="${t('Receipt photo')}"></span>`;
@@ -572,7 +564,7 @@ function personSheet() {
 }
 function personForm() {
   const tp = S.type;
-  return `<div class="seg" style="margin-bottom:14px"><button type="button" class="${S.mode === 'app' ? 'on' : ''}" data-a="pmode" data-v="app">${t('On the app')}</button><button type="button" class="${S.mode === 'off' ? 'on' : ''}" data-a="pmode" data-v="off">${t('Not on the app')}</button></div>
+  return `<div class="seg" style="margin-bottom:14px"><button type="button" class="${S.mode === 'app' ? 'on' : ''}" data-a="pmode" data-v="app">${t('On Dwers')}</button><button type="button" class="${S.mode === 'off' ? 'on' : ''}" data-a="pmode" data-v="off">${t('Not on Dwers')}</button></div>
   <form data-f="person">${S.mode === 'app' && sess.mode !== 'google' ? `<p class="note" style="margin:0 0 12px">${t('Sign in with Google to find people on Dwers and share loan records with them.')}</p><button type="button" class="btn acc full" data-a="signin">${googleG()}${t('Sign in with Google')}</button></form>` : S.mode === 'app' ? `<div class="fld"><label for="pp_u">${t('Username')}</label><div style="display:flex;gap:8px"><input id="pp_u" name="handle" placeholder="@username" autocomplete="off" value="${esc(S.handle || '')}" style="flex:1"><button type="button" class="btn" data-a="pfind">${t('Find')}</button></div></div>
   ${S.found ? `<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:14px">${av({ id: 'u_' + S.found, name: S.fname })}<div style="flex:1"><b>${esc(S.fname)}</b><div class="small mute">@${esc(S.handle)} · ${t('On Dwers')}</div></div>${I('check', 'in')}</div><input type="hidden" name="name" value="${esc(S.fname)}">` : `<p class="note">${t('Ask them for their Dwers username. They find it in Settings.')}</p>`}` :
     `<div class="fld"><label for="pp_n">${t('Name')}</label><input id="pp_n" name="name" required maxlength="40" value="${esc(S.fname || '')}"></div><div class="fld"><label for="pp_ph">${t('Phone (optional)')}</label><input id="pp_ph" name="phone" type="tel" inputmode="tel" maxlength="20"></div><p class="note">${t('You keep their record yourself. You can send them a statement and an invite on WhatsApp.')}</p>`}
