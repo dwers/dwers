@@ -99,11 +99,11 @@ function runRepeats() {
 
 /* ========== money & dates ========== */
 const fmtN = n => Loc.number(n, LOC());
-const fmtA = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(n);
+const fmtA = n => { const d = minorOf(state.set.cur); return new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).format(round2(n)); };
 const DTF = new Map(); const dtf = (o, k) => { const key = LOC() + k; let f = DTF.get(key); if (!f) { try { f = new Intl.DateTimeFormat(LOC(), o); } catch (e) { f = new Intl.DateTimeFormat('en', o); } DTF.set(key, f); } return f; };
 const monthName = (d, long) => dtf(long ? { month: 'long', year: 'numeric' } : { month: 'short' }, long ? 'ml' : 'ms').format(d);
 const dayShort = d => dtf({ weekday: 'short' }, 'wd').format(d);
-const fm = (n, o = {}) => { if (state.set.hide && !o.show) return '••••'; n = round2(n); return Loc.money(n, state.set.cur, LOC(), !!o.sign); };
+const fm = (n, o = {}) => { if (state.set.hide && !o.show) return '••••'; n = round2(n); const r = Loc.money(n, state.set.cur, LOC(), !!o.sign); return Loc.RTL.has(curLang()) ? '\u2068' + r + '\u2069' : r; };
 const fmtDnum = d => { const D = pad(d.getDate()), M = pad(d.getMonth() + 1), Y = d.getFullYear(); return state.set.df === 'mdy' ? `${M}/${D}/${Y}` : state.set.df === 'ymd' ? `${Y}-${M}-${D}` : `${D}/${M}/${Y}`; };
 const fmtD = s => { const d = typeof s === 'string' ? parse(s) : s; return !state.set.df || state.set.df === 'auto' ? dtf({ year: 'numeric', month: '2-digit', day: '2-digit' }, 'd').format(d) : fmtDnum(d); };
 const fmtDA = s => { const d = typeof s === 'string' ? parse(s) : s; const x = fmtD(d); return /[^\x20-\x7e]/.test(x) ? fmtDnum(d) : x; };
