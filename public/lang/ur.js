@@ -1,5 +1,5 @@
 /* Urdu demo translation. Missing lines fall back to English. */
-window.UR = {
+(window.L10N = window.L10N || {}).ur = {
   "Home": "ہوم", "People": "لوگ", "Add": "شامل کریں", "Reports": "رپورٹس", "Settings": "ترتیبات",
   "Add entry": "اندراج کریں", "Edit entry": "اندراج بدلیں", "Money in": "آمدنی", "Money out": "خرچ", "In": "آمد", "Out": "خرچ",
   "Total balance": "کل بیلنس", "Combined balance": "مجموعی بیلنس", "In this month": "اس مہینے آمد", "Out this month": "اس مہینے خرچ",

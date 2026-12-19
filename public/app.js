@@ -17,7 +17,9 @@ const colorOf = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0),
 const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
 
 /* ========== text ========== */
-const t = (s, v) => { let r = (state?.set?.lang === 'ur' && window.UR?.[s]) || s; if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]); return r; };
+const curLang = () => { const l = state?.set?.lang; return !l || l === 'auto' ? Loc.pickLang() : l; };
+const LOC = () => Loc.locale(state?.set?.lang);
+const t = (s, v) => { let r = (window.L10N?.[curLang()]?.[s]) || s; if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]); return r; };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const CUR = { PKR: 'Rs ', USD: '$', GBP: '£', EUR: '€', CAD: 'C$', AUD: 'A$', INR: '₹', AED: 'AED ', SAR: 'SAR ' };
@@ -74,19 +76,7 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return 
 const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const cacheKey = () => 'dwers:data:' + (sess.mode === 'google' && sess.user ? sess.user.uid : 'guest');
 const localPin = () => lsGet('dwers:pin') || '';
-function guessCurrency() {
-  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), lang = navigator.language || '';
-  if (tz === 'Asia/Karachi' || /-PK$/i.test(lang)) return 'PKR';
-  if (tz === 'Asia/Kolkata' || /-IN$/i.test(lang)) return 'INR';
-  if (tz === 'Europe/London' || /-GB$/i.test(lang)) return 'GBP';
-  if (tz === 'Asia/Dubai') return 'AED';
-  if (tz === 'Asia/Riyadh') return 'SAR';
-  if (/^Australia\//.test(tz)) return 'AUD';
-  if (/-CA$/i.test(lang) || /^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax)/.test(tz)) return 'CAD';
-  if (/^Europe\//.test(tz)) return 'EUR';
-  return 'USD';
-}
-const emptyState = () => ({ v: 2, me: { name: '', handle: '' }, set: { cur: guessCurrency(), lang: /^ur/i.test(navigator.language || '') ? 'ur' : 'en', df: 'dmy', week: 1, theme: 'system', pin: '', hide: false }, accs: [{ id: 'p', name: 'Personal', kind: 'personal' }], groups: [], cur: 'p', custom: { in: [], out: [] }, extraSubs: {}, ents: [], people: [], loans: [], msgs: [], budgets: {} });
+const emptyState = () => ({ v: 2, me: { name: '', handle: '' }, set: { cur: Loc.defaultCurrency(), lang: 'auto', df: 'auto', week: Loc.weekStart(Loc.locale('auto')), theme: 'system', pin: '', hide: false }, accs: [{ id: 'p', name: 'Personal', kind: 'personal' }], groups: [], cur: 'p', custom: { in: [], out: [] }, extraSubs: {}, ents: [], people: [], loans: [], msgs: [], budgets: {} });
 const metaOut = () => ({ v: 2, me: state.me, set: { ...state.set, pin: '' }, accs: state.accs, groups: state.groups, custom: state.custom, extraSubs: state.extraSubs || {}, budgets: state.budgets });
 const save = () => {
   if (!lsSet(cacheKey(), JSON.stringify(state)) && sess.mode !== 'google') toast(t('This device is out of space. Remove some receipt photos to keep saving.'));
@@ -112,12 +102,18 @@ function runRepeats() {
 }
 
 /* ========== money & dates ========== */
-const fmtN = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(n);
-const fm = (n, o = {}) => { if (state.set.hide && !o.show) return '••••'; const sign = o.sign ? (n > 0 ? '+' : n < 0 ? '−' : '') : (n < 0 ? '−' : ''); return sign + (CUR[state.set.cur] || '') + fmtN(Math.abs(n)); };
-const fmtD = s => { const d = typeof s === 'string' ? parse(s) : s; const D = pad(d.getDate()), M = pad(d.getMonth() + 1), Y = d.getFullYear(); return state.set.df === 'mdy' ? `${M}/${D}/${Y}` : state.set.df === 'ymd' ? `${Y}-${M}-${D}` : `${D}/${M}/${Y}`; };
-const fmtT = s => { const d = typeof s === 'string' ? parse(s) : s; let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(d.getMinutes())} ${ap}`; };
-const nice = s => { const d = parse(s); return `${d.getDate()} ${t(MONTHS[d.getMonth()])}`; };
-const dayName = s => { const d = sod(parse(s)), td = sod(new Date()); const diff = Math.round((td - d) / 864e5); if (diff === 0) return t('Today'); if (diff === 1) return t('Yesterday'); if (diff === -1) return t('Tomorrow'); return `${t(DAYS[d.getDay()])}, ${nice(s)}${d.getFullYear() !== td.getFullYear() ? ' ' + d.getFullYear() : ''}`; };
+const fmtN = n => Loc.number(n, LOC());
+const fmtA = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(n);
+const DTF = new Map(); const dtf = (o, k) => { const key = LOC() + k; let f = DTF.get(key); if (!f) { try { f = new Intl.DateTimeFormat(LOC(), o); } catch (e) { f = new Intl.DateTimeFormat('en', o); } DTF.set(key, f); } return f; };
+const monthName = (d, long) => dtf(long ? { month: 'long', year: 'numeric' } : { month: 'short' }, long ? 'ml' : 'ms').format(d);
+const dayShort = d => dtf({ weekday: 'short' }, 'wd').format(d);
+const fm = (n, o = {}) => { if (state.set.hide && !o.show) return '••••'; const sign = o.sign ? (n > 0 ? '+' : n < 0 ? '−' : '') : (n < 0 ? '−' : ''); return sign + Loc.money(Math.abs(n), state.set.cur, LOC()); };
+const fmtDnum = d => { const D = pad(d.getDate()), M = pad(d.getMonth() + 1), Y = d.getFullYear(); return state.set.df === 'mdy' ? `${M}/${D}/${Y}` : state.set.df === 'ymd' ? `${Y}-${M}-${D}` : `${D}/${M}/${Y}`; };
+const fmtD = s => { const d = typeof s === 'string' ? parse(s) : s; return !state.set.df || state.set.df === 'auto' ? dtf({ year: 'numeric', month: '2-digit', day: '2-digit' }, 'd').format(d) : fmtDnum(d); };
+const fmtDA = s => { const d = typeof s === 'string' ? parse(s) : s; const x = fmtD(d); return /[^\x20-\x7e]/.test(x) ? fmtDnum(d) : x; };
+const fmtT = s => { const d = typeof s === 'string' ? parse(s) : s; return dtf({ hour: 'numeric', minute: '2-digit' }, 't').format(d); };
+const nice = s => dtf({ day: 'numeric', month: 'short' }, 'n').format(typeof s === 'string' ? parse(s) : s);
+const dayName = s => { const d = sod(parse(s)), td = sod(new Date()); const diff = Math.round((td - d) / 864e5); if (diff === 0) return t('Today'); if (diff === 1) return t('Yesterday'); if (diff === -1) return t('Tomorrow'); return `${dayShort(d)}, ${nice(s)}${d.getFullYear() !== td.getFullYear() ? ' ' + d.getFullYear() : ''}`; };
 const ago = s => { const d = parse(s), td = sod(new Date()); return sod(d).getTime() === td.getTime() ? fmtT(s) : Math.round((td - sod(d)) / 864e5) === 1 ? t('Yesterday') : fmtD(s); };
 
 const acc = id => state.accs.find(a => a.id === id);
@@ -141,7 +137,7 @@ function periodRange() {
   const now = new Date(), o = ui.off;
   if (ui.per === 'day') { const a = addD(sod(now), o); return [a, addD(a, 1), dayName(dtstr(a))]; }
   if (ui.per === 'week') { const td = sod(now); const back = (td.getDay() - state.set.week + 7) % 7; const a = addD(td, -back + o * 7); const b = addD(a, 7); return [a, b, `${nice(dtstr(a))} – ${nice(dtstr(addD(b, -1)))}`]; }
-  if (ui.per === 'month') { const a = new Date(now.getFullYear(), now.getMonth() + o, 1); return [a, new Date(a.getFullYear(), a.getMonth() + 1, 1), `${t(MONTHS[a.getMonth()])} ${a.getFullYear()}`]; }
+  if (ui.per === 'month') { const a = new Date(now.getFullYear(), now.getMonth() + o, 1); return [a, new Date(a.getFullYear(), a.getMonth() + 1, 1), monthName(a, true)]; }
   if (ui.per === 'year') { const y = now.getFullYear() + o; return [new Date(y, 0, 1), new Date(y + 1, 0, 1), String(y)]; }
   if (ui.per === 'custom') { const a = ui.from ? parse(ui.from) : monthStart(); const b = ui.to ? addD(parse(ui.to), 1) : addD(sod(now), 1); return [a, b, `${fmtD(a)} – ${fmtD(addD(b, -1))}`]; }
   return [new Date(2000, 0, 1), new Date(2100, 0, 1), t('All time')];
@@ -194,7 +190,9 @@ const av = (p, sz = 46) => `<span class="av" style="background:${colorOf(p.id)};
 const adSlot = () => '';
 const relLabel = p => p.type === 'Family' && p.rel ? t(p.rel) : t(p.type);
 function setTheme() { const th = state?.set?.theme; document.documentElement.style.colorScheme = th === 'light' || th === 'dark' ? th : ''; }
-function setLang() { const ur = state?.set?.lang === 'ur'; document.documentElement.lang = ur ? 'ur' : 'en'; document.documentElement.dir = ur ? 'rtl' : 'ltr'; }
+function setLang() { const l = curLang(); document.documentElement.lang = l; document.documentElement.dir = Loc.RTL.has(l) ? 'rtl' : 'ltr'; ensureLang(l); }
+const LOADING = new Set();
+function ensureLang(l) { if (l === 'en' || window.L10N?.[l] || LOADING.has(l)) return; LOADING.add(l); const sc = document.createElement('script'); sc.src = '/lang/' + l + '.js'; sc.onload = () => { DTF.clear(); render(); }; sc.onerror = () => LOADING.delete(l); document.head.appendChild(sc); }
 
 /* ========== entry row ========== */
 function entryRow(e, showRun) {
@@ -231,7 +229,7 @@ function vHome() {
   ${g ? groupCard(ids) : ''}
   ${!state.ents.length ? `<div class="sec card welcome"><h2>${t('Welcome to Dwers')}</h2><p class="mute" style="margin:6px 0 14px">${t('Start by adding money you got or spent today. Tap the + button any time.')}</p><div class="btns" style="margin-top:0"><button class="btn acc" data-a="quick" data-v="in">${I('down')}${t('Money in')}</button><button class="btn pri" data-a="quick" data-v="out">${I('up')}${t('Money out')}</button></div></div>` : ''}
   <div class="sec card"><div class="hd"><h2>${t('This week')}</h2><div class="legend"><span><i style="background:var(--in)"></i>${t('In')}</span><span><i style="background:var(--out)"></i>${t('Out')}</span></div></div>
-  <div class="week">${week.map((w, i) => `<div class="col ${i === 6 ? 'today' : ''}" title="${esc(nice(dtstr(w.d)))}: +${fmtN(w.i)} / −${fmtN(w.o)}"><div class="bars"><span class="b bi" style="height:${w.i / mx * 100}%"></span><span class="b bo" style="height:${w.o / mx * 100}%"></span></div><span class="d">${t(DAYS[w.d.getDay()])}</span></div>`).join('')}</div></div>
+  <div class="week">${week.map((w, i) => `<div class="col ${i === 6 ? 'today' : ''}" title="${esc(nice(dtstr(w.d)))}: +${fmtN(w.i)} / −${fmtN(w.o)}"><div class="bars"><span class="b bi" style="height:${w.i / mx * 100}%"></span><span class="b bo" style="height:${w.o / mx * 100}%"></span></div><span class="d">${dayShort(w.d)}</span></div>`).join('')}</div></div>
   </div><div>
   <div class="sec"><div class="hd"><h2>${t('Coming up')}</h2><button class="link" data-a="cal">${t('Calendar')}</button></div><div class="card rows">${up.length ? up.map(upRow).join('') : `<div class="empty">${t('Nothing due in the next 7 days.')}</div>`}</div></div>
   <div class="sec"><div class="hd"><h2>${t('Recent')}</h2><button class="link" data-a="nav" data-v="reports">${t('See all')}</button></div><div class="card rows">${groupedRows(recent)}</div></div>
@@ -401,7 +399,7 @@ function rCharts() {
   ${prev && cmp.length ? `<div class="sec card"><div class="hd"><h2>${t('Compared with the last period')}</h2></div><div class="cmp">${cmp.map(x => `<div><span class="${x.d > 0 ? 'out' : 'in'}">${I(x.d > 0 ? 'up' : 'down')}</span>${esc(t(x.d > 0 ? '{c} up {p}%' : '{c} down {p}%', { c: t(catOf(x.c).name), p: Math.abs(x.d) }))}</div>`).join('')}</div></div>` : ''}
   <div class="sec card"><div class="hd"><h2>${t('Money coming in')}</h2><b class="num in">${fm(is.length ? itot : 0)}</b></div>${is.length ? is.map(([c, v]) => { const k = catOf(c); return `<div class="hbar"><div class="nm"><span style="color:${k.c}">${I(k.ic)}</span><span>${esc(t(k.name))}</span></div><div class="tr"><i style="width:${v / itot * 100}%;background:${k.c}"></i></div><div class="v num">${fm(v)}</div></div>`; }).join('') : `<div class="empty">${t('No money in this period.')}</div>`}</div>
   <div class="sec card"><div class="hd"><h2>${t('In and out, last 6 months')}</h2><div class="legend"><span><i style="background:var(--in)"></i>${t('In')}</span><span><i style="background:var(--out)"></i>${t('Out')}</span></div></div>
-  <div class="mbars">${months.map(m => `<div class="col"><div class="bars"><span class="b bi" style="height:${m.i / mx * 100}%" title="${fmtN(m.i)}"></span><span class="b bo" style="height:${m.o / mx * 100}%" title="${fmtN(m.o)}"></span></div><small>${t(MONTHS[m.a.getMonth()])}</small></div>`).join('')}</div></div>
+  <div class="mbars">${months.map(m => `<div class="col"><div class="bars"><span class="b bi" style="height:${m.i / mx * 100}%" title="${fmtN(m.i)}"></span><span class="b bo" style="height:${m.o / mx * 100}%" title="${fmtN(m.o)}"></span></div><small>${monthName(m.a)}</small></div>`).join('')}</div></div>
   <div class="sec card"><div class="hd"><h2>${t('Balance over time')}</h2><span class="small mute">${t('Last 90 days')}</span></div>${lineSvg(pts)}<div class="legend" style="justify-content:space-between"><span>${esc(nice(dtstr(pts[0].d)))}</span><span>${esc(t('Today'))}: ${fm(pts[pts.length - 1].v)}</span></div></div>`;
 }
 function balanceSeries(ids) {
@@ -433,11 +431,11 @@ function rCal() {
   const items = calItems(curIds(), m, mEnd), by = {}; for (const it of items) (by[it.at] = by[it.at] || []).push(it);
   const lead = (m.getDay() - state.set.week + 7) % 7, days = Math.round((mEnd - m) / 864e5);
   const sel = ui.calSel || dstr(now);
-  let cells = ''; for (let i = 0; i < 7; i++) cells += `<span class="wd">${t(DAYS[(state.set.week + i) % 7])}</span>`;
+  let cells = ''; for (let i = 0; i < 7; i++) cells += `<span class="wd">${dayShort(new Date(2024, 0, 7 + (state.set.week + i) % 7))}</span>`;
   for (let i = 0; i < lead; i++) cells += '<span></span>';
   for (let d = 1; d <= days; d++) { const ds = dstr(new Date(m.getFullYear(), m.getMonth(), d)); const its = by[ds] || []; cells += `<button class="${ds === dstr(now) ? 'td' : ''} ${ds === sel ? 'sel' : ''}" data-a="calday" data-v="${ds}" aria-label="${esc(fmtD(ds))}${its.length ? ', ' + its.length + ' ' + t('items') : ''}">${d}<span class="dots">${its.slice(0, 3).map(it => `<i style="background:${it.k === 'loan' ? 'var(--acc)' : it.e.t === 'in' ? 'var(--in)' : 'var(--out)'}"></i>`).join('')}</span></button>`; }
   const selItems = (calItems(curIds(), parse(sel), addD(parse(sel), 1)));
-  return `<div class="sec card"><div class="period" style="margin-top:0"><button class="iconbtn" data-a="calm" data-v="-1" aria-label="${t('Previous')}">${I('back', 'flip')}</button><span class="lab">${t(MONTHS[m.getMonth()])} ${m.getFullYear()}</span><button class="iconbtn" data-a="calm" data-v="1" aria-label="${t('Next')}">${I('right', 'flip')}</button></div><div class="cal">${cells}</div>
+  return `<div class="sec card"><div class="period" style="margin-top:0"><button class="iconbtn" data-a="calm" data-v="-1" aria-label="${t('Previous')}">${I('back', 'flip')}</button><span class="lab">${monthName(m, true)}</span><button class="iconbtn" data-a="calm" data-v="1" aria-label="${t('Next')}">${I('right', 'flip')}</button></div><div class="cal">${cells}</div>
   <div class="legend" style="margin-top:10px"><span><i style="background:var(--out)"></i>${t('Bills and payments')}</span><span><i style="background:var(--in)"></i>${t('Money in')}</span><span><i style="background:var(--acc)"></i>${t('Loan due')}</span></div></div>
   <div class="sec"><div class="hd"><h2>${esc(dayName(sel))}</h2></div><div class="card rows">${selItems.length ? selItems.map(it => it.k === 'rep' ? upRow({ k: 'rep', at: sel, e: it.e }) : upRow({ k: 'loan', at: it.l.due, l: it.l })).join('') : `<div class="empty">${t('Nothing on this day.')}</div>`}</div></div>`;
 }
@@ -457,9 +455,9 @@ function vSettings() {
   ${g && state.me?.handle ? it('user', t('Your username'), '@' + esc(state.me.handle) + ' · ' + t('Share it so people can add you'), I('copy'), 'copyhandle') : ''}
   </div></div>
   <div class="sgroup"><h3>${t('Preferences')}</h3><div class="set">
-  ${it('coin', t('Currency'), '', `<select data-s="cur" aria-label="${t('Currency')}">${opt(Object.keys(CUR).map(k => [k, k]), s.cur)}</select>`)}
-  ${it('globe', t('Language'), '', `<select data-s="lang" aria-label="${t('Language')}">${opt([['en', 'English'], ['ur', 'اردو']], s.lang)}</select>`)}
-  ${it('cal', t('Date format'), fmtD(new Date()), `<select data-s="df" aria-label="${t('Date format')}">${opt([['dmy', 'DD/MM/YYYY'], ['mdy', 'MM/DD/YYYY'], ['ymd', 'YYYY-MM-DD']], s.df)}</select>`)}
+  ${it('coin', t('Currency'), esc(Loc.currencyName(s.cur, LOC())) + ' · ' + esc(fm(1234.5, { show: true })), `<span class="chip">${esc(s.cur)}</span>`, 'curpick')}
+  ${it('globe', t('Language'), '', `<select data-s="lang" aria-label="${t('Language')}">${opt([['auto', t('Phone language')], ...Loc.LANGS], s.lang || 'auto')}</select>`)}
+  ${it('cal', t('Date format'), fmtD(new Date()), `<select data-s="df" aria-label="${t('Date format')}">${opt([['auto', t('Like my phone')], ['dmy', 'DD/MM/YYYY'], ['mdy', 'MM/DD/YYYY'], ['ymd', 'YYYY-MM-DD']], s.df || 'auto')}</select>`)}
   ${it('cal', t('Week starts on'), '', `<select data-s="week" aria-label="${t('Week starts on')}">${opt([['1', t('Monday')], ['0', t('Sunday')], ['6', t('Saturday')]], String(s.week))}</select>`)}
   ${it('moon', t('Theme'), '', `<select data-s="theme" aria-label="${t('Theme')}">${opt([['system', t('Follow phone')], ['light', t('Light')], ['dark', t('Dark')]], s.theme)}</select>`)}
   </div></div>
@@ -480,6 +478,14 @@ function vSettings() {
   </div></div><p class="small mute" style="text-align:center;margin-top:18px">Dwers 1.0</p></div>`;
 }
 function vPlans() { return vSettings(); }
+function curList() {
+  const q = (ui.cq || '').trim().toLowerCase(), loc = LOC();
+  const all = Loc.currencies().map(c => ({ c, n: Loc.currencyName(c, loc), s: Loc.symbol(c, loc) }));
+  const top = [state.set.cur, Loc.defaultCurrency(), 'USD', 'EUR', 'GBP'];
+  const list = all.filter(x => !q || (x.c + ' ' + x.n + ' ' + x.s).toLowerCase().includes(q)).sort((a, b) => (top.includes(b.c) - top.includes(a.c)) || a.n.localeCompare(b.n, loc));
+  return list.slice(0, 200).map(x => `<button class="rowi" data-a="setcur" data-v="${esc(x.c)}"><span class="ci" style="background:var(--surf2);color:var(--ink);font-weight:700;font-size:14px">${esc(x.s)}</span><div class="tx"><b>${esc(x.n)}</b><span>${esc(x.c)}</span></div>${x.c === state.set.cur ? I('check', 'in') : ''}</button>`).join('') || `<div class="empty">${t('No currency found.')}</div>`;
+}
+function curSheet() { ui.cq = ''; sheet(`${shd(t('Currency'))}<label class="search" style="margin-bottom:10px">${I('search')}<input id="cq" placeholder="${t('Search currency')}" aria-label="${t('Search currency')}" autocomplete="off"></label><div class="rows" id="clist">${curList()}</div>`); }
 function vCats() {
   const list = tp => cats(tp).map(c => `<div class="rowi">${catIcon(c)}<div class="tx"><b>${esc(t(c.name))}</b><span>${c.subs.length ? c.subs.map(x => esc(t(x))).join(', ') : t('No subcategories')}</span></div><button class="btn sm" data-a="addsub" data-v="${tp}:${esc(c.id)}">${I('plus')}${t('Sub')}</button></div>`).join('');
   return `<div class="wrap"><div class="top"><button class="iconbtn" data-a="nav" data-v="settings" aria-label="${t('Back')}">${I('back', 'flip')}</button><h1>${t('Categories')}</h1><div class="grow"></div><button class="btn sm pri" data-a="addcat">${I('plus')}${t('Add')}</button></div>
@@ -666,17 +672,17 @@ function entriesCsv(rows) {
   const head = ['Date', 'Time', 'Account', 'Type', 'Category', 'Subcategory', 'Title', 'Details', 'Person', 'Paid by', 'Money in', 'Money out', 'Balance'];
   return '\ufeff' + [head, ...rows.map(({ e, run }) => [fmtD(e.at), fmtT(e.at), acc(e.acc)?.name, e.t === 'in' ? 'Money in' : 'Money out', catOf(e.cat).name, e.sub, e.title, e.det, person(e.pid)?.name || '', e.way, e.t === 'in' ? e.amt : '', e.t === 'out' ? e.amt : '', run ?? ''])].map(r => r.map(csvCell).join(',')).join('\r\n');
 }
-const pdfMoney = n => (n < 0 ? '-' : '') + state.set.cur + ' ' + fmtN(Math.abs(n));
+const pdfMoney = n => (n < 0 ? '-' : '') + state.set.cur + ' ' + fmtA(Math.abs(n));
 function statementPdf() {
   const ids = curIds(), st = statement(ids);
   const name = curName();
   const pdf = MiniPDF.build({
-    brand: 'DWERS', title: `${name} statement`, subtitle: `${st.label}   |   Made ${fmtD(new Date())} ${fmtT(new Date())}`,
-    meta: [['Account', isGroup() ? `${name} (${grp(state.cur).accs.map(i => acc(i)?.name).join(' + ')})` : name], ['Period', `${fmtD(st.a)} to ${fmtD(addD(st.b, -1))}`], ['Filters', ui.q || ui.ft !== 'all' || ui.fc ? [ui.ft !== 'all' ? (ui.ft === 'in' ? 'Money in' : 'Money out') : '', ui.fc ? catOf(ui.fc).name : '', ui.q ? `"${ui.q}"` : ''].filter(Boolean).join(', ') : 'None']],
+    brand: 'DWERS', title: `${name} statement`, subtitle: `${st.label}   |   Made ${fmtDA(new Date())} ${fmtT24()}`,
+    meta: [['Account', isGroup() ? `${name} (${grp(state.cur).accs.map(i => acc(i)?.name).join(' + ')})` : name], ['Period', `${fmtDA(st.a)} to ${fmtDA(addD(st.b, -1))}`], ['Filters', ui.q || ui.ft !== 'all' || ui.fc ? [ui.ft !== 'all' ? (ui.ft === 'in' ? 'Money in' : 'Money out') : '', ui.fc ? catOf(ui.fc).name : '', ui.q ? `"${ui.q}"` : ''].filter(Boolean).join(', ') : 'None']],
     summary: [['Opening balance', pdfMoney(st.opening)], ['Money in', pdfMoney(st.tin), '#12803e'], ['Money out', pdfMoney(st.tout), '#b8173f'], ['Closing balance', pdfMoney(st.closing)]],
-    notes: [`Loans in period: given ${fmtN(st.loans.given)}, returned to you ${fmtN(st.loans.back)}, taken ${fmtN(st.loans.taken)}, repaid by you ${fmtN(st.loans.repaid)}. Still owed to you ${fmtN(st.loans.openGiven)}; you still owe ${fmtN(st.loans.openTaken)}.`],
+    notes: [`Loans in period: given ${fmtA(st.loans.given)}, returned to you ${fmtA(st.loans.back)}, taken ${fmtA(st.loans.taken)}, repaid by you ${fmtA(st.loans.repaid)}. Still owed to you ${fmtA(st.loans.openGiven)}; you still owe ${fmtA(st.loans.openTaken)}.`],
     columns: [{ h: 'Date', w: 62 }, { h: 'Title', w: 130 }, { h: 'Category', w: 92 }, { h: 'In', w: 70, align: 'r' }, { h: 'Out', w: 70, align: 'r' }, { h: 'Balance', w: 82, align: 'r' }],
-    rows: st.rows.map(({ e, run }) => Object.assign([fmtD(e.at), e.title, catOf(e.cat).name + (e.sub ? ' / ' + e.sub : ''), e.t === 'in' ? fmtN(e.amt) : '', e.t === 'out' ? fmtN(e.amt) : '', fmtN(run)], { colors: [, , , '#12803e', '#b8173f'] })),
+    rows: st.rows.map(({ e, run }) => Object.assign([fmtDA(e.at), e.title, catOf(e.cat).name + (e.sub ? ' / ' + e.sub : ''), e.t === 'in' ? fmtA(e.amt) : '', e.t === 'out' ? fmtA(e.amt) : '', fmtA(run)], { colors: [, , , '#12803e', '#b8173f'] })),
     footer: 'Made with Dwers (dwers-9e361.web.app). This is a record only, not a bank statement.'
   });
   saveFile(`${name.replace(/[^\w ]+/g, '').trim() || 'statement'} statement ${dstr(st.a)}.pdf`, pdf, previewTable(st));
@@ -691,11 +697,11 @@ function personPdf(pid) {
   const taken = loans.filter(l => l.dir === 'taken' && l.st !== 'waiting' && l.st !== 'rejected').reduce((s, l) => s + l.amt, 0);
   const ret = loans.reduce((s, l) => s + paidOf(l), 0), b = pBalance(pid);
   const pdf = MiniPDF.build({
-    brand: 'DWERS', title: `Statement with ${p.name}`, subtitle: `${p.handle ? '@' + p.handle + '   |   ' : ''}${p.type}${p.rel ? ' (' + p.rel + ')' : ''}   |   Made ${fmtD(new Date())}`,
+    brand: 'DWERS', title: `Statement with ${p.name}`, subtitle: `${p.handle ? '@' + p.handle + '   |   ' : ''}${p.type}${p.rel ? ' (' + p.rel + ')' : ''}   |   Made ${fmtDA(new Date())}`,
     summary: [['Total given', pdfMoney(given)], ['Total taken', pdfMoney(taken)], ['Total returned', pdfMoney(ret)], [b >= 0 ? 'They still owe you' : 'You still owe', pdfMoney(Math.abs(b)), b >= 0 ? '#12803e' : '#b8173f']],
-    notes: loans.map(l => `${l.dir === 'given' ? 'Loan given' : 'Loan taken'} ${fmtN(l.amt)} on ${fmtD(l.at)}, return by ${fmtD(l.due)}. Status: ${l.st === 'active' ? (overdue(l) ? 'overdue' : 'open') : l.st}. Returned ${fmtN(paidOf(l))}.${l.note ? ' Note: ' + l.note : ''}`),
+    notes: loans.map(l => `${l.dir === 'given' ? 'Loan given' : 'Loan taken'} ${fmtA(l.amt)} on ${fmtDA(l.at)}, return by ${fmtDA(l.due)}. Status: ${l.st === 'active' ? (overdue(l) ? 'overdue' : 'open') : l.st}. Returned ${fmtA(paidOf(l))}.${l.note ? ' Note: ' + l.note : ''}`),
     columns: [{ h: 'Date', w: 70 }, { h: 'What happened', w: 210 }, { h: 'To you', w: 80, align: 'r' }, { h: 'From you', w: 80, align: 'r' }],
-    rows: ents.map(e => Object.assign([fmtD(e.at), e.title, e.t === 'in' ? fmtN(e.amt) : '', e.t === 'out' ? fmtN(e.amt) : ''], { colors: [, , '#12803e', '#b8173f'] })),
+    rows: ents.map(e => Object.assign([fmtDA(e.at), e.title, e.t === 'in' ? fmtA(e.amt) : '', e.t === 'out' ? fmtA(e.amt) : ''], { colors: [, , '#12803e', '#b8173f'] })),
     emptyText: 'No money has moved yet.', footer: 'A shared record both people can see. It is not proof in law.'
   });
   saveFile(`${p.name} statement.pdf`, pdf, `<p>${t('Still owed')}: <b>${fm(Math.abs(b))}</b></p>`);
@@ -761,6 +767,8 @@ document.addEventListener('click', ev => {
     case 'undo': toast.undo?.(); $('#toast').classList.remove('show'); break;
     case 'signin': closeSheet(); Sync.signIn().catch(e => { if (!/cancelled|closed-by-user/.test(e.code || '')) toast(authMsg(e)); }); break;
     case 'guest': lsSet('dwers:mode', 'guest'); sess.mode = 'guest'; state = load() || emptyState(); boot2(); break;
+    case 'curpick': curSheet(); break;
+    case 'setcur': state.set.cur = v; save(); closeSheet(); render(); toast(t('Currency set to {c}.', { c: Loc.currencyName(v, LOC()) })); break;
     case 'copyhandle': copyText('@' + state.me.handle, t('Username copied.')); break;
     case 'copylink': copyText('https://dwers-9e361.web.app', t('Address copied.')); break;
     case 'nav': go(v, v === 'people' ? { pid: matchMedia('(min-width:900px)').matches ? ui.pid : null } : {}); break;
@@ -942,12 +950,13 @@ const fmtT24 = () => { const d = new Date(); return pad(d.getHours()) + ':' + pa
 document.addEventListener('input', ev => {
   const el = ev.target;
   if (el.id === 'pq') { ui.pq = el.value; const pl = $('#plist'); if (pl) pl.innerHTML = peopleList(); }
+  if (el.id === 'cq') { ui.cq = el.value; $('#clist').innerHTML = curList(); }
   if (el.id === 'rq') { ui.q = el.value; $('#stlist').innerHTML = stList(statement(curIds())); }
   if (el.id === 'f_amt') { const v = parseAmt(el.value); $('#calc').textContent = /[+\-*/]/.test(el.value.replace(/^-/, '')) && Number.isFinite(v) ? '= ' + fmtN(v) : t('You can type sums like 120+45'); }
 });
 document.addEventListener('change', ev => {
   const el = ev.target;
-  if (el.dataset.s) { const k = el.dataset.s; state.set[k] = el.type === 'checkbox' ? el.checked : k === 'week' ? +el.value : el.value; save(); render(); return; }
+  if (el.dataset.s) { const k = el.dataset.s; state.set[k] = el.type === 'checkbox' ? el.checked : k === 'week' ? +el.value : el.value; DTF.clear(); save(); render(); return; }
   if (el.id === 'rft') { ui.ft = el.value; $('#stlist').innerHTML = stList(statement(curIds())); }
   if (el.id === 'rfc') { ui.fc = el.value; $('#stlist').innerHTML = stList(statement(curIds())); }
   if (el.id === 'cf' || el.id === 'ct') { ui[el.id === 'cf' ? 'from' : 'to'] = el.value; render(); }
