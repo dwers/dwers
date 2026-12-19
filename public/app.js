@@ -10,7 +10,10 @@ const parse = s => { const [a, b = '00:00'] = String(s).split('T'); const [y, m,
 const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const addM = (d, n) => { const x = new Date(d); const day = x.getDate(); x.setDate(1); x.setMonth(x.getMonth() + n); x.setDate(Math.min(day, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return x; };
-const round2 = n => Math.round(n * 100) / 100;
+const MINOR = new Map();
+const minorOf = c => { if (!MINOR.has(c)) { let d = 2; try { d = new Intl.NumberFormat('en', { style: 'currency', currency: c }).resolvedOptions().maximumFractionDigits; } catch (e) { } MINOR.set(c, d); } return MINOR.get(c); };
+/* Round to the currency's own smallest unit (cents, fils, whole yen). Uses exponent strings so 1.005 rounds to 1.01, not 1.00. */
+const round2 = n => { n = +n; if (!Number.isFinite(n) || Math.abs(n) < 1e-9) return 0; const d = minorOf((typeof state !== 'undefined' && state?.set?.cur) || 'USD'), sg = n < 0 ? -1 : 1; const r = sg * Number(Math.round(Number(Math.abs(n) + 'e' + d)) + 'e-' + d); return r === 0 ? 0 : r; };
 const I = window.ic;
 const COLORS = ['#7c3aed', '#0e9f6e', '#e8590c', '#1c7ed6', '#d6336c', '#0c8599', '#ae3ec9', '#f08c00', '#5c7cfa', '#2b8a3e'];
 const colorOf = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
@@ -99,7 +102,7 @@ const fmtA = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).f
 const DTF = new Map(); const dtf = (o, k) => { const key = LOC() + k; let f = DTF.get(key); if (!f) { try { f = new Intl.DateTimeFormat(LOC(), o); } catch (e) { f = new Intl.DateTimeFormat('en', o); } DTF.set(key, f); } return f; };
 const monthName = (d, long) => dtf(long ? { month: 'long', year: 'numeric' } : { month: 'short' }, long ? 'ml' : 'ms').format(d);
 const dayShort = d => dtf({ weekday: 'short' }, 'wd').format(d);
-const fm = (n, o = {}) => { if (state.set.hide && !o.show) return '••••'; const sign = o.sign ? (n > 0 ? '+' : n < 0 ? '−' : '') : (n < 0 ? '−' : ''); return sign + Loc.money(Math.abs(n), state.set.cur, LOC()); };
+const fm = (n, o = {}) => { if (state.set.hide && !o.show) return '••••'; n = round2(n); const sign = o.sign ? (n > 0 ? '+' : n < 0 ? '−' : '') : (n < 0 ? '−' : ''); return sign + Loc.money(Math.abs(n), state.set.cur, LOC()); };
 const fmtDnum = d => { const D = pad(d.getDate()), M = pad(d.getMonth() + 1), Y = d.getFullYear(); return state.set.df === 'mdy' ? `${M}/${D}/${Y}` : state.set.df === 'ymd' ? `${Y}-${M}-${D}` : `${D}/${M}/${Y}`; };
 const fmtD = s => { const d = typeof s === 'string' ? parse(s) : s; return !state.set.df || state.set.df === 'auto' ? dtf({ year: 'numeric', month: '2-digit', day: '2-digit' }, 'd').format(d) : fmtDnum(d); };
 const fmtDA = s => { const d = typeof s === 'string' ? parse(s) : s; const x = fmtD(d); return /[^\x20-\x7e]/.test(x) ? fmtDnum(d) : x; };
@@ -114,8 +117,8 @@ const curIds = () => grp(state.cur) ? grp(state.cur).accs : [state.cur];
 const curName = () => grp(state.cur)?.name || acc(state.cur)?.name || '';
 const isGroup = () => !!grp(state.cur);
 const entsIn = ids => state.ents.filter(e => ids.includes(e.acc));
-const sum = (list, tp) => list.reduce((a, e) => a + (e.t === tp ? e.amt : 0), 0);
-const net = list => sum(list, 'in') - sum(list, 'out');
+const sum = (list, tp) => round2(list.reduce((a, e) => a + (e.t === tp ? +e.amt || 0 : 0), 0));
+const net = list => round2(sum(list, 'in') - sum(list, 'out'));
 const inRange = (list, a, b) => list.filter(e => { const d = parse(e.at); return d >= a && d < b; });
 const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1);
 const byDate = (a, b) => parse(b.at) - parse(a.at);
@@ -141,7 +144,7 @@ function statement(ids, filt = true) {
   const opening = net(before);
   let rows = all.filter(e => { const d = parse(e.at); return d >= a && d < b; });
   const tin = sum(rows, 'in'), tout = sum(rows, 'out');
-  let run = opening; rows = rows.map(e => { run += e.t === 'in' ? e.amt : -e.amt; return { e, run }; });
+  let run = opening; rows = rows.map(e => { run = round2(run + (e.t === 'in' ? e.amt : -e.amt)); return { e, run }; });
   if (filt) {
     const q = ui.q.trim().toLowerCase();
     rows = rows.filter(({ e }) => (ui.ft === 'all' || e.t === ui.ft) && (!ui.fc || e.cat === ui.fc) && (!q || [e.title, e.det, String(e.amt), person(e.pid)?.name, t(catOf(e.cat).name), e.sub].join(' ').toLowerCase().includes(q)));
@@ -149,9 +152,9 @@ function statement(ids, filt = true) {
   const inP = all.filter(e => { const d = parse(e.at); return d >= a && d < b; });
   const loans = { given: sum(inP.filter(e => e.cat === 'loanout'), 'out'), back: sum(inP.filter(e => e.cat === 'loanback'), 'in'), taken: sum(inP.filter(e => e.cat === 'loanin'), 'in'), repaid: sum(inP.filter(e => e.cat === 'loanrepay'), 'out') };
   const open = state.loans.filter(l => ids.includes(l.acc) && l.st === 'active');
-  loans.openGiven = open.filter(l => l.dir === 'given').reduce((s, l) => s + left(l), 0);
-  loans.openTaken = open.filter(l => l.dir === 'taken').reduce((s, l) => s + left(l), 0);
-  return { a, b, label, opening, tin, tout, closing: opening + tin - tout, rows, loans };
+  loans.openGiven = round2(open.filter(l => l.dir === 'given').reduce((s, l) => s + left(l), 0));
+  loans.openTaken = round2(open.filter(l => l.dir === 'taken').reduce((s, l) => s + left(l), 0));
+  return { a, b, label, opening, tin, tout, closing: round2(opening + tin - tout), rows, loans };
 }
 
 /* people balances: positive = they owe me */
@@ -241,7 +244,7 @@ function groupCard(ids) {
 }
 function budgetAlerts(ids) {
   const out = []; const ms = monthStart(), end = addD(sod(new Date()), 1);
-  for (const id of ids) { const b = state.budgets[id] || {}; for (const c in b) { const spent = sum(inRange(entsIn([id]), ms, end).filter(e => e.cat === c), 'out'); const p = spent / b[c] * 100; if (p >= 80) out.push({ p, txt: p >= 100 ? t('{c} budget is over by {a}.', { c: t(catOf(c).name), a: fm(spent - b[c]) }) : t('{c} budget is {p}% used.', { c: t(catOf(c).name), p: Math.round(p) }) }); } }
+  for (const id of ids) { const b = state.budgets[id] || {}; for (const c in b) { const spent = sum(inRange(entsIn([id]), ms, end).filter(e => e.cat === c), 'out'); const p = spent / b[c] * 100; if (p >= 80) out.push({ p, txt: p >= 100 ? t('{c} budget is over by {a}.', { c: t(catOf(c).name), a: fm(spent - b[c]) }) : t('{c} budget is {p}% used.', { c: t(catOf(c).name), p: Math.min(99, Math.floor(p)) }) }); } }
   return out.slice(0, 2);
 }
 function upcoming(ids, days) {
@@ -499,7 +502,7 @@ function entrySheet(tp, e) {
   const accs = state.accs; const accSel = e ? e.acc : (isGroup() ? grp(state.cur).accs[0] : state.cur);
   sheet(`${shd(e ? t('Edit entry') : t('Add entry'))}<form data-f="entry">
   <div class="seg io" style="margin-bottom:14px"><button type="button" class="in ${S.t === 'in' ? 'on' : ''}" data-a="stype" data-v="in">${I('down')} ${t('Money in')}</button><button type="button" class="out ${S.t === 'out' ? 'on' : ''}" data-a="stype" data-v="out">${I('up')} ${t('Money out')}</button></div>
-  <div class="fld"><label for="f_amt">${t('Amount')} (${esc(state.set.cur)})</label><input id="f_amt" name="amt" class="amtin" inputmode="decimal" autocomplete="off" required placeholder="0" value="${e ? e.amt : ''}"><span class="note" id="calc" style="margin:0;text-align:center">${t('You can type sums like 120+45')}</span></div>
+  <div class="fld"><label for="f_amt">${t('Amount')} (${esc(state.set.cur)})</label><input id="f_amt" name="amt" class="amtin" inputmode="decimal" autocomplete="off" required placeholder="0" value="${e ? amtIn(e.amt) : ''}"><span class="note" id="calc" style="margin:0;text-align:center">${t('You can type sums like 120+45')}</span></div>
   <div class="fld"><span class="lb">${t('Category')}</span><div id="catwrap">${catGrid()}</div></div>
   <div class="fld"><label for="f_title">${t('Title')}</label><input id="f_title" name="title" maxlength="60" placeholder="${t('For example: Lunch, Electric bill')}" value="${esc(e?.title || '')}"></div>
   <div class="fld"><label for="f_det">${t('Details (optional)')}</label><textarea id="f_det" name="det" maxlength="500">${esc(e?.det || '')}</textarea></div>
@@ -512,7 +515,28 @@ function entrySheet(tp, e) {
   <button class="btn acc full" style="min-height:52px">${I('check')}${t('Save')}</button></form>`);
 }
 const rcptHtml = () => `${S.rcpt ? `<img src="${S.rcpt}" alt="${t('Receipt')}"><button type="button" class="btn sm" data-a="rmrcpt">${t('Remove')}</button>` : ''}<span class="btn sm filebtn">${I('cam')}${S.rcpt ? t('Change') : t('Add photo')}<input type="file" accept="image/*" id="f_rcpt" aria-label="${t('Receipt photo')}"></span>`;
-function parseAmt(s) { s = String(s || '').replace(/,/g, '').trim(); if (!s) return NaN; if (!/^[\d+\-*/().\s]+$/.test(s)) return NaN; try { const v = Function('"use strict";return (' + s + ')')(); return Number.isFinite(v) ? round2(v) : NaN; } catch (e) { return NaN; } }
+const decSep = () => { try { return new Intl.NumberFormat(LOC()).formatToParts(1.5).find(p => p.type === 'decimal')?.value || '.'; } catch (e) { return '.'; } };
+/* Amount for an input box, written the way this person's phone writes numbers (12,5 or 12.5), with no grouping. */
+const amtIn = n => n === '' || n == null ? '' : String(round2(n)).replace('.', decSep() === ',' ? ',' : '.');
+/* Reads what people type in any locale: Arabic and Persian digits, 12,50 or 12.50, 1.234,56 or 1,234.56, and sums like 120+45. */
+function parseAmt(s) {
+  s = String(s ?? '').trim(); if (!s) return NaN;
+  s = s.replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, c => c.charCodeAt(0) - 0x6F0).replace(/[\u0966-\u096F]/g, c => c.charCodeAt(0) - 0x966).replace(/[\u09E6-\u09EF]/g, c => c.charCodeAt(0) - 0x9E6)
+    .replace(/\u066B/g, '.').replace(/\u066C/g, ',').replace(/[\u2212\u2013]/g, '-').replace(/[×xX]/g, '*').replace(/÷/g, '/').replace(/[\s\u00A0\u202F'’_]/g, '');
+  const dec = decSep() === ',' ? ',' : '.';
+  s = s.replace(/[\d.,]+/g, tok => {
+    const hasC = tok.includes(','), hasD = tok.includes('.');
+    let d;
+    if (hasC && hasD) d = tok.lastIndexOf(',') > tok.lastIndexOf('.') ? ',' : '.';
+    else if (hasC || hasD) { const ch = hasC ? ',' : '.', parts = tok.split(ch); d = parts.length > 2 ? (ch === ',' ? '.' : ',') : (ch === dec ? ch : (parts[1].length === 3 && parts[0] !== '0' ? (ch === ',' ? '.' : ',') : ch)); }
+    else return tok;
+    const g = d === ',' ? '.' : ',';
+    return tok.split(g).join('').replace(d, '.');
+  });
+  s = s.replace(/[^\d+\-*/().]/g, '');
+  if (!s || !/\d/.test(s)) return NaN;
+  try { const v = Function('"use strict";return (' + s + ')')(); return Number.isFinite(v) ? round2(v) : NaN; } catch (e) { return NaN; }
+}
 
 function entryDetail(id) {
   const e = state.ents.find(x => x.id === id); if (!e) return;
@@ -597,7 +621,7 @@ function transferSheet(kind) {
 function budgetSheet(cat) {
   const b = state.budgets[state.cur] || {};
   sheet(`${shd(cat ? t('Edit budget') : t('Add budget'))}<form data-f="budget"><div class="fld"><label for="b_c">${t('Category')}</label><select id="b_c" name="cat" ${cat ? 'disabled' : ''}>${cats('out').filter(c => !['loanout', 'loanrepay', 'draw'].includes(c.id)).map(c => `<option value="${esc(c.id)}" ${c.id === cat ? 'selected' : ''}>${esc(t(c.name))}</option>`).join('')}</select>${cat ? `<input type="hidden" name="cat" value="${esc(cat)}">` : ''}</div>
-  <div class="fld"><label for="b_a">${t('Monthly limit')} (${esc(state.set.cur)})</label><input id="b_a" name="amt" class="amtin" inputmode="decimal" required value="${cat ? b[cat] : ''}" autocomplete="off"></div>
+  <div class="fld"><label for="b_a">${t('Monthly limit')} (${esc(state.set.cur)})</label><input id="b_a" name="amt" class="amtin" inputmode="decimal" required value="${cat ? amtIn(b[cat]) : ''}" autocomplete="off"></div>
   <div class="btns">${cat ? `<button type="button" class="btn no" data-a="delbudget" data-v="${esc(cat)}">${t('Remove')}</button>` : ''}<button class="btn acc">${t('Save')}</button></div></form>`);
 }
 function pinSheet() {
@@ -641,7 +665,7 @@ function budgetCheck(e) {
   const sp = sum(inRange(entsIn([e.acc]), monthStart(), addD(sod(new Date()), 1)).filter(x => x.cat === e.cat), 'out');
   const before = sp - e.amt;
   if (sp >= lim && before < lim) toast(t('{c} budget is used up for this month.', { c: t(catOf(e.cat).name) }));
-  else if (sp >= lim * .8 && before < lim * .8) toast(t('{c} budget is {p}% used.', { c: t(catOf(e.cat).name), p: Math.round(sp / lim * 100) }));
+  else if (sp >= lim * .8 && before < lim * .8) toast(t('{c} budget is {p}% used.', { c: t(catOf(e.cat).name), p: Math.min(99, Math.floor(sp / lim * 100)) }));
 }
 
 /* ========== downloads ========== */

@@ -18,16 +18,3 @@ jobs:
           channelId: live
           projectId: dwers-9e361
 
-  firestore-rules:
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - name: Deploy Firestore security rules
-        env:
-          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DWERS_9E361 }}
-        run: |
-          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          npx --yes firebase-tools@13 deploy --only firestore:rules --project dwers-9e361 --non-interactive
-          rm -f "$RUNNER_TEMP/sa.json"
