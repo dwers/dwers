@@ -22,7 +22,8 @@ const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] ||
 /* ========== text ========== */
 const curLang = () => { const l = state?.set?.lang; return !l || l === 'auto' ? Loc.pickLang() : l; };
 const LOC = () => Loc.locale(state?.set?.lang);
-const t = (s, v) => { let r = (window.L10N?.[curLang()]?.[s]) || s; if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]); return r; };
+const SING = { entries: 'entry', accounts: 'account', groups: 'group', repeats: 'repeat' };
+const t = (s, v) => { const l = curLang(); let r = (window.L10N?.[l]?.[s]) || s; if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]); if (v && (l === 'en' || r === s)) r = r.replace(/(^|\D)1 (entries|accounts|groups|repeats)\b/g, (m, a, w) => a + '1 ' + SING[w]); return r; };
 const CUR = { PKR: 'Rs ', USD: '$', GBP: '£', EUR: '€', CAD: 'C$', AUD: 'A$', INR: '₹', AED: 'AED ', SAR: 'SAR ' };
 
 /* ========== categories ========== */
@@ -192,7 +193,7 @@ function ensureLang(l) { if (l === 'en' || window.L10N?.[l] || LOADING.has(l)) r
 /* ========== entry row ========== */
 function entryRow(e, showRun) {
   const c = catOf(e.cat), p = person(e.pid);
-  const meta = [e.sub ? t(e.sub) : t(c.name), p ? p.name : '', fmtT(e.at), isGroup() ? acc(e.acc)?.name : ''].filter(Boolean).map(esc).join(' · ');
+  const meta = [e.sub ? t(e.sub) : e.title ? t(c.name) : '', p ? p.name : '', fmtT(e.at), isGroup() ? acc(e.acc)?.name : ''].filter(Boolean).map(esc).join(' · ');
   return `<button class="rowi" data-a="entry" data-id="${e.id}">${catIcon(c)}<div class="tx"><b>${esc(e.title || t(c.name))}${e.rep && e.rep !== 'none' ? ' ' + I('repeat', 'small') : ''}</b><span>${meta}</span></div><div class="amt num ${e.t}">${fm(e.t === 'in' ? e.amt : -e.amt, { sign: true })}${showRun != null ? `<small>${fm(showRun)}</small>` : ''}</div></button>`;
 }
 function groupedRows(list) {
@@ -281,10 +282,10 @@ function preview(m) {
   return (m.by === 'me' ? t('You') + ': ' : '') + m.txt;
 }
 function sideHtml() {
-  return `<div class="ph"><div class="brandrow">${logo()}<span>Dwers</span></div>${accBtn()}<div style="display:flex;gap:8px"><label class="search" style="flex:1">${I('search')}<input id="pq" placeholder="${t('Search people')}" value="${esc(ui.pq)}" aria-label="${t('Search people')}"></label><button class="iconbtn" data-a="addperson" aria-label="${t('Add person')}" style="background:var(--surf2)">${I('plus')}</button></div></div><div class="list" id="plist">${peopleList()}${state.set.plan === 'free' ? `<div style="padding:0 14px 14px">${adSlot()}</div>` : ''}</div>`;
+  return `<div class="ph"><div class="brandrow">${logo()}<span>Dwers</span></div><div style="display:flex;gap:8px"><label class="search" style="flex:1">${I('search')}<input id="pq" placeholder="${t('Search people')}" value="${esc(ui.pq)}" aria-label="${t('Search people')}"></label><button class="iconbtn" data-a="addperson" aria-label="${t('Add person')}" style="background:var(--surf2)">${I('plus')}</button></div></div><div class="list" id="plist">${peopleList()}</div>`;
 }
 function vPeople() {
-  return `<div class="wrap" style="padding-inline:0"><div style="padding:0 16px"><div class="top"><h1>${t('People')}</h1><div class="grow"></div><button class="btn sm pri" data-a="addperson">${I('plus')}${t('Add')}</button></div><label class="search">${I('search')}<input id="pq" placeholder="${t('Search people')}" value="${esc(ui.pq)}" aria-label="${t('Search people')}"></label></div><div id="plist" style="margin-top:8px">${peopleList()}</div><div style="padding:0 16px">${adSlot()}</div></div>`;
+  return `<div class="wrap" style="padding-inline:0"><div style="padding:0 16px"><div class="top"><h1>${t('People')}</h1><div class="grow"></div><button class="btn sm pri" data-a="addperson">${I('plus')}${t('Add')}</button></div><label class="search">${I('search')}<input id="pq" placeholder="${t('Search people')}" value="${esc(ui.pq)}" aria-label="${t('Search people')}"></label></div><div id="plist" style="margin-top:8px">${peopleList()}</div></div>`;
 }
 
 /* chat */
@@ -362,7 +363,7 @@ function rStatement() {
   const catsUsed = [...new Set(entsIn(curIds()).map(e => e.cat))];
   return `${periodBar()}
   <div class="stats" style="margin-top:12px"><div class="stat"><small>${t('Opening balance')}</small><b class="num">${fm(st.opening)}</b></div><div class="stat"><small>${t('Money in')}</small><b class="num in">${fm(st.tin)}</b></div><div class="stat"><small>${t('Money out')}</small><b class="num out">${fm(st.tout)}</b></div><div class="stat"><small>${t('Closing balance')}</small><b class="num">${fm(st.closing)}</b></div></div>
-  <div class="loanrow"><span class="chip">${t('Loans given')} ${fm(st.loans.given)}</span><span class="chip">${t('Returned to you')} ${fm(st.loans.back)}</span><span class="chip">${t('Loans taken')} ${fm(st.loans.taken)}</span><span class="chip">${t('Repaid by you')} ${fm(st.loans.repaid)}</span><span class="chip in">${t('Still owed to you')} ${fm(st.loans.openGiven)}</span><span class="chip out">${t('You still owe')} ${fm(st.loans.openTaken)}</span></div>
+  ${(() => { const L = st.loans, ch = [['Loans given', L.given, ''], ['Returned to you', L.back, ''], ['Loans taken', L.taken, ''], ['Repaid by you', L.repaid, ''], ['Still owed to you', L.openGiven, 'in'], ['You still owe', L.openTaken, 'out']].filter(c => c[1]); return ch.length ? `<div class="loanrow">${ch.map(([k, v, c]) => `<span class="chip ${c}">${t(k)} ${fm(v)}</span>`).join('')}</div>` : ''; })()}
   <div class="filters"><label class="search">${I('search')}<input id="rq" placeholder="${t('Search title, amount, person')}" value="${esc(ui.q)}" aria-label="${t('Search')}"></label>
   <select id="rft" aria-label="${t('Type')}"><option value="all">${t('In and out')}</option><option value="in" ${ui.ft === 'in' ? 'selected' : ''}>${t('Money in')}</option><option value="out" ${ui.ft === 'out' ? 'selected' : ''}>${t('Money out')}</option></select>
   <select id="rfc" aria-label="${t('Category')}"><option value="">${t('All categories')}</option>${catsUsed.map(c => `<option value="${esc(c)}" ${ui.fc === c ? 'selected' : ''}>${esc(t(catOf(c).name))}</option>`).join('')}</select></div>

@@ -381,3 +381,6 @@ svg.i.small{width:15px;height:15px;vertical-align:-2px}
 .welcome h2{font-size:20px}
 .empty .btn{margin-top:12px}
 .empty svg.i{width:34px;height:34px;opacity:.6}
+/* tablets: two columns for the lists under the chart */
+@media(min-width:720px) and (max-width:899px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid2 .sec:first-child{margin-top:22px}.tabs{padding-inline:max(4px,calc((100vw - 640px)/2))}}
+@media(min-width:1180px){.wrap{max-width:1040px}}
