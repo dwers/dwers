@@ -371,3 +371,4 @@ svg.i.small{width:15px;height:15px;vertical-align:-2px}
 
 .gate .gbtn{color:#24120d}
 .rail .logo,.gate .logo,.lock .logo{box-shadow:0 0 0 2px rgb(255 255 255/.9)}
+.person .l2 .chip,.person .l1 small{flex:none}
