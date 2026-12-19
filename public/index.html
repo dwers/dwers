@@ -24,9 +24,13 @@
 <div id="lock" class="lock" hidden></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="/icons.js"></script>
 <script src="/pdf.js"></script>
 <script src="/i18n.js"></script>
+<script src="/sync.js"></script>
 <script src="/app.js"></script>
 <script>
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

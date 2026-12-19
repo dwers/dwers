@@ -372,3 +372,12 @@ svg.i.small{width:15px;height:15px;vertical-align:-2px}
 .gate .gbtn{color:#24120d}
 .rail .logo,.gate .logo,.lock .logo{box-shadow:0 0 0 2px rgb(255 255 255/.9)}
 .person .l2 .chip,.person .l1 small{flex:none}
+
+.linkw{color:#fff;text-decoration:underline;font-weight:600;min-height:36px;padding:0 2px}
+.gate .fld>label,.gate .note{color:#fff;opacity:.92}
+.gate .hform{max-width:360px;margin-top:18px}
+.gate .hform .gbtn{margin-top:4px}
+.welcome{background:light-dark(#fff7e0,#2d2412)}
+.welcome h2{font-size:20px}
+.empty .btn{margin-top:12px}
+.empty svg.i{width:34px;height:34px;opacity:.6}
