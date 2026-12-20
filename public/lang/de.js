@@ -511,5 +511,21 @@
 "Don't lose your data": "Verliere deine Daten nicht",
 "Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "Sichere deine Einträge in deinem eigenen Google Drive. Wenn du dein Telefon verlierst oder wechselst, holst du alles zurück.",
 "Allow Google Drive": "Google Drive erlauben",
-"Skip for now": "Jetzt nicht"
+"Skip for now": "Jetzt nicht",
+"Add new category": "Neue Kategorie hinzufügen",
+"Add new subcategory": "Neue Unterkategorie hinzufügen",
+"Remove this category": "Diese Kategorie entfernen",
+"Remove this subcategory": "Diese Unterkategorie entfernen",
+"New category name": "Name der neuen Kategorie",
+"New subcategory name": "Name der neuen Unterkategorie",
+"None": "Keine",
+"Keep at least one category.": "Behalte mindestens eine Kategorie.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another category first.": "„{c}“ enthält Buchungen, daher kannst du sie nicht entfernen. Verschiebe diese Buchungen zuerst in eine andere Kategorie.",
+"“{c}” is used in a budget, so you can’t remove it. Remove that budget first.": "„{c}“ wird in einem Budget verwendet, daher kannst du sie nicht entfernen. Entferne zuerst dieses Budget.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.": "„{c}“ enthält Buchungen, daher kannst du sie nicht entfernen. Verschiebe diese Buchungen zuerst in eine andere Unterkategorie.",
+"Removed {n}.": "{n} entfernt.",
+"Calculator": "Rechner",
+"Open calculator": "Rechner öffnen",
+"Clear": "Löschen",
+"Use this total": "Diese Summe verwenden"
 };

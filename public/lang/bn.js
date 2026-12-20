@@ -511,5 +511,21 @@
 "Don't lose your data": "আপনার ডেটা হারাবেন না",
 "Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "আপনার হিসাব নিজের Google Drive-এ ব্যাকআপ রাখুন। ফোন হারালে বা বদলালে সবকিছু ফিরিয়ে আনতে পারবেন।",
 "Allow Google Drive": "Google Drive-এর অনুমতি দিন",
-"Skip for now": "এখন নয়"
+"Skip for now": "এখন নয়",
+"Add new category": "নতুন বিভাগ যোগ করুন",
+"Add new subcategory": "নতুন উপবিভাগ যোগ করুন",
+"Remove this category": "এই বিভাগটি সরান",
+"Remove this subcategory": "এই উপবিভাগটি সরান",
+"New category name": "নতুন বিভাগের নাম",
+"New subcategory name": "নতুন উপবিভাগের নাম",
+"None": "কোনোটি নয়",
+"Keep at least one category.": "অন্তত একটি বিভাগ রাখুন।",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another category first.": "“{c}”-এ টাকার এন্ট্রি আছে, তাই এটি সরানো যাবে না। আগে সেই এন্ট্রিগুলো অন্য বিভাগে সরান।",
+"“{c}” is used in a budget, so you can’t remove it. Remove that budget first.": "“{c}” একটি বাজেটে ব্যবহার হচ্ছে, তাই এটি সরানো যাবে না। আগে সেই বাজেটটি সরান।",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.": "“{c}”-এ টাকার এন্ট্রি আছে, তাই এটি সরানো যাবে না। আগে সেই এন্ট্রিগুলো অন্য উপবিভাগে সরান।",
+"Removed {n}.": "{n} সরানো হয়েছে।",
+"Calculator": "ক্যালকুলেটর",
+"Open calculator": "ক্যালকুলেটর খুলুন",
+"Clear": "মুছুন",
+"Use this total": "এই মোট ব্যবহার করুন"
 };

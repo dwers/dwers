@@ -511,5 +511,21 @@
 "Don't lose your data": "لا تفقد بياناتك",
 "Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "انسخ سجلاتك احتياطيًا إلى Google Drive الخاص بك. إذا فقدت هاتفك أو غيّرته، يمكنك استعادة كل شيء.",
 "Allow Google Drive": "السماح لـ Google Drive",
-"Skip for now": "تخطَّ الآن"
+"Skip for now": "تخطَّ الآن",
+"Add new category": "إضافة فئة جديدة",
+"Add new subcategory": "إضافة فئة فرعية جديدة",
+"Remove this category": "إزالة هذه الفئة",
+"Remove this subcategory": "إزالة هذه الفئة الفرعية",
+"New category name": "اسم الفئة الجديدة",
+"New subcategory name": "اسم الفئة الفرعية الجديدة",
+"None": "لا شيء",
+"Keep at least one category.": "أبقِ فئة واحدة على الأقل.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another category first.": "«{c}» تحتوي على قيود مالية، لذا لا يمكنك إزالتها. انقل هذه القيود إلى فئة أخرى أولًا.",
+"“{c}” is used in a budget, so you can’t remove it. Remove that budget first.": "«{c}» مستخدمة في ميزانية، لذا لا يمكنك إزالتها. احذف تلك الميزانية أولًا.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.": "«{c}» تحتوي على قيود مالية، لذا لا يمكنك إزالتها. انقل هذه القيود إلى فئة فرعية أخرى أولًا.",
+"Removed {n}.": "تمت إزالة {n}.",
+"Calculator": "الآلة الحاسبة",
+"Open calculator": "فتح الآلة الحاسبة",
+"Clear": "مسح",
+"Use this total": "استخدم هذا المجموع"
 };

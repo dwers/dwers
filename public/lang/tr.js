@@ -511,5 +511,21 @@
 "Don't lose your data": "Verilerinizi kaybetmeyin",
 "Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "Kayıtlarınızı kendi Google Drive'ınıza yedekleyin. Telefonunuzu kaybeder veya değiştirirseniz her şeyi geri getirebilirsiniz.",
 "Allow Google Drive": "Google Drive'a izin ver",
-"Skip for now": "Şimdi değil"
+"Skip for now": "Şimdi değil",
+"Add new category": "Yeni kategori ekle",
+"Add new subcategory": "Yeni alt kategori ekle",
+"Remove this category": "Bu kategoriyi kaldır",
+"Remove this subcategory": "Bu alt kategoriyi kaldır",
+"New category name": "Yeni kategori adı",
+"New subcategory name": "Yeni alt kategori adı",
+"None": "Yok",
+"Keep at least one category.": "En az bir kategori bırakın.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another category first.": "“{c}” içinde para kayıtları var, bu yüzden kaldırılamaz. Önce bu kayıtları başka bir kategoriye taşıyın.",
+"“{c}” is used in a budget, so you can’t remove it. Remove that budget first.": "“{c}” bir bütçede kullanılıyor, bu yüzden kaldırılamaz. Önce o bütçeyi kaldırın.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.": "“{c}” içinde para kayıtları var, bu yüzden kaldırılamaz. Önce bu kayıtları başka bir alt kategoriye taşıyın.",
+"Removed {n}.": "{n} kaldırıldı.",
+"Calculator": "Hesap makinesi",
+"Open calculator": "Hesap makinesini aç",
+"Clear": "Temizle",
+"Use this total": "Bu toplamı kullan"
 };

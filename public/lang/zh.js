@@ -511,5 +511,21 @@
 "Don't lose your data": "别丢了您的数据",
 "Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "把记录备份到您自己的 Google 云端硬盘。手机丢了或换了，也能全部恢复。",
 "Allow Google Drive": "允许使用 Google 云端硬盘",
-"Skip for now": "暂时跳过"
+"Skip for now": "暂时跳过",
+"Add new category": "添加新类别",
+"Add new subcategory": "添加新子类别",
+"Remove this category": "删除此类别",
+"Remove this subcategory": "删除此子类别",
+"New category name": "新类别名称",
+"New subcategory name": "新子类别名称",
+"None": "无",
+"Keep at least one category.": "请至少保留一个类别。",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another category first.": "“{c}”中有收支记录，因此无法删除。请先把这些记录移到其他类别。",
+"“{c}” is used in a budget, so you can’t remove it. Remove that budget first.": "“{c}”正用于某个预算，因此无法删除。请先删除该预算。",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.": "“{c}”中有收支记录，因此无法删除。请先把这些记录移到其他子类别。",
+"Removed {n}.": "已删除 {n}。",
+"Calculator": "计算器",
+"Open calculator": "打开计算器",
+"Clear": "清除",
+"Use this total": "使用此合计"
 };

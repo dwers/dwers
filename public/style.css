@@ -306,6 +306,28 @@ html[dir=rtl] .sw input:checked+span::after{transform:translateX(-20px)}
 .catgrid button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:14px;font-size:12.5px;line-height:1.15;text-align:center;border:1.5px solid transparent;background:var(--surf)}
 .catgrid button.on{border-color:var(--brand2);background:light-dark(#fdeee9,#3a1d15)}
 .catgrid .ci{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.calcbtn{flex:none;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);color:var(--brand2)}
+.calcbtn[aria-expanded=true]{border-color:var(--brand2);background:light-dark(#fdeee9,#3a1d15)}
+.calc{margin-top:8px;padding:12px;border-radius:16px;background:var(--surf);border:1.5px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.14)}
+.cdisp{padding:6px 8px 10px;text-align:right}
+.cex{font-size:22px;font-weight:600;word-break:break-all;min-height:30px}
+.cres{font-size:15px;color:var(--mute);min-height:20px}
+.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ckeys button{min-height:50px;border-radius:12px;background:var(--surf2);font-size:20px;font-weight:600;color:var(--ink);display:grid;place-items:center}
+.ckeys button.fn{color:var(--brand2);font-size:17px}
+.ckeys button.op{background:light-dark(#fdeee9,#3a1d15);color:var(--brand2);font-size:22px}
+.ckeys button.eq{background:var(--brand2);color:#fff}
+.ckeys button.z{grid-column:span 2}
+.ckeys button:active{filter:brightness(.92)}
+.cbtns{display:flex;gap:8px;margin-top:10px}.cbtns .btn{flex:1}
+.pickrow{display:flex;align-items:center;gap:8px}
+.pickrow select{flex:1;min-width:0}
+.pickrow .ci{flex:none}
+.rmbtn{flex:none;color:var(--out,#e03131);border:1.5px solid var(--line);border-radius:12px;width:48px;height:48px}
+.addrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.addrow input{flex:1;min-width:0}
+.catmsg{display:none;margin:4px 0 0;font-size:13px;line-height:1.4;color:light-dark(#b42318,#ff8a80)}
+.catmsg.show{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:38px;padding:0 14px;border-radius:999px;background:var(--surf);border:1.5px solid var(--line);font-size:14px}
 .chips button.on{border-color:var(--brand2);color:var(--brand2);font-weight:600}

@@ -511,5 +511,21 @@
 "Don't lose your data": "داده‌هایتان را از دست ندهید",
 "Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "از سوابق خود در Google Drive خودتان پشتیبان بگیرید. اگر گوشی را گم یا عوض کنید، همه‌چیز برمی‌گردد.",
 "Allow Google Drive": "اجازه به Google Drive",
-"Skip for now": "فعلاً نه"
+"Skip for now": "فعلاً نه",
+"Add new category": "افزودن دسته جدید",
+"Add new subcategory": "افزودن زیردسته جدید",
+"Remove this category": "حذف این دسته",
+"Remove this subcategory": "حذف این زیردسته",
+"New category name": "نام دسته جدید",
+"New subcategory name": "نام زیردسته جدید",
+"None": "هیچ‌کدام",
+"Keep at least one category.": "دست‌کم یک دسته نگه دارید.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another category first.": "«{c}» ثبت‌های مالی دارد، پس نمی‌توانید حذفش کنید. اول آن ثبت‌ها را به دسته دیگری منتقل کنید.",
+"“{c}” is used in a budget, so you can’t remove it. Remove that budget first.": "«{c}» در یک بودجه استفاده شده، پس نمی‌توانید حذفش کنید. اول آن بودجه را حذف کنید.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.": "«{c}» ثبت‌های مالی دارد، پس نمی‌توانید حذفش کنید. اول آن ثبت‌ها را به زیردسته دیگری منتقل کنید.",
+"Removed {n}.": "{n} حذف شد.",
+"Calculator": "ماشین‌حساب",
+"Open calculator": "باز کردن ماشین‌حساب",
+"Clear": "پاک کردن",
+"Use this total": "استفاده از این جمع"
 };

@@ -57,6 +57,11 @@ const CATS = {
   ]
 };
 const cats = tp => [...CATS[tp], ...(state.custom?.[tp] || [])];
+const LOANC = ['loanin', 'loanback', 'loanout', 'loanrepay'];
+const hid = () => { if (!state.hid) state.hid = { c: [], s: {} }; if (!state.hid.s) state.hid.s = {}; if (!state.hid.c) state.hid.c = []; return state.hid; };
+const hidCat = id => (state.hid?.c || []).includes(id);
+const subsOf = c => c.subs.filter(x => !(state.hid?.s?.[c.id] || []).includes(x));
+const visCats = tp => cats(tp).filter(c => !hidCat(c.id) && !LOANC.includes(c.id));
 const catOf = id => [...cats('in'), ...cats('out')].find(c => c.id === id) || { id, name: 'Other', ic: 'tag', c: '#868e96', subs: [] };
 const RELS = { family: ['Father', 'Mother', 'Brother', 'Sister', 'Son', 'Daughter', 'Husband', 'Wife', 'Uncle', 'Aunt', 'Cousin', 'Grandparent', 'In-law', 'Other family'] };
 const RELTYPES = ['Friend', 'Family', 'Employee', 'Customer', 'Supplier', 'Other'];
@@ -98,8 +103,8 @@ function bioUnlock(auto) {
   bioCheck().then(ok => { bioBusy = false; if (ok) { ui.locked = false; ui.pin = ''; render(); } })
     .catch(e => { bioBusy = false; if (!auto && e?.name !== 'NotAllowedError' && e?.name !== 'AbortError') toast(t('Could not check your fingerprint or face. Please try again.')); });
 }
-const emptyState = () => ({ v: 2, me: { name: '', handle: '' }, set: { cur: Loc.defaultCurrency(), lang: 'auto', df: 'auto', week: Loc.weekStart(Loc.locale('auto')), theme: 'system', pin: '', hide: false }, accs: [{ id: 'p', name: 'Personal', kind: 'personal' }], groups: [], cur: 'p', custom: { in: [], out: [] }, extraSubs: {}, ents: [], people: [], loans: [], msgs: [], budgets: {} });
-const metaOut = () => ({ v: 2, me: state.me, set: { ...state.set, pin: '' }, accs: state.accs, groups: state.groups, custom: state.custom, extraSubs: state.extraSubs || {}, budgets: state.budgets });
+const emptyState = () => ({ v: 2, me: { name: '', handle: '' }, set: { cur: Loc.defaultCurrency(), lang: 'auto', df: 'auto', week: Loc.weekStart(Loc.locale('auto')), theme: 'system', pin: '', hide: false }, accs: [{ id: 'p', name: 'Personal', kind: 'personal' }], groups: [], cur: 'p', custom: { in: [], out: [] }, extraSubs: {}, hid: { c: [], s: {} }, ents: [], people: [], loans: [], msgs: [], budgets: {} });
+const metaOut = () => ({ v: 2, me: state.me, set: { ...state.set, pin: '' }, accs: state.accs, groups: state.groups, custom: state.custom, extraSubs: state.extraSubs || {}, hid: state.hid || { c: [], s: {} }, budgets: state.budgets });
 const save = () => {
   if (!lsSet(cacheKey(), JSON.stringify(state)) && sess.mode !== 'google') toast(t('This device is out of space. Remove some receipt photos to keep saving.'));
   if (sess.mode === 'google' && sess.cloud) Sync.push(state, metaOut());
@@ -205,7 +210,7 @@ function toast(msg, undo) {
 }
 const S = {}; // current sheet state
 function sheet(html, cls = '') { const el = $('#sheet'); el.innerHTML = `<div class="bk" data-a="close"></div><div class="pnl ${cls}" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`; el.classList.add('open'); setTimeout(() => el.querySelector('input:not([type=file]):not([type=hidden]),select,textarea,button:not([data-a=close])')?.focus({ preventScroll: true }), 30); }
-function closeSheet() { $('#sheet').classList.remove('open'); $('#sheet').innerHTML = ''; for (const k in S) delete S[k]; }
+function closeSheet() { $('#sheet').classList.remove('open'); $('#sheet').innerHTML = ''; for (const k in S) delete S[k]; CK.open = false; }
 const shd = title => `<div class="shd"><h2>${title}</h2><button class="iconbtn" data-a="close" aria-label="${t('Close')}">${I('x')}</button></div>`;
 const catIcon = (c, size = '') => `<span class="ci ${size}" style="background:${c.c}22;color:${c.c}">${I(c.ic)}</span>`;
 const av = (p, sz = 46) => `<span class="av" style="background:${colorOf(p.id)};width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .37)}px">${esc(initials(p.name))}</span>`;
@@ -500,7 +505,7 @@ function vSettings() {
   ${it('help', t('Your privacy'), t('Your records are private to you. People you share a loan with see only that loan and its chat. Dwers only keeps records: no money moves through it.'), '')}
   ${it('star', t('Plan'), t('Dwers is free while we launch.'), '')}
   ${g ? it('logout', t('Sign out'), '', I('right', 'flip'), 'signout') : ''}
-  </div></div><p class="small mute" style="text-align:center;margin-top:18px">Dwers 1.3</p></div>`;
+  </div></div><p class="small mute" style="text-align:center;margin-top:18px">Dwers 1.4</p></div>`;
 }
 function vPlans() { return vSettings(); }
 function curList() {
@@ -512,18 +517,58 @@ function curList() {
 }
 function curSheet() { ui.cq = ''; sheet(`${shd(t('Currency'))}<label class="search" style="margin-bottom:10px">${I('search')}<input id="cq" placeholder="${t('Search currency')}" aria-label="${t('Search currency')}" autocomplete="off"></label><div class="rows" id="clist">${curList()}</div>`); }
 function vCats() {
-  const list = tp => cats(tp).map(c => `<div class="rowi">${catIcon(c)}<div class="tx"><b>${esc(t(c.name))}</b><span>${c.subs.length ? c.subs.map(x => esc(t(x))).join(', ') : t('No subcategories')}</span></div><button class="btn sm" data-a="addsub" data-v="${tp}:${esc(c.id)}">${I('plus')}${t('Sub')}</button></div>`).join('');
+  const list = tp => cats(tp).filter(c => !hidCat(c.id)).map(c => `<div class="rowi">${catIcon(c)}<div class="tx"><b>${esc(t(c.name))}</b><span>${subsOf(c).length ? subsOf(c).map(x => esc(t(x))).join(', ') : t('No subcategories')}</span></div><button class="btn sm" data-a="addsub" data-v="${tp}:${esc(c.id)}">${I('plus')}${t('Sub')}</button></div>`).join('');
   return `<div class="wrap"><div class="top"><button class="iconbtn" data-a="nav" data-v="settings" aria-label="${t('Back')}">${I('back', 'flip')}</button><h1>${t('Categories')}</h1><div class="grow"></div><button class="btn sm pri" data-a="addcat">${I('plus')}${t('Add')}</button></div>
   <div class="sec"><div class="hd"><h2 class="in">${t('Money in')}</h2></div><div class="card rows">${list('in')}</div></div>
   <div class="sec"><div class="hd"><h2 class="out">${t('Money out')}</h2></div><div class="card rows">${list('out')}</div></div></div>`;
 }
 
 /* ========== sheets ========== */
-function catGrid() {
-  const list = cats(S.t); if (!list.some(c => c.id === S.cat)) { S.cat = list[0].id; S.sub = ''; }
-  const c = catOf(S.cat);
-  return `<div class="catgrid" role="radiogroup" aria-label="${t('Category')}">${list.filter(x => !['loanin', 'loanback', 'loanout', 'loanrepay'].includes(x.id) || x.id === S.cat).map(x => `<button type="button" role="radio" aria-checked="${x.id === S.cat}" class="${x.id === S.cat ? 'on' : ''}" data-a="scat" data-v="${esc(x.id)}">${catIcon(x)}${esc(t(x.name))}</button>`).join('')}</div>
-  ${c.subs.length ? `<div class="fld" style="margin-top:12px"><span class="lb">${t('Subcategory')}</span><div class="chips">${c.subs.map(s => `<button type="button" class="${S.sub === s ? 'on' : ''}" data-a="ssub" data-v="${esc(s)}">${esc(t(s))}</button>`).join('')}</div></div>` : ''}`;
+function catField() {
+  let list = visCats(S.t);
+  if (!list.some(c => c.id === S.cat)) { const cur = S.edit && cats(S.t).find(c => c.id === S.cat); if (cur) list = [cur, ...list]; else { S.cat = list[0]?.id || (S.t === 'in' ? 'other_in' : 'other_out'); S.sub = ''; } }
+  const c = catOf(S.cat); let subs = subsOf(c); if (S.sub && !subs.includes(S.sub)) subs = [S.sub, ...subs];
+  const opt = (v, n, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(n)}</option>`;
+  const add = k => S.adding === k ? `<div class="addrow"><input id="f_new" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="${k === 'cat' ? t('New category name') : t('New subcategory name')}" placeholder="${k === 'cat' ? t('New category name') : t('New subcategory name')}"><button type="button" class="btn sm pri" data-a="catsave">${t('Add')}</button><button type="button" class="btn sm" data-a="catcancel">${t('Cancel')}</button></div>` : '';
+  const rm = (k, lbl) => `<button type="button" class="iconbtn rmbtn" data-a="catrm" data-v="${k}" aria-label="${lbl}" title="${lbl}">${I('trash')}</button>`;
+  return `<div class="fld"><label for="f_cat">${t('Category')}</label><div class="pickrow">${catIcon(c)}<select id="f_cat">${list.map(x => opt(x.id, t(x.name), x.id === S.cat)).join('')}<option value="+">+ ${t('Add new category')}</option></select>${LOANC.includes(c.id) ? '' : rm('cat', t('Remove this category'))}</div>${add('cat')}<p class="catmsg" id="catmsg" role="status" aria-live="polite"></p></div>
+  <div class="fld"><label for="f_sub">${t('Subcategory')}</label><div class="pickrow"><select id="f_sub">${opt('', t('None'), !S.sub)}${subs.map(x => opt(x, t(x), x === S.sub)).join('')}<option value="+">+ ${t('Add new subcategory')}</option></select>${S.sub ? rm('sub', t('Remove this subcategory')) : ''}</div>${add('sub')}<p class="catmsg" id="submsg" role="status" aria-live="polite"></p></div>`;
+}
+const redrawCat = () => { const w = $('#catwrap'); if (w) w.innerHTML = catField(); };
+function catMsg(k, m) { const el = $(k === 'cat' ? '#catmsg' : '#submsg'); if (el) { el.textContent = m; el.classList.add('show'); } toast(m); }
+function catSave() {
+  const inp = $('#f_new'); const name = (inp?.value || '').trim().replace(/\s+/g, ' '); if (!name) { inp?.focus(); return; }
+  const low = name.toLocaleLowerCase(), same = x => x.toLocaleLowerCase() === low || t(x).toLocaleLowerCase() === low;
+  if (S.adding === 'cat') {
+    const ex = cats(S.t).find(c => !LOANC.includes(c.id) && same(c.name));
+    if (ex) { hid().c = hid().c.filter(x => x !== ex.id); S.cat = ex.id; }
+    else { const arr = state.custom[S.t] = state.custom[S.t] || []; const c = { id: 'c_' + uid(), name, ic: 'tag', c: COLORS[arr.length % COLORS.length], subs: [] }; arr.push(c); S.cat = c.id; }
+    S.sub = '';
+  } else {
+    const c = catOf(S.cat); const ex = c.subs.find(same);
+    if (ex) { const h = hid(); h.s[c.id] = (h.s[c.id] || []).filter(x => x !== ex); S.sub = ex; }
+    else { if (CATS[S.t].includes(c)) { state.extraSubs = state.extraSubs || {}; (state.extraSubs[c.id] = state.extraSubs[c.id] || []).push(name); } c.subs.push(name); S.sub = name; }
+  }
+  S.adding = ''; save(); redrawCat(); toast(t('Added {n}.', { n: name }));
+}
+function catRemove(k) {
+  const tp = S.t, c = catOf(S.cat);
+  if (k === 'cat') {
+    if (state.ents.some(e => e.cat === c.id)) return catMsg('cat', t('“{c}” has money entries, so you can’t remove it. Move those entries to another category first.', { c: t(c.name) }));
+    if (Object.values(state.budgets || {}).some(b => b && b[c.id] != null)) return catMsg('cat', t('“{c}” is used in a budget, so you can’t remove it. Remove that budget first.', { c: t(c.name) }));
+    if (visCats(tp).length <= 1) return catMsg('cat', t('Keep at least one category.'));
+    const own = (state.custom[tp] || []).includes(c);
+    if (own) state.custom[tp] = state.custom[tp].filter(x => x !== c); else hid().c.push(c.id);
+    S.cat = visCats(tp)[0].id; S.sub = ''; S.adding = ''; save(); redrawCat();
+    toast(t('Removed {n}.', { n: t(c.name) }), () => { if (own) (state.custom[tp] = state.custom[tp] || []).push(c); else hid().c = hid().c.filter(x => x !== c.id); save(); if ($('#catwrap') && S.t === tp) { S.cat = c.id; S.sub = ''; redrawCat(); } });
+  } else {
+    const sub = S.sub; if (!sub) return;
+    if (state.ents.some(e => e.cat === c.id && e.sub === sub)) return catMsg('sub', t('“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.', { c: t(sub) }));
+    const own = !CATS[tp].includes(c);
+    if (own) c.subs = c.subs.filter(x => x !== sub); else { const h = hid(); (h.s[c.id] = h.s[c.id] || []).push(sub); }
+    S.sub = ''; S.adding = ''; save(); redrawCat();
+    toast(t('Removed {n}.', { n: t(sub) }), () => { if (own) { if (!c.subs.includes(sub)) c.subs.push(sub); } else { const h = hid(); h.s[c.id] = (h.s[c.id] || []).filter(x => x !== sub); } save(); if ($('#catwrap') && S.cat === c.id) { S.sub = sub; redrawCat(); } });
+  }
 }
 function entrySheet(tp, e) {
   for (const k in S) delete S[k];
@@ -532,8 +577,8 @@ function entrySheet(tp, e) {
   const accs = state.accs; const accSel = e ? e.acc : (isGroup() ? grp(state.cur).accs[0] : state.cur);
   sheet(`${shd(e ? t('Edit entry') : t('Add entry'))}<form data-f="entry">
   <div class="seg io" style="margin-bottom:14px"><button type="button" class="in ${S.t === 'in' ? 'on' : ''}" data-a="stype" data-v="in">${I('down')} ${t('Money in')}</button><button type="button" class="out ${S.t === 'out' ? 'on' : ''}" data-a="stype" data-v="out">${I('up')} ${t('Money out')}</button></div>
-  <div class="fld"><label for="f_amt">${t('Amount')} (${esc(state.set.cur)})</label><input id="f_amt" name="amt" class="amtin" inputmode="decimal" autocomplete="off" required placeholder="0" value="${e ? amtIn(e.amt) : ''}"><span class="note" id="calc" style="margin:0;text-align:center">${t('You can type sums like 120+45')}</span></div>
-  <div class="fld"><span class="lb">${t('Category')}</span><div id="catwrap">${catGrid()}</div></div>
+  <div class="fld"><label for="f_amt">${t('Amount')} (${esc(state.set.cur)})</label><div class="pickrow"><input id="f_amt" name="amt" class="amtin" inputmode="decimal" autocomplete="off" required placeholder="0" value="${e ? amtIn(e.amt) : ''}"><button type="button" class="iconbtn calcbtn" data-a="calc" data-v="f_amt" aria-label="${t('Open calculator')}" title="${t('Calculator')}" aria-expanded="false">${I('calc')}</button></div><div id="calcpop"></div><span class="note" id="calc" style="margin:0;text-align:center">${t('You can type sums like 120+45')}</span></div>
+  <div id="catwrap">${catField()}</div>
   <div class="fld"><label for="f_title">${t('Title')}</label><input id="f_title" name="title" maxlength="60" placeholder="${t('For example: Lunch, Electric bill')}" value="${esc(e?.title || '')}"></div>
   <div class="fld"><label for="f_det">${t('Details (optional)')}</label><textarea id="f_det" name="det" maxlength="500">${esc(e?.det || '')}</textarea></div>
   <div class="two"><div class="fld"><label for="f_at">${t('Date and time')}</label><input id="f_at" type="datetime-local" name="at" value="${esc(e ? e.at : dtstr(new Date()))}"></div>
@@ -549,6 +594,68 @@ const decSep = () => { try { return new Intl.NumberFormat(LOC()).formatToParts(1
 /* Amount for an input box, written the way this person's phone writes numbers (12,5 or 12.5), with no grouping. */
 const amtIn = n => n === '' || n == null ? '' : String(round2(n)).replace('.', decSep() === ',' ? ',' : '.');
 /* Reads what people type in any locale: Arabic and Persian digits, 12,50 or 12.50, 1.234,56 or 1,234.56, and sums like 120+45. */
+/* ---- calculator ---- */
+const CK = { ex: '', tgt: '' };
+function calcTok(ex) { return ex.match(/(\d+\.?\d*|\.\d+)%?|[+\-*/]/g) || []; }
+function calcVal(ex) {
+  let tk = calcTok(ex); while (tk.length && /^[+\-*/]$/.test(tk[tk.length - 1])) tk.pop(); if (!tk.length) return NaN;
+  if (tk[0] === '-' || tk[0] === '+') tk = ['0', ...tk]; else if (/^[*/]$/.test(tk[0])) tk = tk.slice(1);
+  let acc = 0, sign = 1, term = null, first = true, nf = 0, op = '*';
+  const num = x => { const pct = x.endsWith('%'); return { n: parseFloat(pct ? x.slice(0, -1) : x), pct }; };
+  const close = () => { if (term !== null) { acc += sign * term; first = false; } };
+  for (const x of tk) {
+    if (x === '+' || x === '-') { close(); sign = x === '-' ? -1 : 1; term = null; nf = 0; continue; }
+    if (x === '*' || x === '/') { op = x; continue; }
+    const { n, pct } = num(x);
+    let v = pct ? (nf === 0 && !first ? acc * n / 100 : n / 100) : n;
+    if (nf === 0) term = v; else term = op === '*' ? term * v : (v === 0 ? NaN : term / v);
+    nf++;
+  }
+  close();
+  return Number.isFinite(acc) ? +acc.toPrecision(15) : NaN;
+}
+function calcShow(ex) {
+  const loc = LOC(), dec = decSep();
+  return calcTok(ex).map(x => {
+    if (x === '*') return ' × '; if (x === '/') return ' ÷ '; if (x === '-') return ' − '; if (x === '+') return ' + ';
+    const pct = x.endsWith('%'), raw = pct ? x.slice(0, -1) : x, [i, f] = raw.split('.');
+    let o; try { o = new Intl.NumberFormat(loc, { minimumFractionDigits: (f || '').length, maximumFractionDigits: (f || '').length }).format(+(i || '0') + (f ? +('0.' + f) : 0)); } catch (e) { o = raw; }
+    if (raw.endsWith('.')) o += dec; return o + (pct ? '%' : '');
+  }).join('').trim();
+}
+function calcPanel() {
+  const v = calcVal(CK.ex), r = round2(v), ok = Number.isFinite(v);
+  const k = (v, lbl, cls = '', aria = '') => `<button type="button" class="${cls}" data-a="ck" data-v="${v}" ${aria ? `aria-label="${aria}"` : ''}>${lbl}</button>`;
+  return `<div class="calc" role="dialog" aria-label="${t('Calculator')}"><div class="cdisp"><div class="cex" dir="ltr">${esc(calcShow(CK.ex)) || '0'}</div><div class="cres" dir="ltr" aria-live="polite">${ok ? '= ' + esc(fm(r, { show: true })) : (CK.ex ? '—' : '')}</div></div>
+  <div class="ckeys" dir="ltr">${k('C', 'C', 'fn', t('Clear'))}${k('B', I('back'), 'fn', t('Delete'))}${k('%', '%', 'fn')}${k('/', '÷', 'op')}
+  ${k('7', fmtN(7))}${k('8', fmtN(8))}${k('9', fmtN(9))}${k('*', '×', 'op')}
+  ${k('4', fmtN(4))}${k('5', fmtN(5))}${k('6', fmtN(6))}${k('-', '−', 'op')}
+  ${k('1', fmtN(1))}${k('2', fmtN(2))}${k('3', fmtN(3))}${k('+', '+', 'op')}
+  ${k('0', fmtN(0), 'z')}${k('.', esc(decSep()))}${k('=', '=', 'eq')}</div>
+  <div class="cbtns"><button type="button" class="btn" data-a="calcx">${t('Close')}</button><button type="button" class="btn pri" data-a="calcuse" ${ok && r > 0 ? '' : 'disabled'}>${t('Use this total')}</button></div></div>`;
+}
+function calcDraw() { const p = $('#calcpop'); if (p) p.innerHTML = CK.open ? calcPanel() : ''; $('.calcbtn')?.setAttribute('aria-expanded', CK.open ? 'true' : 'false'); }
+function calcOpen(id) {
+  if (CK.open) { CK.open = false; calcDraw(); return; }
+  const v = parseAmt($('#' + id)?.value || ''); CK.ex = Number.isFinite(v) && v > 0 ? String(v) : ''; CK.tgt = id; CK.open = true; calcDraw();
+  $('#calcpop .calc')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function calcKey(x) {
+  let ex = CK.ex; const last = ex.slice(-1), cur = (ex.match(/[\d.]+%?$/) || [''])[0];
+  if (/^\d$/.test(x)) { if (last === '%') ex += '*'; if (cur === '0') ex = ex.slice(0, -1); if (cur.replace('.', '').length < 15) ex += x; }
+  else if (x === '.') { if (last === '%') ex += '*'; if (!cur.includes('.')) ex += cur ? '.' : '0.'; }
+  else if (/^[+\-*/]$/.test(x)) { if (!ex) { if (x === '-') ex = '-'; } else if (/[+\-*/]$/.test(ex)) { ex = ex.length === 1 ? (x === '-' ? '-' : '') : ex.slice(0, -1) + x; } else ex += x; }
+  else if (x === '%') { if (/[\d.]$/.test(ex)) ex += '%'; }
+  else if (x === 'C') ex = '';
+  else if (x === 'B') ex = ex.slice(0, -1);
+  else if (x === '=') { const v = calcVal(ex); if (Number.isFinite(v)) ex = String(round2(v)); }
+  CK.ex = ex; calcDraw();
+}
+function calcUse() {
+  const v = round2(calcVal(CK.ex)); if (!Number.isFinite(v) || v <= 0) return;
+  const inp = $('#' + CK.tgt); if (inp) { inp.value = amtIn(v); inp.dispatchEvent(new Event('input', { bubbles: true })); }
+  CK.open = false; calcDraw(); inp?.focus();
+}
 function parseAmt(s) {
   s = String(s ?? '').trim(); if (!s) return NaN;
   s = s.replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, c => c.charCodeAt(0) - 0x6F0).replace(/[\u0966-\u096F]/g, c => c.charCodeAt(0) - 0x966).replace(/[\u09E6-\u09EF]/g, c => c.charCodeAt(0) - 0x9E6)
@@ -651,7 +758,7 @@ function transferSheet(kind) {
 }
 function budgetSheet(cat) {
   const b = state.budgets[state.cur] || {};
-  sheet(`${shd(cat ? t('Edit budget') : t('Add budget'))}<form data-f="budget"><div class="fld"><label for="b_c">${t('Category')}</label><select id="b_c" name="cat" ${cat ? 'disabled' : ''}>${cats('out').filter(c => !['loanout', 'loanrepay', 'draw'].includes(c.id)).map(c => `<option value="${esc(c.id)}" ${c.id === cat ? 'selected' : ''}>${esc(t(c.name))}</option>`).join('')}</select>${cat ? `<input type="hidden" name="cat" value="${esc(cat)}">` : ''}</div>
+  sheet(`${shd(cat ? t('Edit budget') : t('Add budget'))}<form data-f="budget"><div class="fld"><label for="b_c">${t('Category')}</label><select id="b_c" name="cat" ${cat ? 'disabled' : ''}>${cats('out').filter(c => !['loanout', 'loanrepay', 'draw'].includes(c.id) && (!hidCat(c.id) || c.id === cat)).map(c => `<option value="${esc(c.id)}" ${c.id === cat ? 'selected' : ''}>${esc(t(c.name))}</option>`).join('')}</select>${cat ? `<input type="hidden" name="cat" value="${esc(cat)}">` : ''}</div>
   <div class="fld"><label for="b_a">${t('Monthly limit')} (${esc(state.set.cur)})</label><input id="b_a" name="amt" class="amtin" inputmode="decimal" required value="${cat ? amtIn(b[cat]) : ''}" autocomplete="off"></div>
   <div class="btns">${cat ? `<button type="button" class="btn no" data-a="delbudget" data-v="${esc(cat)}">${t('Remove')}</button>` : ''}<button class="btn acc">${t('Save')}</button></div></form>`);
 }
@@ -870,9 +977,14 @@ document.addEventListener('click', ev => {
       state.ents = state.ents.filter(x => !removed.includes(x)); save(); closeSheet(); render();
       toast(removed.length > 1 ? t('Deleted from both accounts.') : t('Entry deleted.'), () => { state.ents.push(...removed); save(); render(); }); break;
     }
-    case 'stype': S.t = v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); $('#catwrap').innerHTML = catGrid(); break;
-    case 'scat': S.cat = v; S.sub = ''; $('#catwrap').innerHTML = catGrid(); break;
-    case 'ssub': S.sub = S.sub === v ? '' : v; $('#catwrap').innerHTML = catGrid(); break;
+    case 'stype': S.t = v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); S.adding = ''; redrawCat(); break;
+    case 'catsave': catSave(); break;
+    case 'calc': calcOpen(v); break;
+    case 'ck': calcKey(v); break;
+    case 'calcuse': calcUse(); break;
+    case 'calcx': CK.open = false; calcDraw(); break;
+    case 'catcancel': S.adding = ''; redrawCat(); break;
+    case 'catrm': catRemove(v); break;
     case 'rmrcpt': S.rcpt = ''; $('#rcptw').innerHTML = rcptHtml(); break;
     case 'per': ui.per = v; ui.off = 0; render(); break;
     case 'poff': ui.off += +v; render(); break;
@@ -962,7 +1074,7 @@ document.addEventListener('click', ev => {
       const shLoan = new Set(state.loans.filter(l => l.sh).map(l => l.id));
       const ents = (b.ents || []).filter(e => !e.loan || !shLoan.has(e.loan) || !(b.loans || []).some(l => l.id === e.loan && l.sh)).concat(state.ents.filter(e => e.loan && shLoan.has(e.loan) && !has(b.ents || [], e.id)));
       const keepSet = { pin: state.set.pin, lang: state.set.lang, bk: state.set.bk };
-      Object.assign(state, { accs: b.accs?.length ? b.accs : state.accs, groups: b.groups || [], custom: b.custom || state.custom, extraSubs: b.extraSubs || {}, budgets: b.budgets || {}, set: { ...state.set, ...(b.set || {}), ...keepSet }, people, loans, msgs, ents });
+      Object.assign(state, { accs: b.accs?.length ? b.accs : state.accs, groups: b.groups || [], custom: b.custom || state.custom, extraSubs: b.extraSubs || {}, hid: b.hid || state.hid || { c: [], s: {} }, budgets: b.budgets || {}, set: { ...state.set, ...(b.set || {}), ...keepSet }, people, loans, msgs, ents });
       if (!acc(state.cur) && !grp(state.cur)) state.cur = state.accs[0]?.id || 'p';
       reconcile(); delete S.bk; save(); closeSheet(); render(); toast(t('Restored from Google Drive.')); break;
     }
@@ -1103,6 +1215,7 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.dataset.s) { const k = el.dataset.s; state.set[k] = el.type === 'checkbox' ? el.checked : k === 'week' ? +el.value : el.value; DTF.clear(); save(); render(); return; }
+  if (el.id === 'f_cat' || el.id === 'f_sub') { const k = el.id === 'f_cat' ? 'cat' : 'sub'; if (el.value === '+') S.adding = k; else { S.adding = ''; if (k === 'cat') { S.cat = el.value; S.sub = ''; } else S.sub = el.value; } redrawCat(); if (S.adding) $('#f_new')?.focus(); return; }
   if (el.id === 'rft') { ui.ft = el.value; $('#stlist').innerHTML = stList(statement(curIds())); }
   if (el.id === 'rfc') { ui.fc = el.value; $('#stlist').innerHTML = stList(statement(curIds())); }
   if (el.id === 'cf' || el.id === 'ct') { ui[el.id === 'cf' ? 'from' : 'to'] = el.value; render(); }
@@ -1120,6 +1233,7 @@ document.addEventListener('visibilitychange', () => {
   hiddenAt = 0;
 });
 document.addEventListener('keydown', ev => {
+  if (ev.target.id === 'f_new' && (ev.key === 'Enter' || ev.key === 'Escape')) { ev.preventDefault(); ev.stopPropagation(); if (ev.key === 'Enter') catSave(); else { S.adding = ''; redrawCat(); } return; }
   if (ev.key === 'Escape' && $('#sheet').classList.contains('open')) closeSheet();
   if (ui.locked && !$('#lock').hidden && /^[0-9]$|^Backspace$/.test(ev.key)) { const k = ev.key === 'Backspace' ? '⌫' : ev.key; document.querySelector(`.keys [data-v="${k}"]`)?.click(); }
 });
@@ -1148,7 +1262,7 @@ function onCloud(v) {
   }
   const m = v.meta;
   state.me = m.me || state.me; state.set = { ...state.set, ...(m.set || {}), pin: '' };
-  state.accs = m.accs?.length ? m.accs : state.accs; state.groups = m.groups || []; state.custom = m.custom || { in: [], out: [] }; state.extraSubs = m.extraSubs || {}; state.budgets = m.budgets || {};
+  state.accs = m.accs?.length ? m.accs : state.accs; state.groups = m.groups || []; state.custom = m.custom || { in: [], out: [] }; state.extraSubs = m.extraSubs || {}; state.hid = m.hid || { c: [], s: {} }; state.budgets = m.budgets || {};
   state.ents = v.ents; state.people = v.people; state.loans = v.loans; state.msgs = v.msgs;
   sess.needHandle = !state.me?.handle; sess.cloud = true;
   fixSubs();

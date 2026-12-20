@@ -511,5 +511,21 @@
 "Don't lose your data": "اپنا ڈیٹا مت کھوئیں",
 "Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "اپنے ریکارڈ اپنی گوگل ڈرائیو میں بیک اپ کریں۔ اگر فون گم ہو جائے یا بدل جائے تو سب کچھ واپس لا سکتے ہیں۔",
 "Allow Google Drive": "گوگل ڈرائیو کی اجازت دیں",
-"Skip for now": "ابھی نہیں"
+"Skip for now": "ابھی نہیں",
+"Add new category": "نئی کیٹیگری شامل کریں",
+"Add new subcategory": "نئی ذیلی کیٹیگری شامل کریں",
+"Remove this category": "یہ کیٹیگری ہٹائیں",
+"Remove this subcategory": "یہ ذیلی کیٹیگری ہٹائیں",
+"New category name": "نئی کیٹیگری کا نام",
+"New subcategory name": "نئی ذیلی کیٹیگری کا نام",
+"None": "کوئی نہیں",
+"Keep at least one category.": "کم از کم ایک کیٹیگری رکھیں۔",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another category first.": "«{c}» میں رقم کے اندراجات ہیں، اس لیے اسے ہٹایا نہیں جا سکتا۔ پہلے ان اندراجات کو کسی اور کیٹیگری میں منتقل کریں۔",
+"“{c}” is used in a budget, so you can’t remove it. Remove that budget first.": "«{c}» ایک بجٹ میں استعمال ہو رہی ہے، اس لیے اسے ہٹایا نہیں جا سکتا۔ پہلے وہ بجٹ ہٹائیں۔",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.": "«{c}» میں رقم کے اندراجات ہیں، اس لیے اسے ہٹایا نہیں جا سکتا۔ پہلے ان اندراجات کو کسی اور ذیلی کیٹیگری میں منتقل کریں۔",
+"Removed {n}.": "{n} ہٹا دیا گیا۔",
+"Calculator": "کیلکولیٹر",
+"Open calculator": "کیلکولیٹر کھولیں",
+"Clear": "صاف کریں",
+"Use this total": "یہ ٹوٹل استعمال کریں"
 };

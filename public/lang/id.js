@@ -511,5 +511,21 @@
 "Don't lose your data": "Jangan sampai data Anda hilang",
 "Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "Cadangkan catatan Anda ke Google Drive milik Anda. Jika ponsel hilang atau diganti, semuanya bisa dipulihkan.",
 "Allow Google Drive": "Izinkan Google Drive",
-"Skip for now": "Lewati dulu"
+"Skip for now": "Lewati dulu",
+"Add new category": "Tambah kategori baru",
+"Add new subcategory": "Tambah subkategori baru",
+"Remove this category": "Hapus kategori ini",
+"Remove this subcategory": "Hapus subkategori ini",
+"New category name": "Nama kategori baru",
+"New subcategory name": "Nama subkategori baru",
+"None": "Tidak ada",
+"Keep at least one category.": "Sisakan setidaknya satu kategori.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another category first.": "“{c}” punya catatan uang, jadi tidak bisa dihapus. Pindahkan dulu catatan itu ke kategori lain.",
+"“{c}” is used in a budget, so you can’t remove it. Remove that budget first.": "“{c}” dipakai di anggaran, jadi tidak bisa dihapus. Hapus dulu anggaran itu.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.": "“{c}” punya catatan uang, jadi tidak bisa dihapus. Pindahkan dulu catatan itu ke subkategori lain.",
+"Removed {n}.": "{n} dihapus.",
+"Calculator": "Kalkulator",
+"Open calculator": "Buka kalkulator",
+"Clear": "Hapus semua",
+"Use this total": "Pakai total ini"
 };

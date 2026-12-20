@@ -511,5 +511,21 @@
 "Don't lose your data": "Не потеряйте свои данные",
 "Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "Сохраните копию записей в своём Google Диске. Если вы потеряете или смените телефон, всё можно будет вернуть.",
 "Allow Google Drive": "Разрешить Google Диск",
-"Skip for now": "Не сейчас"
+"Skip for now": "Не сейчас",
+"Add new category": "Добавить категорию",
+"Add new subcategory": "Добавить подкатегорию",
+"Remove this category": "Удалить эту категорию",
+"Remove this subcategory": "Удалить эту подкатегорию",
+"New category name": "Название новой категории",
+"New subcategory name": "Название новой подкатегории",
+"None": "Нет",
+"Keep at least one category.": "Оставьте хотя бы одну категорию.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another category first.": "В «{c}» есть записи с деньгами, поэтому её нельзя удалить. Сначала перенесите эти записи в другую категорию.",
+"“{c}” is used in a budget, so you can’t remove it. Remove that budget first.": "«{c}» используется в бюджете, поэтому её нельзя удалить. Сначала удалите этот бюджет.",
+"“{c}” has money entries, so you can’t remove it. Move those entries to another subcategory first.": "В «{c}» есть записи с деньгами, поэтому её нельзя удалить. Сначала перенесите эти записи в другую подкатегорию.",
+"Removed {n}.": "Удалено: {n}.",
+"Calculator": "Калькулятор",
+"Open calculator": "Открыть калькулятор",
+"Clear": "Очистить",
+"Use this total": "Использовать эту сумму"
 };
