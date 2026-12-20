@@ -496,5 +496,20 @@
 "Dwers is locked": "Dwers 已锁定",
 "This phone or computer has no fingerprint or face unlock set up.": "这台手机或电脑没有设置指纹或面容解锁。",
 "Could not check your fingerprint or face. Please try again.": "无法验证您的指纹或面容，请再试一次。",
-"Locks Dwers when you open it or come back after a minute away.": "打开 Dwers 或离开一分钟后回来时会锁定。"
+"Locks Dwers when you open it or come back after a minute away.": "打开 Dwers 或离开一分钟后回来时会锁定。",
+"Without password": "不加密码",
+"With password": "加密码",
+"PDF password": "PDF 密码",
+"Anyone who opens this file will need this password. Dwers does not keep it.": "打开这个文件的人都需要这个密码。Dwers 不会保存它。",
+"Use 4 to 32 English letters, numbers or symbols.": "请使用 4 到 32 个英文字母、数字或符号。",
+"Download": "下载",
+"Remind on WhatsApp": "用 WhatsApp 提醒",
+"Hi {n}, a friendly reminder that {a} is still to be paid back to me.": "{n} 你好，友好提醒：还有 {a} 没有还给我。",
+"Your currency: {c}": "您的货币：{c}",
+"Privacy policy": "隐私政策",
+"What Dwers keeps, where, and how to delete it": "Dwers 保存什么、存在哪里，以及如何删除",
+"Don't lose your data": "别丢了您的数据",
+"Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "把记录备份到您自己的 Google 云端硬盘。手机丢了或换了，也能全部恢复。",
+"Allow Google Drive": "允许使用 Google 云端硬盘",
+"Skip for now": "暂时跳过"
 };

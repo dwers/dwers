@@ -249,7 +249,7 @@ function vHome() {
   ${alerts.map(x => `<div class="alert ${x.p >= 100 ? 'red' : ''}">${I('target')}<span>${esc(x.txt)}</span><button data-a="rtab" data-v="budgets">${t('View')}</button></div>`).join('')}
   ${quick.length ? `<div class="quick">${quick.map(([k, icn, l]) => `<button data-a="quick" data-v="${k}"><span class="ic">${I(icn)}</span>${t(l)}</button>`).join('')}</div>` : ''}
   ${g ? groupCard(ids) : ''}
-  ${!state.ents.length ? `<div class="sec card welcome"><h2>${t('Welcome to Dwers')}</h2><p class="mute" style="margin:6px 0 14px">${t('Start by adding money you got or spent today. Tap the + button any time.')}</p><div class="btns" style="margin-top:0"><button class="btn acc" data-a="quick" data-v="in">${I('down')}${t('Money in')}</button><button class="btn pri" data-a="quick" data-v="out">${I('up')}${t('Money out')}</button></div></div>` : ''}
+  ${!state.ents.length ? `<div class="sec card welcome"><h2>${t('Welcome to Dwers')}</h2><p class="mute" style="margin:6px 0 10px">${t('Start by adding money you got or spent today. Tap the + button any time.')}</p><button class="curline" data-a="curpick">${I('coin')}<span>${t('Your currency: {c}', { c: esc(Loc.currencyName(state.set.cur, LOC())) + ' (' + esc(state.set.cur) + ')' })}</span><b>${t('Change')}</b></button><div class="btns" style="margin-top:0"><button class="btn acc" data-a="quick" data-v="in">${I('down')}${t('Money in')}</button><button class="btn pri" data-a="quick" data-v="out">${I('up')}${t('Money out')}</button></div></div>` : ''}
   <div class="sec card"><div class="hd"><h2>${t('This week')}</h2><div class="legend"><span><i style="background:var(--in)"></i>${t('In')}</span><span><i style="background:var(--out)"></i>${t('Out')}</span></div></div>
   <div class="week">${week.map((w, i) => `<div class="col ${i === 6 ? 'today' : ''}" title="${esc(nice(dtstr(w.d)))}: +${fmtN(w.i)} / −${fmtN(w.o)}"><div class="bars"><span class="b bi" style="height:${w.i / mx * 100}%"></span><span class="b bo" style="height:${w.o / mx * 100}%"></span></div><span class="d">${dayShort(w.d)}</span></div>`).join('')}</div></div>
   </div><div>
@@ -325,10 +325,10 @@ function vChat() {
   const lent = active.some(l => l.dir === 'given'), owe = active.some(l => l.dir === 'taken');
   const sumTxt = b > 0 ? `${t('{n} owes you', { n: esc(p.name.split(' ')[0]) })} <b class="num in">${fm(b)}</b>` : b < 0 ? `${t('You owe {n}', { n: esc(p.name.split(' ')[0]) })} <b class="num out">${fm(-b)}</b>` : `<span class="mute">${t('All settled')}</span>`;
   return `<div class="chat">
-  <div class="chead"><button class="iconbtn only-narrow" data-a="nav" data-v="people" aria-label="${t('Back')}">${I('back', 'flip')}</button>${av(p, 40)}<div class="tx"><b>${esc(p.name)}</b><span>${p.onApp && p.handle ? '@' + esc(p.handle) + ' · ' : p.onApp ? '' : t('Not on Dwers') + ' · '}${esc(relLabel(p))}</span></div><button class="iconbtn" data-a="pstatement" aria-label="${t('Statement PDF')}" title="${t('Statement PDF')}">${I('dl')}</button><button class="iconbtn" data-a="pinfo" aria-label="${t('Details')}">${I('more')}</button></div>
+  <div class="chead"><button class="iconbtn only-narrow" data-a="nav" data-v="people" aria-label="${t('Back')}">${I('back', 'flip')}</button>${av(p, 40)}<div class="tx"><b>${esc(p.name)}</b><span>${p.onApp && p.handle ? '@' + esc(p.handle) + ' · ' : p.onApp ? '' : t('Not on Dwers') + ' · '}${esc(relLabel(p))}</span></div>${pBalance(p.id) > 0 ? `<button class="iconbtn wa" data-a="wa" aria-label="${t('Remind on WhatsApp')}" title="${t('Remind on WhatsApp')}">${I('wa')}</button>` : ''}<button class="iconbtn" data-a="pstatement" aria-label="${t('Statement PDF')}" title="${t('Statement PDF')}">${I('dl')}</button><button class="iconbtn" data-a="pinfo" aria-label="${t('Details')}">${I('more')}</button></div>
   <div class="csum">${I('coin')}<span class="grow">${sumTxt}</span>${!p.onApp ? `<button class="btn sm" data-a="invite">${t('Invite')}</button>` : ''}</div>
   <div class="cbody" id="cbody">${body || `<div class="msg sys"><span>${t('No records with {n} yet. Give or take a loan to start.', { n: esc(p.name) })}</span></div>`}</div>
-  <div class="cfoot"><div class="cacts"><button class="btn sm" data-a="loan" data-v="given">${I('give')}${t('Give loan')}</button><button class="btn sm" data-a="loan" data-v="taken">${I('take')}${t('Take loan')}</button>${lent ? `<button class="btn sm" data-a="remindall">${I('bell')}${t('Remind')}</button>` : ''}${owe ? `<button class="btn sm" data-a="payfirst">${I('up')}${t('Pay back')}</button>` : ''}<button class="btn sm" data-a="pstatement">${I('dl')}${t('Statement')}</button></div>
+  <div class="cfoot"><div class="cacts"><button class="btn sm" data-a="loan" data-v="given">${I('give')}${t('Give loan')}</button><button class="btn sm" data-a="loan" data-v="taken">${I('take')}${t('Take loan')}</button>${lent && p.onApp ? `<button class="btn sm" data-a="remindall">${I('bell')}${t('Remind')}</button>` : ''}${pBalance(p.id) > 0 ? `<button class="btn sm" data-a="wa">${I('wa')}${t('Remind on WhatsApp')}</button>` : ''}${owe ? `<button class="btn sm" data-a="payfirst">${I('up')}${t('Pay back')}</button>` : ''}<button class="btn sm" data-a="pstatement">${I('dl')}${t('Statement')}</button></div>
   <form class="ccomp" data-f="note"><input name="txt" placeholder="${t('Write a note')}" aria-label="${t('Write a note')}" autocomplete="off"><button class="send" aria-label="${t('Send')}">${I('send', 'flip')}</button></form></div></div>`;
 }
 function msgHtml(m, p) {
@@ -496,10 +496,11 @@ function vSettings() {
   ${it('trash', g ? t('Delete my account') : t('Delete data on this device'), g ? t('Removes your records and username for good') : t('Removes every record on this device'), I('right', 'flip'), 'reset')}
   </div></div>
   <div class="sgroup"><h3>${t('About')}</h3><div class="set">
+  <a class="it" href="/privacy" target="_blank" rel="noopener"><span class="ic">${I('help')}</span><span class="tx">${t('Privacy policy')}<small>${t('What Dwers keeps, where, and how to delete it')}</small></span>${I('right', 'flip')}</a>
   ${it('help', t('Your privacy'), t('Your records are private to you. People you share a loan with see only that loan and its chat. Dwers only keeps records: no money moves through it.'), '')}
   ${it('star', t('Plan'), t('Dwers is free while we launch.'), '')}
   ${g ? it('logout', t('Sign out'), '', I('right', 'flip'), 'signout') : ''}
-  </div></div><p class="small mute" style="text-align:center;margin-top:18px">Dwers 1.2</p></div>`;
+  </div></div><p class="small mute" style="text-align:center;margin-top:18px">Dwers 1.3</p></div>`;
 }
 function vPlans() { return vSettings(); }
 function curList() {
@@ -653,6 +654,13 @@ function budgetSheet(cat) {
   <div class="fld"><label for="b_a">${t('Monthly limit')} (${esc(state.set.cur)})</label><input id="b_a" name="amt" class="amtin" inputmode="decimal" required value="${cat ? amtIn(b[cat]) : ''}" autocomplete="off"></div>
   <div class="btns">${cat ? `<button type="button" class="btn no" data-a="delbudget" data-v="${esc(cat)}">${t('Remove')}</button>` : ''}<button class="btn acc">${t('Save')}</button></div></form>`);
 }
+function pdfSheet(kind, pid) {
+  S.pdfKind = kind; S.pdfPid = pid; const pw = !!S.pdfPw;
+  sheet(`${shd(t('Download PDF'))}<form data-f="pdfdl"><div class="seg" role="tablist"><button type="button" role="tab" aria-selected="${!pw}" class="${pw ? '' : 'on'}" data-a="pdfmode" data-v="0">${t('Without password')}</button><button type="button" role="tab" aria-selected="${pw}" class="${pw ? 'on' : ''}" data-a="pdfmode" data-v="1">${I('lock')}${t('With password')}</button></div>
+  ${pw ? `<div class="fld" style="margin-top:14px"><label for="pdfpw">${t('PDF password')}</label><input id="pdfpw" name="pw" type="password" autocomplete="new-password" minlength="4" maxlength="32" required></div><p class="note">${t('Anyone who opens this file will need this password. Dwers does not keep it.')} ${t('Use 4 to 32 English letters, numbers or symbols.')}</p>` : ''}
+  <div class="btns"><button class="btn pri full">${I('dl')}${t('Download')}</button></div></form>`);
+  if (pw) setTimeout(() => $('#pdfpw')?.focus(), 50);
+}
 function pinSheet() {
   sheet(`${shd(t('App lock PIN'))}<form data-f="pin"><div class="fld"><label for="pin1">${t('New 4-digit PIN')}</label><input id="pin1" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required class="amtin" style="letter-spacing:.5em"></div>
   <p class="note">${t('This PIN locks Dwers on this device only.')}</p><div class="btns">${localPin() ? `<button type="button" class="btn no" data-a="pinoff">${t('Turn off')}</button>` : ''}<button class="btn acc">${t('Save PIN')}</button></div></form>`);
@@ -701,7 +709,8 @@ function budgetCheck(e) {
 function saveFile(name, data, previewHtml) {
   try {
     const type = name.endsWith('.pdf') ? 'application/pdf' : 'text/csv;charset=utf-8';
-    const url = URL.createObjectURL(new Blob([data], { type }));
+    const blobData = type === 'application/pdf' && typeof data === 'string' ? Uint8Array.from(data, c => c.charCodeAt(0) & 255) : data;
+    const url = URL.createObjectURL(new Blob([blobData], { type }));
     const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -718,7 +727,7 @@ function entriesCsv(rows) {
   return '\ufeff' + [head, ...rows.map(({ e, run }) => [fmtD(e.at), fmtT(e.at), acc(e.acc)?.name, e.t === 'in' ? 'Money in' : 'Money out', catOf(e.cat).name, e.sub, e.title, e.det, person(e.pid)?.name || '', e.way, e.t === 'in' ? e.amt : '', e.t === 'out' ? e.amt : '', run ?? ''])].map(r => r.map(csvCell).join(',')).join('\r\n');
 }
 const pdfMoney = n => (n < 0 ? '-' : '') + state.set.cur + ' ' + fmtA(Math.abs(n));
-function statementPdf() {
+function statementPdf(password) {
   const ids = curIds(), st = statement(ids);
   const name = curName();
   const pdf = MiniPDF.build({
@@ -728,28 +737,33 @@ function statementPdf() {
     notes: [`Loans in period: given ${fmtA(st.loans.given)}, returned to you ${fmtA(st.loans.back)}, taken ${fmtA(st.loans.taken)}, repaid by you ${fmtA(st.loans.repaid)}. Still owed to you ${fmtA(st.loans.openGiven)}; you still owe ${fmtA(st.loans.openTaken)}.`],
     columns: [{ h: 'Date', w: 62 }, { h: 'Title', w: 130 }, { h: 'Category', w: 92 }, { h: 'In', w: 70, align: 'r' }, { h: 'Out', w: 70, align: 'r' }, { h: 'Balance', w: 82, align: 'r' }],
     rows: st.rows.map(({ e, run }) => Object.assign([fmtDA(e.at), e.title, catOf(e.cat).name + (e.sub ? ' / ' + e.sub : ''), e.t === 'in' ? fmtA(e.amt) : '', e.t === 'out' ? fmtA(e.amt) : '', fmtA(run)], { colors: [, , , '#12803e', '#b8173f'] })),
-    footer: 'Made with Dwers (dwers-9e361.web.app). This is a record only, not a bank statement.'
+    footer: 'Made with Dwers (dwers-9e361.web.app). This is a record only, not a bank statement.', password
   });
   saveFile(`${name.replace(/[^\w ]+/g, '').trim() || 'statement'} statement ${dstr(st.a)}.pdf`, pdf, previewTable(st));
 }
 function previewTable(st) {
   return `<div class="stats"><div class="stat"><small>${t('Opening balance')}</small><b>${fm(st.opening)}</b></div><div class="stat"><small>${t('Money in')}</small><b class="in">${fm(st.tin)}</b></div><div class="stat"><small>${t('Money out')}</small><b class="out">${fm(st.tout)}</b></div><div class="stat"><small>${t('Closing balance')}</small><b>${fm(st.closing)}</b></div></div>`;
 }
-function personPdf(pid) {
-  const p = person(pid), loans = state.loans.filter(l => l.pid === pid);
-  const ents = state.ents.filter(e => e.pid === pid).sort((a, b) => parse(a.at) - parse(b.at));
-  const given = loans.filter(l => l.dir === 'given' && l.st !== 'waiting' && l.st !== 'rejected').reduce((s, l) => s + l.amt, 0);
-  const taken = loans.filter(l => l.dir === 'taken' && l.st !== 'waiting' && l.st !== 'rejected').reduce((s, l) => s + l.amt, 0);
-  const ret = loans.reduce((s, l) => s + paidOf(l), 0), b = pBalance(pid);
+function personPdf(pid, password) {
+  const p = person(pid), loans = state.loans.filter(l => l.pid === pid && l.st !== 'waiting' && l.st !== 'rejected');
+  const LC = { loanout: 1, loanrepay: 1, loanin: -1, loanback: -1 };
+  /* rows in date order: what you gave or paid them raises what they owe you; what they gave or paid you lowers it */
+  const evs = state.ents.filter(e => e.pid === pid && LC[e.cat]).map(e => ({ at: e.at, what: e.title || catOf(e.cat).name, out: e.t === 'out' ? e.amt : 0, inn: e.t === 'in' ? e.amt : 0 }));
+  for (const l of loans) if (l.extra > 0) evs.push({ at: l.at, what: 'Agreed extra on loan of ' + fmtA(l.amt), out: l.dir === 'given' ? l.extra : 0, inn: l.dir === 'taken' ? l.extra : 0 });
+  evs.sort((a, b) => parse(a.at) - parse(b.at));
+  let run = 0; const rows = evs.map(e => { run = round2(run + e.out - e.inn); return Object.assign([fmtDA(e.at), e.what, e.out ? fmtA(e.out) : '', e.inn ? fmtA(e.inn) : '', (run < 0 ? '-' : '') + fmtA(Math.abs(run))], { colors: [, , '#b8173f', '#12803e'] }); });
+  const tout = round2(evs.reduce((a, e) => a + e.out, 0)), tin = round2(evs.reduce((a, e) => a + e.inn, 0)), b = pBalance(pid);
+  const me = state.me?.name || sess.user?.displayName || 'You', first = evs[0]?.at;
   const pdf = MiniPDF.build({
-    brand: 'DWERS', title: `Statement with ${p.name}`, subtitle: `${p.handle ? '@' + p.handle + '   |   ' : ''}${p.type}${p.rel ? ' (' + p.rel + ')' : ''}   |   Made ${fmtDA(new Date())}`,
-    summary: [['Total given', pdfMoney(given)], ['Total taken', pdfMoney(taken)], ['Total returned', pdfMoney(ret)], [b >= 0 ? 'They still owe you' : 'You still owe', pdfMoney(Math.abs(b)), b >= 0 ? '#12803e' : '#b8173f']],
-    notes: loans.map(l => `${l.dir === 'given' ? 'Loan given' : 'Loan taken'} ${fmtA(l.amt)} on ${fmtDA(l.at)}, return by ${fmtDA(l.due)}. Status: ${l.st === 'active' ? (overdue(l) ? 'overdue' : 'open') : l.st}. Returned ${fmtA(paidOf(l))}.${l.note ? ' Note: ' + l.note : ''}`),
-    columns: [{ h: 'Date', w: 70 }, { h: 'What happened', w: 210 }, { h: 'To you', w: 80, align: 'r' }, { h: 'From you', w: 80, align: 'r' }],
-    rows: ents.map(e => Object.assign([fmtDA(e.at), e.title, e.t === 'in' ? fmtA(e.amt) : '', e.t === 'out' ? fmtA(e.amt) : ''], { colors: [, , '#12803e', '#b8173f'] })),
-    emptyText: 'No money has moved yet.', footer: 'A shared record both people can see. It is not proof in law.'
+    brand: 'DWERS', title: `Statement of account with ${p.name}`, subtitle: `Statement date ${fmtDA(new Date())} ${fmtT24()}   |   Currency ${state.set.cur}`,
+    meta: [['Account holder', me + (state.me?.handle ? ` (@${state.me.handle})` : '')], ['With', p.name + (p.handle ? ` (@${p.handle})` : '') + ` - ${p.type}${p.rel ? ', ' + p.rel : ''}`], ['Period', first ? `${fmtDA(first)} to ${fmtDA(new Date())}` : 'No entries yet'], ['Transactions', String(evs.length)]],
+    summary: [['Opening balance', pdfMoney(0)], ['You gave or paid', pdfMoney(tout), '#b8173f'], ['You received', pdfMoney(tin), '#12803e'], [b >= 0 ? 'They owe you' : 'You owe them', pdfMoney(Math.abs(b)), b >= 0 ? '#12803e' : '#b8173f']],
+    notes: loans.map(l => `${l.dir === 'given' ? 'Loan given' : 'Loan taken'} ${fmtA(l.amt)} on ${fmtDA(l.at)}, return by ${fmtDA(l.due)}. Status: ${l.st === 'active' ? (overdue(l) ? 'overdue' : 'open') : l.st}. Returned ${fmtA(paidOf(l))}, left ${fmtA(left(l))}.${l.note ? ' Note: ' + l.note : ''}`),
+    columns: [{ h: 'Date', w: 66 }, { h: 'Details', w: 196 }, { h: 'You gave/paid', w: 80, align: 'r' }, { h: 'You received', w: 80, align: 'r' }, { h: 'Balance', w: 84, align: 'r' }],
+    rows, emptyText: 'No money has moved yet.',
+    footer: 'Balance: plus means they owe you, minus means you owe them. A shared record made with Dwers, not a bank statement.', password
   });
-  saveFile(`${p.name} statement.pdf`, pdf, `<p>${t('Still owed')}: <b>${fm(Math.abs(b))}</b></p>`);
+  saveFile(`${p.name.replace(/[^\w ]+/g, '').trim() || 'person'} statement.pdf`, pdf, `<p>${b >= 0 ? t('{n} owes you', { n: esc(p.name.split(' ')[0]) }) : t('You owe {n}', { n: esc(p.name.split(' ')[0]) })}: <b>${fm(Math.abs(b))}</b></p>`);
 }
 
 /* ========== render ========== */
@@ -779,6 +793,19 @@ function render() {
   if (key === lastKey) main.scrollTop = top; else main.scrollTop = 0;
   if (v === 'chat') { const cb = $('#cbody'); if (cb) cb.scrollTop = cb.scrollHeight; }
   lastKey = key;
+  askBackupSoon();
+}
+/* "Don't lose your data": once each time the app is opened on a signed-in account with no Drive backup yet. Skip asks again next time. */
+let bkAsked = false;
+const bkAskOk = () => sess.mode === 'google' && sess.cloud && !sess.needHandle && !ui.locked && state && !state.set.bk && !$('#sheet').classList.contains('open') && !isTyping();
+function askBackupSoon() {
+  if (bkAsked || !bkAskOk()) return; try { if (sessionStorage.getItem('dwers:bkask')) { bkAsked = true; return; } } catch (e) { }
+  bkAsked = true;
+  setTimeout(() => {
+    if (!bkAskOk()) { bkAsked = false; return; }
+    try { sessionStorage.setItem('dwers:bkask', '1'); } catch (e) { }
+    sheet(`<div class="bkask">${I('cloud')}<h2>${t('Don\'t lose your data')}</h2><p>${t('Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.')}</p></div><div class="btns" style="flex-direction:column"><button class="btn pri full" data-a="bkup">${I('cloud')}${t('Allow Google Drive')}</button><button class="btn full" data-a="close">${t('Skip for now')}</button></div>`);
+  }, 1500);
 }
 const gateKey = () => sess.needHandle ? 'handle' : sess.mode === 'google' ? 'loading' : 'start';
 function gateHtml() {
@@ -795,7 +822,7 @@ function gateHtml() {
   <h1>${t('Your money book, and loans with friends kept straight.')}</h1><p>${t('Note money in and out, keep personal and business apart, and keep one shared loan record that both people agree on.')}</p>
   <button class="gbtn" data-a="signin">${googleG()}${t('Continue with Google')}</button>
   <p class="tiny">${t('With Google, your records are saved to your account and sync between your phone and computer.')}</p>
-  <p class="tiny"><button class="linkw" data-a="guest">${t('Use without an account')}</button> · ${t('records stay on this device only')}</p></div>
+  <p class="tiny"><button class="linkw" data-a="guest">${t('Use without an account')}</button> · ${t('records stay on this device only')}</p><p class="tiny"><a class="linkw" href="/privacy" target="_blank" rel="noopener">${t('Privacy policy')}</a></p></div>
   <div><div class="phone"><div class="scr"><div class="mini"><small>${t('Total balance')}</small><b>Rs 248,300</b></div><div class="r"><i style="background:#0e9f6e"></i>${t('Ali owes you')} Rs 20,000</div><div class="r"><i style="background:#e84430"></i>${t('Usman sent a loan request')}</div><div class="r"><i style="background:#f08c00"></i>${t('Food budget 84% used')}</div></div></div></div></div>`;
 }
 const googleG = () => `<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3A12 12 0 1 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 1 0 44 24c0-1.2-.1-2.3-.4-3.5Z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8A12 12 0 0 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 0 0 6.3 14.7Z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 12.7 28l-6.5 5A20 20 0 0 0 24 44Z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5Z"/></svg>`;
@@ -850,7 +877,7 @@ document.addEventListener('click', ev => {
     case 'poff': ui.off += +v; render(); break;
     case 'calm': ui.calOff += +v; ui.calSel = null; render(); break;
     case 'calday': ui.calSel = v; render(); break;
-    case 'pdf': statementPdf(); break;
+    case 'pdf': pdfSheet('acc'); break;
     case 'csv': { const st = statement(curIds()); saveFile(`${curName().replace(/[^\w ]+/g, '').trim() || 'entries'} ${dstr(st.a)}.csv`, entriesCsv(st.rows)); break; }
     case 'exportall': { const all = state.ents.slice().sort((x, y) => parse(x.at) - parse(y.at)).map(e => ({ e })); saveFile(`dwers all data ${dstr(new Date())}.csv`, entriesCsv(all)); break; }
     case 'copyfb': { const ta = $('#fbtxt'); navigator.clipboard?.writeText(ta.value).then(() => toast(t('Copied.')), () => { ta.select(); toast(t('Select all and copy.')); }); break; }
@@ -878,10 +905,11 @@ document.addEventListener('click', ev => {
     case 'payok': { const m = state.msgs.find(x => x.id === id); const l = loan(m.loan); m.st = 'ok'; addSys(l.pid, 'payok', { loan: l.id }); afterPay(l); reconcile(); save(); render(); break; }
     case 'extok': { const m = state.msgs.find(x => x.id === id); const l = loan(m.loan); m.st = 'ok'; l.due = m.due; addSys(l.pid, 'extok', { loan: l.id }); save(); render(); break; }
     case 'extno': reasonSheet('ext', id); break;
-    case 'pstatement': personPdf(ui.pid); break;
+    case 'pstatement': pdfSheet('p', ui.pid); break;
+    case 'pdfmode': S.pdfPw = v === '1'; pdfSheet(S.pdfKind, S.pdfPid); break;
     case 'pinfo': { const p = person(ui.pid); sheet(`${shd(esc(p.name))}<div class="detail"><div><span>${t('Username')}</span><span>${p.onApp && p.handle ? '@' + esc(p.handle) : t('Not on Dwers')}</span></div><div><span>${t('Relationship')}</span><span>${esc(relLabel(p))}</span></div><div><span>${t('Balance')}</span><span>${fm(pBalance(p.id))}</span></div></div><div class="btns"><button class="btn" data-a="pstatement">${I('dl')}${t('Statement PDF')}</button>${!p.onApp ? `<button class="btn" data-a="invite">${t('Invite')}</button><button class="btn no" data-a="delperson">${I('trash')}${t('Remove')}</button>` : ''}</div>${p.onApp ? `<p class="note" style="margin-top:12px">${t('You share records with {n}, so they stay in your list.', { n: esc(p.name.split(' ')[0]) })}</p>` : ''}`); break; }
     case 'delperson': { const pid = ui.pid; if (state.loans.some(l => l.pid === pid && (l.st === 'active' || l.st === 'waiting'))) { toast(t('Settle or close open loans first.')); break; } state.people = state.people.filter(p => p.id !== pid); state.msgs = state.msgs.filter(m => m.pid !== pid); state.loans = state.loans.filter(l => l.pid !== pid); ui.pid = null; save(); go('people'); break; }
-    case 'invite': { const p = person(ui.pid); const b2 = pBalance(p.id); const txt = t('Hi {n}, I keep our money record in the Dwers app. {s} Join so we both see the same record.', { n: p.name.split(' ')[0], s: b2 ? (b2 > 0 ? t('You owe me {a}.', { a: fm(b2, { show: true }) }) : t('I owe you {a}.', { a: fm(-b2, { show: true }) })) : '' }); const full = txt + ' https://dwers-9e361.web.app' + (state.me?.handle ? ' ' + t('My username: @{h}', { h: state.me.handle }) : ''); const ph = String(p.phone || '').replace(/\D/g, ''); sheet(`${shd(t('Invite on WhatsApp'))}<p class="note" style="margin-top:0">${t('This opens WhatsApp with the message ready. You press send.')}</p><a class="btn acc full" style="min-height:50px;margin-bottom:12px;text-decoration:none" href="https://wa.me/${ph}?text=${encodeURIComponent(full)}" target="_blank" rel="noopener">${I('send', 'flip')}${t('Open WhatsApp')}</a><textarea id="fbtxt" readonly style="width:100%;min-height:110px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);padding:10px;font-size:15px">${esc(full)}</textarea><div class="btns"><button class="btn pri" data-a="copyfb">${I('copy')}${t('Copy message')}</button><button class="btn" data-a="pstatement">${I('dl')}${t('Statement PDF')}</button></div>`); break; }
+    case 'invite': { const p = person(ui.pid); const b2 = pBalance(p.id); const txt = t('Hi {n}, I keep our money record in the Dwers app. {s} Join so we both see the same record.', { n: p.name.split(' ')[0], s: b2 ? (b2 > 0 ? t('You owe me {a}.', { a: fm(b2, { show: true }) }) : t('I owe you {a}.', { a: fm(-b2, { show: true }) })) : '' }); const full = txt + ' https://dwers-9e361.web.app' + (state.me?.handle ? ' ' + t('My username: @{h}', { h: state.me.handle }) : ''); const ph = waPhone(p.phone); sheet(`${shd(t('Invite on WhatsApp'))}<p class="note" style="margin-top:0">${t('This opens WhatsApp with the message ready. You press send.')}</p><a class="btn acc full" style="min-height:50px;margin-bottom:12px;text-decoration:none" href="https://wa.me/${ph}?text=${encodeURIComponent(full)}" target="_blank" rel="noopener">${I('send', 'flip')}${t('Open WhatsApp')}</a><textarea id="fbtxt" readonly style="width:100%;min-height:110px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);padding:10px;font-size:15px">${esc(full)}</textarea><div class="btns"><button class="btn pri" data-a="copyfb">${I('copy')}${t('Copy message')}</button><button class="btn" data-a="pstatement">${I('dl')}${t('Statement PDF')}</button></div>`); break; }
     case 'addbiz': { sheet(`${shd(t('Add business'))}<form data-f="biz"><div class="fld"><label for="bz">${t('Business name')}</label><input id="bz" name="name" required maxlength="40"></div><button class="btn acc full">${t('Add')}</button></form>`); break; }
     case 'addgroup': { const biz = state.accs.filter(x => x.kind === 'business'); if (biz.length < 2) { toast(t('Add at least two businesses first.')); break; } sheet(`${shd(t('Make a group'))}<form data-f="group"><div class="fld"><label for="gn">${t('Group name')}</label><input id="gn" name="name" required maxlength="40" placeholder="${t('For example: All shops')}"></div><div class="fld"><span class="lb">${t('Businesses')}</span>${biz.map(x => `<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" name="accs" value="${x.id}" checked style="width:20px;height:20px">${esc(x.name)}</label>`).join('')}</div><button class="btn acc full">${t('Make group')}</button></form>`); break; }
     case 'pin': pinSheet(); break;
@@ -891,6 +919,7 @@ document.addEventListener('click', ev => {
       bioCreate().then(() => { render(); toast(t('Fingerprint or face unlock is on.')); }).catch(e => { if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') return; toast(e?.name === 'NotSupportedError' ? t('This phone or computer has no fingerprint or face unlock set up.') : t('Could not check your fingerprint or face. Please try again.')); });
       break;
     }
+    case 'wa': waRemind(ui.pid); break;
     case 'biounlock': bioUnlock(false); break;
     case 'lockout': lsSet('dwers:pin', null); lsSet('dwers:bio', null); ui.locked = false; ui.pin = ''; $('#lock').hidden = true; Sync.signOut(); break;
     case 'pinoff': lsSet('dwers:pin', null); closeSheet(); render(); toast(t('App lock is off.')); break;
@@ -944,11 +973,29 @@ document.addEventListener('click', ev => {
     case 'signout': closeSheet(); lsSet('dwers:pin', null); lsSet('dwers:bio', null); if (sess.mode === 'google') Sync.signOut(); else { lsSet('dwers:mode', null); sess.mode = null; render(); } break;
   }
 });
+/* WhatsApp wants the number in international form without +. A local number like 0300 1234567 gets the phone's country code. */
+const CC = { PK: '92', IN: '91', BD: '880', AE: '971', SA: '966', QA: '974', KW: '965', OM: '968', BH: '973', GB: '44', US: '1', CA: '1', TR: '90', ID: '62', MY: '60', PH: '63', NG: '234', KE: '254', ZA: '27', EG: '20', MA: '212', DE: '49', FR: '33', ES: '34', IT: '39', NL: '31', BR: '55', MX: '52', AR: '54', CO: '57', RU: '7', UA: '380', CN: '86', IR: '98', AF: '93', NP: '977', LK: '94', AU: '61', NZ: '64', JP: '81', KR: '82', TH: '66', VN: '84', IQ: '964', JO: '962', LB: '961', DZ: '213', TN: '216', GH: '233', ET: '251', TZ: '255', UG: '256' };
+function waPhone(raw) {
+  let s = String(raw || '').trim(); if (!s) return '';
+  s = s.replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, c => c.charCodeAt(0) - 0x6F0);
+  if (s.startsWith('+')) return s.replace(/\D/g, '');
+  const d = s.replace(/\D/g, ''); if (d.startsWith('00')) return d.slice(2);
+  const cc = CC[Loc.region()]; if (d.startsWith('0') && cc) return cc + d.replace(/^0+/, '');
+  return d;
+}
+function waRemind(pid) {
+  const p = person(pid), b = pBalance(pid), first = p.name.split(' ')[0];
+  const open = state.loans.filter(l => l.pid === pid && l.st === 'active' && l.dir === 'given').sort((x, y) => parse(x.due) - parse(y.due));
+  const txt = b > 0 && open.length === 1 && round2(left(open[0])) === b ? t('Hi {n}, a friendly reminder: {a} is due on {d}.', { n: first, a: fm(b, { show: true }), d: fmtD(open[0].due) })
+    : b > 0 ? t('Hi {n}, a friendly reminder that {a} is still to be paid back to me.', { n: first, a: fm(b, { show: true }) })
+    : t('Hi {n}, I keep our money record in the Dwers app. {s} Join so we both see the same record.', { n: first, s: '' });
+  window.open(`https://wa.me/${waPhone(p.phone)}?text=${encodeURIComponent(txt.replace(/[\u2066-\u2069]/g, ''))}`, '_blank', 'noopener');
+}
 function remind(l) {
   const p = person(l.pid);
   if (p?.onApp) { addMsg(l.pid, 'me', 'remind', { loan: l.id, txt: t('Friendly reminder about the loan.') }); save(); render(); toast(t('Reminder sent to {n}.', { n: p.name.split(' ')[0] })); return; }
   const txt = t('Hi {n}, a friendly reminder: {a} is due on {d}.', { n: p.name.split(' ')[0], a: fm(left(l), { show: true }), d: fmtD(l.due) });
-  const ph = String(p.phone || '').replace(/\D/g, '');
+  const ph = waPhone(p.phone);
   sheet(`${shd(t('Remind {n}', { n: esc(p.name.split(' ')[0]) }))}<p class="note" style="margin-top:0">${t('{n} is not on Dwers, so the reminder goes on WhatsApp.', { n: esc(p.name.split(' ')[0]) })}</p><textarea id="fbtxt" readonly style="width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);padding:10px;font-size:15px">${esc(txt)}</textarea><div class="btns"><a class="btn acc" style="text-decoration:none" href="https://wa.me/${ph}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${I('send', 'flip')}${t('Open WhatsApp')}</a><button class="btn" data-a="copyfb">${I('copy')}${t('Copy')}</button></div>`);
 }
 function copyText(txt, done) { (navigator.clipboard?.writeText(txt) || Promise.reject()).then(() => toast(done), () => toast(txt)); }
@@ -1021,6 +1068,11 @@ document.addEventListener('submit', ev => {
     save(); closeSheet(); render(); toast(t('Moved {a} from {f} to {to}.', { a: fm(amt), f: A.name, to: B.name })); return;
   }
   if (k === 'budget') { const amt = parseAmt(fd.amt); if (!(amt > 0)) { toast(t('Please type an amount above 0.')); return; } (state.budgets[state.cur] = state.budgets[state.cur] || {})[fd.cat] = amt; save(); closeSheet(); render(); return; }
+  if (k === 'pdfdl') {
+    let pw = '';
+    if (S.pdfPw) { pw = String(fd.pw || ''); if (!/^[\x21-\x7e]{4,32}$/.test(pw)) { toast(t('Use 4 to 32 English letters, numbers or symbols.')); return; } }
+    const kind = S.pdfKind, pid = S.pdfPid; closeSheet(); if (kind === 'p') personPdf(pid, pw); else statementPdf(pw); return;
+  }
   if (k === 'pin') { if (!/^\d{4}$/.test(fd.pin)) { toast(t('Use 4 numbers.')); return; } lsSet('dwers:pin', fd.pin); closeSheet(); render(); toast(t('App lock is on.')); return; }
   if (k === 'handle') {
     const h = String(fd.handle || '').trim().toLowerCase().replace(/^@/, ''), name = String(fd.name || '').trim();

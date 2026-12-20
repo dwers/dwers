@@ -496,5 +496,20 @@
 "Dwers is locked": "Dwers লক করা আছে",
 "This phone or computer has no fingerprint or face unlock set up.": "এই ফোন বা কম্পিউটারে আঙুলের ছাপ বা মুখ দিয়ে খোলা সেট করা নেই।",
 "Could not check your fingerprint or face. Please try again.": "আঙুলের ছাপ বা মুখ যাচাই করা যায়নি। আবার চেষ্টা করুন।",
-"Locks Dwers when you open it or come back after a minute away.": "Dwers খুললে বা এক মিনিট পর ফিরে এলে লক হয়ে যায়।"
+"Locks Dwers when you open it or come back after a minute away.": "Dwers খুললে বা এক মিনিট পর ফিরে এলে লক হয়ে যায়।",
+"Without password": "পাসওয়ার্ড ছাড়া",
+"With password": "পাসওয়ার্ডসহ",
+"PDF password": "PDF পাসওয়ার্ড",
+"Anyone who opens this file will need this password. Dwers does not keep it.": "এই ফাইল খুলতে যে কারো এই পাসওয়ার্ড লাগবে। Dwers এটি রাখে না।",
+"Use 4 to 32 English letters, numbers or symbols.": "৪ থেকে ৩২টি ইংরেজি অক্ষর, সংখ্যা বা চিহ্ন ব্যবহার করুন।",
+"Download": "ডাউনলোড",
+"Remind on WhatsApp": "WhatsApp-এ মনে করিয়ে দিন",
+"Hi {n}, a friendly reminder that {a} is still to be paid back to me.": "হাই {n}, বন্ধুত্বপূর্ণ মনে করিয়ে দেওয়া: {a} এখনো আমাকে ফেরত দেওয়া বাকি।",
+"Your currency: {c}": "আপনার মুদ্রা: {c}",
+"Privacy policy": "গোপনীয়তা নীতি",
+"What Dwers keeps, where, and how to delete it": "Dwers কী রাখে, কোথায়, আর কীভাবে মুছবেন",
+"Don't lose your data": "আপনার ডেটা হারাবেন না",
+"Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "আপনার হিসাব নিজের Google Drive-এ ব্যাকআপ রাখুন। ফোন হারালে বা বদলালে সবকিছু ফিরিয়ে আনতে পারবেন।",
+"Allow Google Drive": "Google Drive-এর অনুমতি দিন",
+"Skip for now": "এখন নয়"
 };

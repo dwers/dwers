@@ -496,5 +496,20 @@
 "Dwers is locked": "Dwers terkunci",
 "This phone or computer has no fingerprint or face unlock set up.": "Ponsel atau komputer ini belum mengatur buka dengan sidik jari atau wajah.",
 "Could not check your fingerprint or face. Please try again.": "Sidik jari atau wajah tidak bisa diperiksa. Silakan coba lagi.",
-"Locks Dwers when you open it or come back after a minute away.": "Mengunci Dwers saat dibuka atau saat Anda kembali setelah satu menit."
+"Locks Dwers when you open it or come back after a minute away.": "Mengunci Dwers saat dibuka atau saat Anda kembali setelah satu menit.",
+"Without password": "Tanpa kata sandi",
+"With password": "Dengan kata sandi",
+"PDF password": "Kata sandi PDF",
+"Anyone who opens this file will need this password. Dwers does not keep it.": "Siapa pun yang membuka file ini akan butuh kata sandi ini. Dwers tidak menyimpannya.",
+"Use 4 to 32 English letters, numbers or symbols.": "Gunakan 4 sampai 32 huruf Inggris, angka, atau simbol.",
+"Download": "Unduh",
+"Remind on WhatsApp": "Ingatkan lewat WhatsApp",
+"Hi {n}, a friendly reminder that {a} is still to be paid back to me.": "Hai {n}, pengingat ramah bahwa {a} masih harus dikembalikan kepada saya.",
+"Your currency: {c}": "Mata uang Anda: {c}",
+"Privacy policy": "Kebijakan privasi",
+"What Dwers keeps, where, and how to delete it": "Apa yang disimpan Dwers, di mana, dan cara menghapusnya",
+"Don't lose your data": "Jangan sampai data Anda hilang",
+"Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "Cadangkan catatan Anda ke Google Drive milik Anda. Jika ponsel hilang atau diganti, semuanya bisa dipulihkan.",
+"Allow Google Drive": "Izinkan Google Drive",
+"Skip for now": "Lewati dulu"
 };

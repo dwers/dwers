@@ -496,5 +496,20 @@
 "Dwers is locked": "Dwers заблокирован",
 "This phone or computer has no fingerprint or face unlock set up.": "На этом телефоне или компьютере не настроена разблокировка по отпечатку или лицу.",
 "Could not check your fingerprint or face. Please try again.": "Не удалось проверить отпечаток или лицо. Попробуйте ещё раз.",
-"Locks Dwers when you open it or come back after a minute away.": "Блокирует Dwers при открытии и при возвращении через минуту."
+"Locks Dwers when you open it or come back after a minute away.": "Блокирует Dwers при открытии и при возвращении через минуту.",
+"Without password": "Без пароля",
+"With password": "С паролем",
+"PDF password": "Пароль PDF",
+"Anyone who opens this file will need this password. Dwers does not keep it.": "Любому, кто откроет этот файл, понадобится этот пароль. Dwers его не хранит.",
+"Use 4 to 32 English letters, numbers or symbols.": "Используйте от 4 до 32 латинских букв, цифр или символов.",
+"Download": "Скачать",
+"Remind on WhatsApp": "Напомнить в WhatsApp",
+"Hi {n}, a friendly reminder that {a} is still to be paid back to me.": "Привет, {n}! Дружеское напоминание: ты ещё должен вернуть мне {a}.",
+"Your currency: {c}": "Ваша валюта: {c}",
+"Privacy policy": "Политика конфиденциальности",
+"What Dwers keeps, where, and how to delete it": "Что хранит Dwers, где и как это удалить",
+"Don't lose your data": "Не потеряйте свои данные",
+"Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "Сохраните копию записей в своём Google Диске. Если вы потеряете или смените телефон, всё можно будет вернуть.",
+"Allow Google Drive": "Разрешить Google Диск",
+"Skip for now": "Не сейчас"
 };

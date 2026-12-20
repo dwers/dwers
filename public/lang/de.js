@@ -496,5 +496,20 @@
 "Dwers is locked": "Dwers ist gesperrt",
 "This phone or computer has no fingerprint or face unlock set up.": "Auf diesem Telefon oder Computer ist kein Entsperren per Fingerabdruck oder Gesicht eingerichtet.",
 "Could not check your fingerprint or face. Please try again.": "Fingerabdruck oder Gesicht konnte nicht geprüft werden. Bitte versuche es erneut.",
-"Locks Dwers when you open it or come back after a minute away.": "Sperrt Dwers beim Öffnen und wenn du nach einer Minute zurückkommst."
+"Locks Dwers when you open it or come back after a minute away.": "Sperrt Dwers beim Öffnen und wenn du nach einer Minute zurückkommst.",
+"Without password": "Ohne Passwort",
+"With password": "Mit Passwort",
+"PDF password": "PDF-Passwort",
+"Anyone who opens this file will need this password. Dwers does not keep it.": "Wer diese Datei öffnet, braucht dieses Passwort. Dwers speichert es nicht.",
+"Use 4 to 32 English letters, numbers or symbols.": "Verwende 4 bis 32 englische Buchstaben, Zahlen oder Zeichen.",
+"Download": "Herunterladen",
+"Remind on WhatsApp": "Per WhatsApp erinnern",
+"Hi {n}, a friendly reminder that {a} is still to be paid back to me.": "Hallo {n}, eine freundliche Erinnerung: {a} stehen noch zur Rückzahlung an mich aus.",
+"Your currency: {c}": "Deine Währung: {c}",
+"Privacy policy": "Datenschutzerklärung",
+"What Dwers keeps, where, and how to delete it": "Was Dwers speichert, wo, und wie du es löschst",
+"Don't lose your data": "Verliere deine Daten nicht",
+"Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "Sichere deine Einträge in deinem eigenen Google Drive. Wenn du dein Telefon verlierst oder wechselst, holst du alles zurück.",
+"Allow Google Drive": "Google Drive erlauben",
+"Skip for now": "Jetzt nicht"
 };

@@ -496,5 +496,20 @@
 "Dwers is locked": "Dwers مقفل",
 "This phone or computer has no fingerprint or face unlock set up.": "هذا الهاتف أو الكمبيوتر لا يحتوي على فتح بالبصمة أو الوجه.",
 "Could not check your fingerprint or face. Please try again.": "تعذّر التحقق من بصمتك أو وجهك. حاول مرة أخرى.",
-"Locks Dwers when you open it or come back after a minute away.": "يقفل Dwers عند فتحه أو عند العودة بعد دقيقة من الغياب."
+"Locks Dwers when you open it or come back after a minute away.": "يقفل Dwers عند فتحه أو عند العودة بعد دقيقة من الغياب.",
+"Without password": "بدون كلمة مرور",
+"With password": "بكلمة مرور",
+"PDF password": "كلمة مرور ملف PDF",
+"Anyone who opens this file will need this password. Dwers does not keep it.": "كل من يفتح هذا الملف سيحتاج إلى كلمة المرور هذه. لا يحتفظ بها Dwers.",
+"Use 4 to 32 English letters, numbers or symbols.": "استخدم من 4 إلى 32 حرفًا إنجليزيًا أو رقمًا أو رمزًا.",
+"Download": "تنزيل",
+"Remind on WhatsApp": "تذكير عبر واتساب",
+"Hi {n}, a friendly reminder that {a} is still to be paid back to me.": "مرحبًا {n}، تذكير ودّي بأن {a} لم تُردّ لي بعد.",
+"Your currency: {c}": "عملتك: {c}",
+"Privacy policy": "سياسة الخصوصية",
+"What Dwers keeps, where, and how to delete it": "ما يحفظه Dwers وأين وكيف تحذفه",
+"Don't lose your data": "لا تفقد بياناتك",
+"Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "انسخ سجلاتك احتياطيًا إلى Google Drive الخاص بك. إذا فقدت هاتفك أو غيّرته، يمكنك استعادة كل شيء.",
+"Allow Google Drive": "السماح لـ Google Drive",
+"Skip for now": "تخطَّ الآن"
 };

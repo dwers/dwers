@@ -496,5 +496,20 @@
 "Dwers is locked": "Dwers kilitli",
 "This phone or computer has no fingerprint or face unlock set up.": "Bu telefonda veya bilgisayarda parmak izi ya da yüzle açma ayarlı değil.",
 "Could not check your fingerprint or face. Please try again.": "Parmak iziniz veya yüzünüz doğrulanamadı. Tekrar deneyin.",
-"Locks Dwers when you open it or come back after a minute away.": "Dwers'i açtığınızda veya bir dakika sonra döndüğünüzde kilitler."
+"Locks Dwers when you open it or come back after a minute away.": "Dwers'i açtığınızda veya bir dakika sonra döndüğünüzde kilitler.",
+"Without password": "Şifresiz",
+"With password": "Şifreli",
+"PDF password": "PDF şifresi",
+"Anyone who opens this file will need this password. Dwers does not keep it.": "Bu dosyayı açan herkesin bu şifreye ihtiyacı olacak. Dwers şifreyi saklamaz.",
+"Use 4 to 32 English letters, numbers or symbols.": "4 ile 32 arası İngilizce harf, rakam veya simge kullanın.",
+"Download": "İndir",
+"Remind on WhatsApp": "WhatsApp'tan hatırlat",
+"Hi {n}, a friendly reminder that {a} is still to be paid back to me.": "Merhaba {n}, dostça bir hatırlatma: {a} hâlâ bana geri ödenecek.",
+"Your currency: {c}": "Para biriminiz: {c}",
+"Privacy policy": "Gizlilik politikası",
+"What Dwers keeps, where, and how to delete it": "Dwers neleri, nerede saklar ve nasıl silinir",
+"Don't lose your data": "Verilerinizi kaybetmeyin",
+"Back up your records to your own Google Drive. If you lose or change your phone, you can bring everything back.": "Kayıtlarınızı kendi Google Drive'ınıza yedekleyin. Telefonunuzu kaybeder veya değiştirirseniz her şeyi geri getirebilirsiniz.",
+"Allow Google Drive": "Google Drive'a izin ver",
+"Skip for now": "Şimdi değil"
 };
