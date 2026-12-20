@@ -579,6 +579,7 @@ function entryDetail(id) {
 
 function loanSheet(dir, pid) {
   for (const k in S) delete S[k]; S.dir = dir;
+  if (!pid && !state.people.length) { sheet(`${shd(dir === 'given' ? t('Give a loan') : t('Record a loan you took'))}<div class="empty" style="padding:8px 0 4px">${I('users')}<p>${t('Add someone by their Dwers username to keep shared loan records, or add someone who is not on Dwers yet.')}</p></div><div class="btns"><button class="btn pri full" data-a="addperson">${I('plus')}${t('Add a person')}</button></div>`); return; }
   const due = dstr(addD(new Date(), 30));
   sheet(`${shd(dir === 'given' ? t('Give a loan') : t('Record a loan you took'))}<form data-f="loan">
   ${pid ? `<input type="hidden" name="pid" value="${pid}">` : `<div class="fld"><label for="l_pid">${t('Person')}</label><select id="l_pid" name="pid" required>${state.people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>`}
