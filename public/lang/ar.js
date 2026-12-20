@@ -527,5 +527,17 @@
 "Calculator": "الآلة الحاسبة",
 "Open calculator": "فتح الآلة الحاسبة",
 "Clear": "مسح",
-"Use this total": "استخدم هذا المجموع"
+"Use this total": "استخدم هذا المجموع",
+"Your account will be deleted on {d}.": "سيُحذف حسابك في {d}.",
+"Keep my account": "احتفظ بحسابي",
+"You can’t delete your account yet": "لا يمكنك حذف حسابك بعد",
+"You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.": "لديك قروض مفتوحة مع مستخدمين آخرين في Dwers. سوِّ كل قرض أولًا: سجّل الدفعة في محادثتك مع ذلك الشخص واطلب منه تأكيدها. عندما تُغلق كل القروض المشتركة، يمكنك حذف حسابك.",
+"Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.": "يُحذف حسابك وسجلاتك واسم المستخدم بعد يومين من طلبك. حتى ذلك الحين، يمكنك فتح Dwers والاحتفاظ بحسابك.",
+"These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.": "هذه ملاحظاتك الخاصة فقط. ستُحذف مع حسابك، لذا نزّل نسخة أولًا إن أردت الاحتفاظ بها.",
+"Closed loans you shared with other people stay in their records.": "القروض المغلقة التي شاركتها مع آخرين تبقى في سجلاتهم.",
+"Delete in 2 days": "احذف بعد يومين",
+"Finish deleting your account": "أكمل حذف حسابك",
+"Your 2 days are over. Tap Delete now to remove your account and records for good.": "انتهى اليومان. اضغط احذف الآن لإزالة حسابك وسجلاتك نهائيًا.",
+"Delete now": "احذف الآن",
+"Deletion cancelled. Your account stays.": "أُلغي الحذف. حسابك باقٍ."
 };

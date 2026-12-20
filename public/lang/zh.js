@@ -527,5 +527,17 @@
 "Calculator": "计算器",
 "Open calculator": "打开计算器",
 "Clear": "清除",
-"Use this total": "使用此合计"
+"Use this total": "使用此合计",
+"Your account will be deleted on {d}.": "您的账户将于 {d} 删除。",
+"Keep my account": "保留我的账户",
+"You can’t delete your account yet": "您暂时无法删除账户",
+"You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.": "您和其他 Dwers 用户还有未结清的借款。请先逐一结清：在与对方的聊天中记录付款，并请对方确认。所有共享借款结清后，您就可以删除账户。",
+"Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.": "您的账户、记录和用户名会在申请 2 天后删除。在此之前，您可以打开 Dwers 保留账户。",
+"These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.": "这些只是您自己的记录，会随账户一起删除。如需保留，请先下载一份副本。",
+"Closed loans you shared with other people stay in their records.": "与他人共享且已结清的借款会保留在对方的记录中。",
+"Delete in 2 days": "2 天后删除",
+"Finish deleting your account": "完成删除账户",
+"Your 2 days are over. Tap Delete now to remove your account and records for good.": "2 天已到。点按“立即删除”即可永久删除您的账户和记录。",
+"Delete now": "立即删除",
+"Deletion cancelled. Your account stays.": "已取消删除，您的账户会保留。"
 };

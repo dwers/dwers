@@ -527,5 +527,17 @@
 "Calculator": "Kalkulator",
 "Open calculator": "Buka kalkulator",
 "Clear": "Hapus semua",
-"Use this total": "Pakai total ini"
+"Use this total": "Pakai total ini",
+"Your account will be deleted on {d}.": "Akun Anda akan dihapus pada {d}.",
+"Keep my account": "Simpan akun saya",
+"You can’t delete your account yet": "Anda belum bisa menghapus akun",
+"You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.": "Anda punya pinjaman terbuka dengan pengguna Dwers lain. Selesaikan dulu masing-masing: catat pembayaran di obrolan dengan orang itu dan minta dia mengonfirmasinya. Setelah semua pinjaman bersama ditutup, Anda bisa menghapus akun.",
+"Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.": "Akun, catatan, dan nama pengguna Anda dihapus 2 hari setelah Anda meminta. Sebelum itu, Anda bisa membuka Dwers dan menyimpan akun Anda.",
+"These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.": "Ini hanya catatan Anda sendiri. Catatan ini ikut terhapus bersama akun, jadi unduh salinannya dulu jika ingin menyimpannya.",
+"Closed loans you shared with other people stay in their records.": "Pinjaman yang sudah ditutup dan dibagikan dengan orang lain tetap ada di catatan mereka.",
+"Delete in 2 days": "Hapus dalam 2 hari",
+"Finish deleting your account": "Selesaikan penghapusan akun",
+"Your 2 days are over. Tap Delete now to remove your account and records for good.": "2 hari Anda sudah lewat. Ketuk Hapus sekarang untuk menghapus akun dan catatan Anda selamanya.",
+"Delete now": "Hapus sekarang",
+"Deletion cancelled. Your account stays.": "Penghapusan dibatalkan. Akun Anda tetap ada."
 };

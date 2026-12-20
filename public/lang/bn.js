@@ -527,5 +527,17 @@
 "Calculator": "ক্যালকুলেটর",
 "Open calculator": "ক্যালকুলেটর খুলুন",
 "Clear": "মুছুন",
-"Use this total": "এই মোট ব্যবহার করুন"
+"Use this total": "এই মোট ব্যবহার করুন",
+"Your account will be deleted on {d}.": "আপনার অ্যাকাউন্ট {d} তারিখে মুছে ফেলা হবে।",
+"Keep my account": "আমার অ্যাকাউন্ট রাখুন",
+"You can’t delete your account yet": "আপনি এখনই অ্যাকাউন্ট মুছতে পারবেন না",
+"You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.": "অন্য Dwers ব্যবহারকারীদের সাথে আপনার খোলা ঋণ আছে। আগে প্রতিটি মিটিয়ে নিন: সেই ব্যক্তির সাথে চ্যাটে পেমেন্ট লিখুন এবং তাকে নিশ্চিত করতে বলুন। সব শেয়ার করা ঋণ বন্ধ হলে আপনি অ্যাকাউন্ট মুছতে পারবেন।",
+"Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.": "আপনার অ্যাকাউন্ট, রেকর্ড ও ইউজারনেম আপনি চাওয়ার 2 দিন পরে মুছে ফেলা হয়। ততক্ষণ আপনি Dwers খুলে অ্যাকাউন্ট রাখতে পারেন।",
+"These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.": "এগুলো শুধু আপনার নিজের নোট। অ্যাকাউন্টের সাথে এগুলোও মুছে যাবে, তাই রাখতে চাইলে আগে একটি কপি ডাউনলোড করুন।",
+"Closed loans you shared with other people stay in their records.": "অন্যদের সাথে শেয়ার করা বন্ধ ঋণ তাদের রেকর্ডে থাকে।",
+"Delete in 2 days": "2 দিনে মুছুন",
+"Finish deleting your account": "অ্যাকাউন্ট মোছা শেষ করুন",
+"Your 2 days are over. Tap Delete now to remove your account and records for good.": "আপনার 2 দিন শেষ। অ্যাকাউন্ট ও রেকর্ড চিরতরে মুছতে এখনই মুছুন চাপুন।",
+"Delete now": "এখনই মুছুন",
+"Deletion cancelled. Your account stays.": "মোছা বাতিল হয়েছে। আপনার অ্যাকাউন্ট থাকছে।"
 };

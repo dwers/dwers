@@ -104,7 +104,7 @@ function bioUnlock(auto) {
     .catch(e => { bioBusy = false; if (!auto && e?.name !== 'NotAllowedError' && e?.name !== 'AbortError') toast(t('Could not check your fingerprint or face. Please try again.')); });
 }
 const emptyState = () => ({ v: 2, me: { name: '', handle: '' }, set: { cur: Loc.defaultCurrency(), lang: 'auto', df: 'auto', week: Loc.weekStart(Loc.locale('auto')), theme: 'system', pin: '', hide: false }, accs: [{ id: 'p', name: 'Personal', kind: 'personal' }], groups: [], cur: 'p', custom: { in: [], out: [] }, extraSubs: {}, hid: { c: [], s: {} }, ents: [], people: [], loans: [], msgs: [], budgets: {} });
-const metaOut = () => ({ v: 2, me: state.me, set: { ...state.set, pin: '' }, accs: state.accs, groups: state.groups, custom: state.custom, extraSubs: state.extraSubs || {}, hid: state.hid || { c: [], s: {} }, budgets: state.budgets });
+const metaOut = () => ({ v: 2, me: state.me, set: { ...state.set, pin: '' }, accs: state.accs, groups: state.groups, custom: state.custom, extraSubs: state.extraSubs || {}, hid: state.hid || { c: [], s: {} }, del: state.del || null, budgets: state.budgets });
 const save = () => {
   if (!lsSet(cacheKey(), JSON.stringify(state)) && sess.mode !== 'google') toast(t('This device is out of space. Remove some receipt photos to keep saving.'));
   if (sess.mode === 'google' && sess.cloud) Sync.push(state, metaOut());
@@ -896,12 +896,42 @@ function render() {
   if (wide) { const keep = document.activeElement?.id === 'pq'; const side = $('#side'); const st = side.querySelector('.list')?.scrollTop || 0; side.innerHTML = sideHtml(); side.querySelector('.list').scrollTop = st; if (keep) { const i = $('#pq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } else $('#side').innerHTML = '';
   app.classList.toggle('chatmode', v === 'chat');
   const main = $('#main'); const key = v + (ui.pid || '') + ui.rtab; const top = main.scrollTop;
-  main.innerHTML = ({ home: vHome, people: vPeople, chat: vChat, reports: vReports, settings: vSettings, plans: vPlans, cats: vCats })[v]?.() || vHome();
+  main.innerHTML = delBanner() + ({ home: vHome, people: vPeople, chat: vChat, reports: vReports, settings: vSettings, plans: vPlans, cats: vCats })[v]?.() || vHome();
   main.style.overflowY = v === 'chat' ? 'hidden' : 'auto';
   if (key === lastKey) main.scrollTop = top; else main.scrollTop = 0;
   if (v === 'chat') { const cb = $('#cbody'); if (cb) cb.scrollTop = cb.scrollHeight; }
   lastKey = key;
-  askBackupSoon();
+  askBackupSoon(); delDueSoon();
+}
+/* ---- account deletion: asked for, then deleted 2 days later; open shared loans with other users must be closed first ---- */
+const DEL_WAIT = 2 * 864e5;
+const accLabel = a => a ? (a.name === 'Personal' ? t('Personal') : a.name) : '';
+const openShared = () => state.loans.filter(l => l.sh && (l.st === 'waiting' || (l.st === 'active' && left(l) > 0)));
+const delOn = () => sess.mode === 'google' && !!state?.del?.due;
+const delDate = () => { const d = new Date(state.del.due); return fmtD(d) + ' ' + fmtT(d); };
+function delBanner() { return delOn() ? `<div class="delban" role="status">${I('trash')}<span>${t('Your account will be deleted on {d}.', { d: esc(delDate()) })}</span><button class="btn sm" data-a="delcancel">${t('Keep my account')}</button></div>` : ''; }
+function delSheet() {
+  const op = openShared();
+  if (op.length) {
+    sheet(`${shd(t('You can’t delete your account yet'))}<p>${t('You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.')}</p>
+    <div class="card rows">${op.map(l => { const p = person(l.pid) || { name: '' }, amt = l.st === 'waiting' ? l.amt : left(l); return `<button class="rowi" data-a="chat" data-id="${esc(l.pid)}">${av(p, 38)}<div class="tx"><b>${l.dir === 'given' ? t('{n} owes you', { n: esc(p.name) }) : t('You owe {n}', { n: esc(p.name) })}</b><span>${esc(accLabel(acc(l.acc)))}${l.st === 'waiting' ? ' · ' + t('Waiting') : ''}</span></div><b class="num ${l.dir === 'given' ? 'in' : 'out'}">${fm(amt)}</b></button>`; }).join('')}</div>
+    <div class="btns"><button class="btn full" data-a="close">${t('Close')}</button></div>`);
+    return;
+  }
+  const rows = state.accs.map(a => { const l = entsIn([a.id]); return { a, n: l.length, bal: round2(sum(l, 'in') - sum(l, 'out')) }; }).filter(x => x.n);
+  sheet(`${shd(t('Delete your account?'))}<p>${t('Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.')}</p>
+  ${rows.length ? `<div class="card rows" style="margin:12px 0">${rows.map(x => `<div class="rowi"><div class="tx"><b>${esc(accLabel(x.a))}</b><span>${t('Balance')}</span></div><b class="num">${fm(x.bal)}</b></div>`).join('')}</div>
+  <p class="note">${t('These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.')}</p><button class="btn full" data-a="exportall" style="margin-bottom:12px">${I('dl')} ${t('Export all data')}</button>` : ''}
+  <p class="note">${t('Closed loans you shared with other people stay in their records.')}</p>
+  <div class="btns"><button class="btn" data-a="close">${t('Cancel')}</button><button class="btn no" data-a="delreq">${t('Delete in 2 days')}</button></div>`);
+}
+let delAsked = false, wantDel = (() => { try { return new URLSearchParams(location.search).get('delete') === '1'; } catch (e) { return false; } })();
+function delDueSoon() {
+  if (wantDel && sess.mode === 'google' && sess.cloud && !sess.needHandle && !ui.locked && !$('#sheet').classList.contains('open')) { wantDel = false; try { history.replaceState(null, '', '/'); } catch (e) { } delSheet(); return; }
+  if (delAsked || !delOn() || !sess.cloud || ui.locked || Date.now() < Date.parse(state.del.due) || $('#sheet').classList.contains('open')) return;
+  delAsked = true;
+  if (openShared().length) return;
+  sheet(`${shd(t('Finish deleting your account'))}<p>${t('Your 2 days are over. Tap Delete now to remove your account and records for good.')}</p><div class="btns"><button class="btn" data-a="delcancel">${t('Keep my account')}</button><button class="btn no" data-a="doreset">${t('Delete now')}</button></div>`);
 }
 /* "Don't lose your data": once each time the app is opened on a signed-in account with no Drive backup yet. Skip asks again next time. */
 let bkAsked = false;
@@ -1078,7 +1108,13 @@ document.addEventListener('click', ev => {
       if (!acc(state.cur) && !grp(state.cur)) state.cur = state.accs[0]?.id || 'p';
       reconcile(); delete S.bk; save(); closeSheet(); render(); toast(t('Restored from Google Drive.')); break;
     }
-    case 'reset': sheet(`${shd(sess.mode === 'google' ? t('Delete your account?') : t('Delete everything on this device?'))}<p>${sess.mode === 'google' ? t('This removes all your records, your accounts and your username for good. Loans you shared stay visible to the other person.') : t('This removes every record you kept on this device. It can\'t be undone.')}</p><div class="btns"><button class="btn" data-a="close">${t('Cancel')}</button><button class="btn no" data-a="doreset">${t('Delete')}</button></div>`); break;
+    case 'reset': if (sess.mode === 'google') { delSheet(); break; } sheet(`${shd(sess.mode === 'google' ? t('Delete your account?') : t('Delete everything on this device?'))}<p>${sess.mode === 'google' ? t('This removes all your records, your accounts and your username for good. Loans you shared stay visible to the other person.') : t('This removes every record you kept on this device. It can\'t be undone.')}</p><div class="btns"><button class="btn" data-a="close">${t('Cancel')}</button><button class="btn no" data-a="doreset">${t('Delete')}</button></div>`); break;
+    case 'delreq': {
+      if (openShared().length) { delSheet(); break; }
+      const now = new Date(); state.del = { at: now.toISOString(), due: new Date(now.getTime() + DEL_WAIT).toISOString() }; save(); closeSheet(); render();
+      toast(t('Your account will be deleted on {d}.', { d: delDate() })); break;
+    }
+    case 'delcancel': state.del = null; delAsked = false; save(); closeSheet(); render(); toast(t('Deletion cancelled. Your account stays.')); break;
     case 'doreset': {
       if (sess.mode === 'google') { const h = state.me?.handle; lsSet('dwers:bio', null); closeSheet(); toast(t('Deleting…')); Sync.deleteAll(h).then(() => { lsSet(cacheKey(), null); toast(t('Your account is deleted.')); }).catch(e => toast(authMsg(e))); break; }
       lsSet(cacheKey(), null); lsSet('dwers:mode', null); sess.mode = null; state = emptyState(); closeSheet(); render(); break;
@@ -1262,7 +1298,7 @@ function onCloud(v) {
   }
   const m = v.meta;
   state.me = m.me || state.me; state.set = { ...state.set, ...(m.set || {}), pin: '' };
-  state.accs = m.accs?.length ? m.accs : state.accs; state.groups = m.groups || []; state.custom = m.custom || { in: [], out: [] }; state.extraSubs = m.extraSubs || {}; state.hid = m.hid || { c: [], s: {} }; state.budgets = m.budgets || {};
+  state.accs = m.accs?.length ? m.accs : state.accs; state.groups = m.groups || []; state.custom = m.custom || { in: [], out: [] }; state.extraSubs = m.extraSubs || {}; state.hid = m.hid || { c: [], s: {} }; state.del = m.del || null; state.budgets = m.budgets || {};
   state.ents = v.ents; state.people = v.people; state.loans = v.loans; state.msgs = v.msgs;
   sess.needHandle = !state.me?.handle; sess.cloud = true;
   fixSubs();

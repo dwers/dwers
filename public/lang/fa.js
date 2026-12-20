@@ -527,5 +527,17 @@
 "Calculator": "ماشین‌حساب",
 "Open calculator": "باز کردن ماشین‌حساب",
 "Clear": "پاک کردن",
-"Use this total": "استفاده از این جمع"
+"Use this total": "استفاده از این جمع",
+"Your account will be deleted on {d}.": "حساب شما در {d} حذف می‌شود.",
+"Keep my account": "حسابم را نگه دار",
+"You can’t delete your account yet": "هنوز نمی‌توانید حسابتان را حذف کنید",
+"You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.": "با کاربران دیگر Dwers وام‌های باز دارید. اول هرکدام را تسویه کنید: پرداخت را در گفتگو با آن شخص ثبت کنید و بخواهید تأییدش کند. وقتی همه وام‌های مشترک بسته شد، می‌توانید حسابتان را حذف کنید.",
+"Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.": "حساب، سوابق و نام کاربری شما ۲ روز پس از درخواست حذف می‌شود. تا آن موقع می‌توانید Dwers را باز کنید و حسابتان را نگه دارید.",
+"These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.": "این‌ها فقط یادداشت‌های خود شماست و همراه حساب حذف می‌شود؛ اگر می‌خواهید نگهشان دارید، اول یک نسخه دانلود کنید.",
+"Closed loans you shared with other people stay in their records.": "وام‌های بسته‌شده‌ای که با دیگران به اشتراک گذاشته‌اید در سوابق آن‌ها می‌ماند.",
+"Delete in 2 days": "حذف پس از ۲ روز",
+"Finish deleting your account": "تکمیل حذف حساب",
+"Your 2 days are over. Tap Delete now to remove your account and records for good.": "۲ روز شما تمام شد. برای حذف همیشگی حساب و سوابق، «اکنون حذف کن» را بزنید.",
+"Delete now": "اکنون حذف کن",
+"Deletion cancelled. Your account stays.": "حذف لغو شد. حساب شما می‌ماند."
 };

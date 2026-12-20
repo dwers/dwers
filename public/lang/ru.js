@@ -527,5 +527,17 @@
 "Calculator": "Калькулятор",
 "Open calculator": "Открыть калькулятор",
 "Clear": "Очистить",
-"Use this total": "Использовать эту сумму"
+"Use this total": "Использовать эту сумму",
+"Your account will be deleted on {d}.": "Ваш аккаунт будет удалён {d}.",
+"Keep my account": "Оставить аккаунт",
+"You can’t delete your account yet": "Пока нельзя удалить аккаунт",
+"You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.": "У вас есть открытые долги с другими пользователями Dwers. Сначала закройте каждый: отметьте оплату в чате с этим человеком и попросите его подтвердить. Когда все общие долги будут закрыты, вы сможете удалить аккаунт.",
+"Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.": "Ваш аккаунт, записи и имя пользователя удаляются через 2 дня после запроса. До этого можно открыть Dwers и оставить аккаунт.",
+"These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.": "Это только ваши собственные записи. Они удалятся вместе с аккаунтом, поэтому сначала скачайте копию, если хотите их сохранить.",
+"Closed loans you shared with other people stay in their records.": "Закрытые общие долги с другими людьми остаются в их записях.",
+"Delete in 2 days": "Удалить через 2 дня",
+"Finish deleting your account": "Завершить удаление аккаунта",
+"Your 2 days are over. Tap Delete now to remove your account and records for good.": "2 дня прошли. Нажмите «Удалить сейчас», чтобы навсегда удалить аккаунт и записи.",
+"Delete now": "Удалить сейчас",
+"Deletion cancelled. Your account stays.": "Удаление отменено. Аккаунт остаётся."
 };

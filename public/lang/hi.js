@@ -527,5 +527,17 @@
 "Calculator": "कैलकुलेटर",
 "Open calculator": "कैलकुलेटर खोलें",
 "Clear": "साफ़ करें",
-"Use this total": "यह कुल इस्तेमाल करें"
+"Use this total": "यह कुल इस्तेमाल करें",
+"Your account will be deleted on {d}.": "आपका खाता {d} को हटा दिया जाएगा।",
+"Keep my account": "मेरा खाता रखें",
+"You can’t delete your account yet": "आप अभी अपना खाता नहीं हटा सकते",
+"You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.": "दूसरे Dwers उपयोगकर्ताओं के साथ आपके खुले उधार हैं। पहले हर एक निपटाएँ: उस व्यक्ति के साथ चैट में भुगतान दर्ज करें और उनसे पुष्टि करवाएँ। जब सभी साझा उधार बंद हो जाएँ, तब आप अपना खाता हटा सकते हैं।",
+"Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.": "आपका खाता, रिकॉर्ड और यूज़रनेम आपके कहने के 2 दिन बाद हटा दिए जाते हैं। तब तक आप Dwers खोलकर अपना खाता रख सकते हैं।",
+"These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.": "ये सिर्फ़ आपके अपने नोट हैं। ये खाते के साथ हट जाएँगे, इसलिए रखना चाहें तो पहले एक कॉपी डाउनलोड कर लें।",
+"Closed loans you shared with other people stay in their records.": "दूसरों के साथ साझा किए गए बंद उधार उनके रिकॉर्ड में रहते हैं।",
+"Delete in 2 days": "2 दिन में हटाएँ",
+"Finish deleting your account": "खाता हटाना पूरा करें",
+"Your 2 days are over. Tap Delete now to remove your account and records for good.": "आपके 2 दिन पूरे हो गए। खाता और रिकॉर्ड हमेशा के लिए हटाने के लिए अभी हटाएँ दबाएँ।",
+"Delete now": "अभी हटाएँ",
+"Deletion cancelled. Your account stays.": "हटाना रद्द हुआ। आपका खाता बना रहेगा।"
 };

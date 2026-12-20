@@ -527,5 +527,17 @@
 "Calculator": "Hesap makinesi",
 "Open calculator": "Hesap makinesini aç",
 "Clear": "Temizle",
-"Use this total": "Bu toplamı kullan"
+"Use this total": "Bu toplamı kullan",
+"Your account will be deleted on {d}.": "Hesabınız {d} tarihinde silinecek.",
+"Keep my account": "Hesabımı koru",
+"You can’t delete your account yet": "Hesabınızı henüz silemezsiniz",
+"You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.": "Diğer Dwers kullanıcılarıyla açık borçlarınız var. Önce her birini kapatın: ödemeyi o kişiyle sohbetinize kaydedin ve onaylamasını isteyin. Tüm ortak borçlar kapandığında hesabınızı silebilirsiniz.",
+"Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.": "Hesabınız, kayıtlarınız ve kullanıcı adınız istedikten 2 gün sonra silinir. O zamana kadar Dwers'ı açıp hesabınızı koruyabilirsiniz.",
+"These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.": "Bunlar yalnızca sizin notlarınız. Hesabınızla birlikte silinirler, saklamak istiyorsanız önce bir kopya indirin.",
+"Closed loans you shared with other people stay in their records.": "Başkalarıyla paylaştığınız kapanmış borçlar onların kayıtlarında kalır.",
+"Delete in 2 days": "2 gün içinde sil",
+"Finish deleting your account": "Hesap silmeyi tamamla",
+"Your 2 days are over. Tap Delete now to remove your account and records for good.": "2 gününüz doldu. Hesabınızı ve kayıtlarınızı kalıcı olarak silmek için Şimdi sil'e dokunun.",
+"Delete now": "Şimdi sil",
+"Deletion cancelled. Your account stays.": "Silme iptal edildi. Hesabınız duruyor."
 };

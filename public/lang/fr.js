@@ -527,5 +527,17 @@
 "Calculator": "Calculatrice",
 "Open calculator": "Ouvrir la calculatrice",
 "Clear": "Effacer",
-"Use this total": "Utiliser ce total"
+"Use this total": "Utiliser ce total",
+"Your account will be deleted on {d}.": "Votre compte sera supprimé le {d}.",
+"Keep my account": "Garder mon compte",
+"You can’t delete your account yet": "Vous ne pouvez pas encore supprimer votre compte",
+"You have open loans with other Dwers users. Settle each one first: record the payment in your chat with that person and ask them to confirm it. When every shared loan is closed, you can delete your account.": "Vous avez des prêts ouverts avec d’autres utilisateurs de Dwers. Réglez-les d’abord : notez le paiement dans votre discussion avec chaque personne et demandez-lui de le confirmer. Quand tous les prêts partagés sont clos, vous pouvez supprimer votre compte.",
+"Your account, your records and your username are deleted 2 days after you ask. Until then, you can open Dwers and keep your account.": "Votre compte, vos données et votre nom d’utilisateur sont supprimés 2 jours après votre demande. D’ici là, vous pouvez ouvrir Dwers et garder votre compte.",
+"These are your own notes. They are deleted with your account, so download a copy first if you want to keep them.": "Ce sont seulement vos propres notes. Elles sont supprimées avec votre compte : téléchargez-en une copie avant si vous voulez les garder.",
+"Closed loans you shared with other people stay in their records.": "Les prêts clos partagés avec d’autres personnes restent dans leurs données.",
+"Delete in 2 days": "Supprimer dans 2 jours",
+"Finish deleting your account": "Terminer la suppression du compte",
+"Your 2 days are over. Tap Delete now to remove your account and records for good.": "Vos 2 jours sont écoulés. Touchez Supprimer maintenant pour effacer votre compte et vos données pour de bon.",
+"Delete now": "Supprimer maintenant",
+"Deletion cancelled. Your account stays.": "Suppression annulée. Votre compte est conservé."
 };
