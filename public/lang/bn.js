@@ -486,5 +486,15 @@
 "Please allow Dwers to use its Google Drive folder, then try again.": "Dwers-কে তার Google Drive ফোল্ডার ব্যবহার করতে দিন, তারপর আবার চেষ্টা করুন।",
 "Backing up…": "ব্যাকআপ হচ্ছে…",
 "Restore": "ফিরিয়ে আনুন",
-"That backup file could not be read.": "এই ব্যাকআপ ফাইলটি পড়া যায়নি।"
+"That backup file could not be read.": "এই ব্যাকআপ ফাইলটি পড়া যায়নি।",
+"Fingerprint or face unlock": "আঙুলের ছাপ বা মুখ দিয়ে খোলা",
+"On. Dwers asks for your fingerprint or face on this device.": "চালু। এই ডিভাইসে Dwers আপনার আঙুলের ছাপ বা মুখ চায়।",
+"Unlock with fingerprint or face": "আঙুলের ছাপ বা মুখ দিয়ে খুলুন",
+"Fingerprint or face unlock is on.": "আঙুলের ছাপ বা মুখ দিয়ে খোলা চালু হয়েছে।",
+"Fingerprint or face unlock is off.": "আঙুলের ছাপ বা মুখ দিয়ে খোলা বন্ধ হয়েছে।",
+"Use Google sign-in instead": "এর বদলে Google দিয়ে সাইন ইন করুন",
+"Dwers is locked": "Dwers লক করা আছে",
+"This phone or computer has no fingerprint or face unlock set up.": "এই ফোন বা কম্পিউটারে আঙুলের ছাপ বা মুখ দিয়ে খোলা সেট করা নেই।",
+"Could not check your fingerprint or face. Please try again.": "আঙুলের ছাপ বা মুখ যাচাই করা যায়নি। আবার চেষ্টা করুন।",
+"Locks Dwers when you open it or come back after a minute away.": "Dwers খুললে বা এক মিনিট পর ফিরে এলে লক হয়ে যায়।"
 };

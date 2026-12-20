@@ -486,5 +486,15 @@
 "Please allow Dwers to use its Google Drive folder, then try again.": "Erlaube Dwers, seinen Google-Drive-Ordner zu nutzen, und versuche es erneut.",
 "Backing up…": "Wird gesichert…",
 "Restore": "Wiederherstellen",
-"That backup file could not be read.": "Diese Sicherungsdatei konnte nicht gelesen werden."
+"That backup file could not be read.": "Diese Sicherungsdatei konnte nicht gelesen werden.",
+"Fingerprint or face unlock": "Entsperren per Fingerabdruck oder Gesicht",
+"On. Dwers asks for your fingerprint or face on this device.": "An. Dwers fragt auf diesem Gerät nach deinem Fingerabdruck oder Gesicht.",
+"Unlock with fingerprint or face": "Mit Fingerabdruck oder Gesicht entsperren",
+"Fingerprint or face unlock is on.": "Entsperren per Fingerabdruck oder Gesicht ist an.",
+"Fingerprint or face unlock is off.": "Entsperren per Fingerabdruck oder Gesicht ist aus.",
+"Use Google sign-in instead": "Stattdessen mit Google anmelden",
+"Dwers is locked": "Dwers ist gesperrt",
+"This phone or computer has no fingerprint or face unlock set up.": "Auf diesem Telefon oder Computer ist kein Entsperren per Fingerabdruck oder Gesicht eingerichtet.",
+"Could not check your fingerprint or face. Please try again.": "Fingerabdruck oder Gesicht konnte nicht geprüft werden. Bitte versuche es erneut.",
+"Locks Dwers when you open it or come back after a minute away.": "Sperrt Dwers beim Öffnen und wenn du nach einer Minute zurückkommst."
 };

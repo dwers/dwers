@@ -486,5 +486,15 @@
 "Please allow Dwers to use its Google Drive folder, then try again.": "Dwers'in Google Drive klasörünü kullanmasına izin verin, sonra tekrar deneyin.",
 "Backing up…": "Yedekleniyor…",
 "Restore": "Geri yükle",
-"That backup file could not be read.": "Bu yedek dosyası okunamadı."
+"That backup file could not be read.": "Bu yedek dosyası okunamadı.",
+"Fingerprint or face unlock": "Parmak izi veya yüzle açma",
+"On. Dwers asks for your fingerprint or face on this device.": "Açık. Dwers bu cihazda parmak izinizi veya yüzünüzü ister.",
+"Unlock with fingerprint or face": "Parmak izi veya yüzle aç",
+"Fingerprint or face unlock is on.": "Parmak izi veya yüzle açma açıldı.",
+"Fingerprint or face unlock is off.": "Parmak izi veya yüzle açma kapatıldı.",
+"Use Google sign-in instead": "Bunun yerine Google ile giriş yap",
+"Dwers is locked": "Dwers kilitli",
+"This phone or computer has no fingerprint or face unlock set up.": "Bu telefonda veya bilgisayarda parmak izi ya da yüzle açma ayarlı değil.",
+"Could not check your fingerprint or face. Please try again.": "Parmak iziniz veya yüzünüz doğrulanamadı. Tekrar deneyin.",
+"Locks Dwers when you open it or come back after a minute away.": "Dwers'i açtığınızda veya bir dakika sonra döndüğünüzde kilitler."
 };

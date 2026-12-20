@@ -486,5 +486,15 @@
 "Please allow Dwers to use its Google Drive folder, then try again.": "Разрешите Dwers использовать свою папку на Google Диске и попробуйте снова.",
 "Backing up…": "Сохраняем копию…",
 "Restore": "Восстановить",
-"That backup file could not be read.": "Не удалось прочитать файл копии."
+"That backup file could not be read.": "Не удалось прочитать файл копии.",
+"Fingerprint or face unlock": "Вход по отпечатку или лицу",
+"On. Dwers asks for your fingerprint or face on this device.": "Включено. Dwers запрашивает отпечаток или лицо на этом устройстве.",
+"Unlock with fingerprint or face": "Разблокировать по отпечатку или лицу",
+"Fingerprint or face unlock is on.": "Вход по отпечатку или лицу включён.",
+"Fingerprint or face unlock is off.": "Вход по отпечатку или лицу выключен.",
+"Use Google sign-in instead": "Войти через Google",
+"Dwers is locked": "Dwers заблокирован",
+"This phone or computer has no fingerprint or face unlock set up.": "На этом телефоне или компьютере не настроена разблокировка по отпечатку или лицу.",
+"Could not check your fingerprint or face. Please try again.": "Не удалось проверить отпечаток или лицо. Попробуйте ещё раз.",
+"Locks Dwers when you open it or come back after a minute away.": "Блокирует Dwers при открытии и при возвращении через минуту."
 };

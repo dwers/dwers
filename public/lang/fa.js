@@ -486,5 +486,15 @@
 "Please allow Dwers to use its Google Drive folder, then try again.": "به Dwers اجازه دهید از پوشهٔ خود در Google Drive استفاده کند، سپس دوباره امتحان کنید.",
 "Backing up…": "در حال پشتیبان‌گیری…",
 "Restore": "بازگردانی",
-"That backup file could not be read.": "این فایل پشتیبان خوانده نشد."
+"That backup file could not be read.": "این فایل پشتیبان خوانده نشد.",
+"Fingerprint or face unlock": "باز کردن با اثر انگشت یا چهره",
+"On. Dwers asks for your fingerprint or face on this device.": "روشن. Dwers در این دستگاه اثر انگشت یا چهرهٔ شما را می‌خواهد.",
+"Unlock with fingerprint or face": "باز کردن با اثر انگشت یا چهره",
+"Fingerprint or face unlock is on.": "باز کردن با اثر انگشت یا چهره روشن شد.",
+"Fingerprint or face unlock is off.": "باز کردن با اثر انگشت یا چهره خاموش شد.",
+"Use Google sign-in instead": "به‌جای آن با Google وارد شوید",
+"Dwers is locked": "Dwers قفل است",
+"This phone or computer has no fingerprint or face unlock set up.": "این گوشی یا رایانه باز کردن با اثر انگشت یا چهره را تنظیم نکرده است.",
+"Could not check your fingerprint or face. Please try again.": "اثر انگشت یا چهرهٔ شما بررسی نشد. دوباره امتحان کنید.",
+"Locks Dwers when you open it or come back after a minute away.": "وقتی Dwers را باز می‌کنید یا پس از یک دقیقه برمی‌گردید قفل می‌شود."
 };

@@ -486,5 +486,15 @@
 "Please allow Dwers to use its Google Drive folder, then try again.": "Izinkan Dwers memakai foldernya di Google Drive, lalu coba lagi.",
 "Backing up…": "Mencadangkan…",
 "Restore": "Pulihkan",
-"That backup file could not be read.": "File cadangan itu tidak bisa dibaca."
+"That backup file could not be read.": "File cadangan itu tidak bisa dibaca.",
+"Fingerprint or face unlock": "Buka dengan sidik jari atau wajah",
+"On. Dwers asks for your fingerprint or face on this device.": "Aktif. Dwers meminta sidik jari atau wajah Anda di perangkat ini.",
+"Unlock with fingerprint or face": "Buka dengan sidik jari atau wajah",
+"Fingerprint or face unlock is on.": "Buka dengan sidik jari atau wajah sudah aktif.",
+"Fingerprint or face unlock is off.": "Buka dengan sidik jari atau wajah sudah mati.",
+"Use Google sign-in instead": "Masuk dengan Google saja",
+"Dwers is locked": "Dwers terkunci",
+"This phone or computer has no fingerprint or face unlock set up.": "Ponsel atau komputer ini belum mengatur buka dengan sidik jari atau wajah.",
+"Could not check your fingerprint or face. Please try again.": "Sidik jari atau wajah tidak bisa diperiksa. Silakan coba lagi.",
+"Locks Dwers when you open it or come back after a minute away.": "Mengunci Dwers saat dibuka atau saat Anda kembali setelah satu menit."
 };

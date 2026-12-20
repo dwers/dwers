@@ -486,5 +486,15 @@
 "Please allow Dwers to use its Google Drive folder, then try again.": "اسمح لـ Dwers باستخدام مجلده في Google Drive، ثم حاول مرة أخرى.",
 "Backing up…": "جارٍ النسخ…",
 "Restore": "استعادة",
-"That backup file could not be read.": "تعذّرت قراءة ملف النسخة الاحتياطية."
+"That backup file could not be read.": "تعذّرت قراءة ملف النسخة الاحتياطية.",
+"Fingerprint or face unlock": "فتح ببصمة الإصبع أو الوجه",
+"On. Dwers asks for your fingerprint or face on this device.": "مفعّل. يطلب Dwers بصمتك أو وجهك على هذا الجهاز.",
+"Unlock with fingerprint or face": "افتح ببصمة الإصبع أو الوجه",
+"Fingerprint or face unlock is on.": "تم تفعيل الفتح بالبصمة أو الوجه.",
+"Fingerprint or face unlock is off.": "تم إيقاف الفتح بالبصمة أو الوجه.",
+"Use Google sign-in instead": "استخدم تسجيل الدخول بـ Google بدلًا من ذلك",
+"Dwers is locked": "Dwers مقفل",
+"This phone or computer has no fingerprint or face unlock set up.": "هذا الهاتف أو الكمبيوتر لا يحتوي على فتح بالبصمة أو الوجه.",
+"Could not check your fingerprint or face. Please try again.": "تعذّر التحقق من بصمتك أو وجهك. حاول مرة أخرى.",
+"Locks Dwers when you open it or come back after a minute away.": "يقفل Dwers عند فتحه أو عند العودة بعد دقيقة من الغياب."
 };

@@ -72,6 +72,32 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return 
 const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const cacheKey = () => 'dwers:data:' + (sess.mode === 'google' && sess.user ? sess.user.uid : 'guest');
 const localPin = () => lsGet('dwers:pin') || '';
+/* Fingerprint or face unlock: a passkey kept on this device only (WebAuthn platform authenticator).
+   It only unlocks the app on this device; Google sign-in stays the way back in. */
+const localBio = () => { try { const b = JSON.parse(lsGet('dwers:bio') || 'null'); return b && b.id && (!sess.user || b.uid === sess.user.uid) ? b : null; } catch (e) { return null; } };
+const lockOn = () => !!(localPin() || localBio());
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+let bioAvail = null;
+try { window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.().then(v => { bioAvail = !!v; if (ui.view === 'settings') render(); }).catch(() => { bioAvail = false; }); if (!window.PublicKeyCredential) bioAvail = false; } catch (e) { bioAvail = false; }
+async function bioCreate() {
+  const u = sess.user || {}, name = state.me?.handle ? '@' + state.me.handle : (u.email || 'Dwers');
+  const cred = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Dwers', id: location.hostname }, user: { id: new TextEncoder().encode((u.uid || 'guest').slice(0, 60)), name, displayName: state.me?.name || u.displayName || name }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } });
+  if (!cred) throw new Error('none');
+  lsSet('dwers:bio', JSON.stringify({ id: b64u(cred.rawId), uid: u.uid || '' }));
+}
+async function bioCheck() {
+  const b = localBio(); if (!b) return false;
+  const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: unb64u(b.id), transports: ['internal', 'hybrid'] }], userVerification: 'required', timeout: 60000 } });
+  return !!(a && b64u(a.rawId) === b.id);
+}
+let bioBusy = false;
+function bioUnlock(auto) {
+  if (bioBusy || !localBio()) return; bioBusy = true;
+  bioCheck().then(ok => { bioBusy = false; if (ok) { ui.locked = false; ui.pin = ''; render(); } })
+    .catch(e => { bioBusy = false; if (!auto && e?.name !== 'NotAllowedError' && e?.name !== 'AbortError') toast(t('Could not check your fingerprint or face. Please try again.')); });
+}
 const emptyState = () => ({ v: 2, me: { name: '', handle: '' }, set: { cur: Loc.defaultCurrency(), lang: 'auto', df: 'auto', week: Loc.weekStart(Loc.locale('auto')), theme: 'system', pin: '', hide: false }, accs: [{ id: 'p', name: 'Personal', kind: 'personal' }], groups: [], cur: 'p', custom: { in: [], out: [] }, extraSubs: {}, ents: [], people: [], loans: [], msgs: [], budgets: {} });
 const metaOut = () => ({ v: 2, me: state.me, set: { ...state.set, pin: '' }, accs: state.accs, groups: state.groups, custom: state.custom, extraSubs: state.extraSubs || {}, budgets: state.budgets });
 const save = () => {
@@ -459,7 +485,8 @@ function vSettings() {
   </div></div>
   <div class="sgroup"><h3>${t('Privacy and security')}</h3><div class="set">
   ${it('lock', t('App lock PIN'), localPin() ? t('On. Dwers asks for your PIN on this device.') : t('Off'), I('right', 'flip'), 'pin')}
-  ${localPin() ? it('lock', t('Lock now'), '', I('right', 'flip'), 'locknow') : ''}
+  ${g ? it('finger', t('Fingerprint or face unlock'), bioAvail === false ? t('This phone or computer has no fingerprint or face unlock set up.') : localBio() ? t('On. Dwers asks for your fingerprint or face on this device.') : t('Locks Dwers when you open it or come back after a minute away.'), `<span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" ${localBio() ? 'checked' : ''} disabled><span></span></span>`, 'bio') : ''}
+  ${lockOn() ? it('lock', t('Lock now'), '', I('right', 'flip'), 'locknow') : ''}
   ${it('eyeoff', t('Hide amounts'), t('Shows •••• instead of numbers'), `<label class="sw"><input type="checkbox" data-s="hide" ${s.hide ? 'checked' : ''} aria-label="${t('Hide amounts')}"><span></span></label>`)}
   </div></div>
   <div class="sgroup"><h3>${t('Data')}</h3><div class="set">
@@ -472,7 +499,7 @@ function vSettings() {
   ${it('help', t('Your privacy'), t('Your records are private to you. People you share a loan with see only that loan and its chat. Dwers only keeps records: no money moves through it.'), '')}
   ${it('star', t('Plan'), t('Dwers is free while we launch.'), '')}
   ${g ? it('logout', t('Sign out'), '', I('right', 'flip'), 'signout') : ''}
-  </div></div><p class="small mute" style="text-align:center;margin-top:18px">Dwers 1.1</p></div>`;
+  </div></div><p class="small mute" style="text-align:center;margin-top:18px">Dwers 1.2</p></div>`;
 }
 function vPlans() { return vSettings(); }
 function curList() {
@@ -733,7 +760,7 @@ function render() {
   const app = $('#app');
   if (!sess.mode || sess.needHandle || (sess.mode === 'google' && !sess.cloud && !state.ents.length && !sess.cachedOk)) { if (!$('#gate').innerHTML || $('#gate').dataset.k !== gateKey()) { $('#gate').innerHTML = gateHtml(); $('#gate').dataset.k = gateKey(); } $('#gate').hidden = false; return; }
   $('#gate').hidden = true; $('#gate').innerHTML = ''; $('#gate').dataset.k = '';
-  if (ui.locked && localPin()) { $('#lock').hidden = false; $('#lock').innerHTML = lockHtml(); return; }
+  if (ui.locked && lockOn()) { const was = !$('#lock').hidden; $('#lock').hidden = false; $('#lock').innerHTML = lockHtml(); if (!was && localBio()) setTimeout(() => bioUnlock(true), 350); return; }
   $('#lock').hidden = true;
   const wide = matchMedia('(min-width:900px)').matches;
   if (wide && ui.view === 'people') { ui.view = 'chat'; if (!ui.pid) ui.pid = state.people.map(p => ({ p, m: lastMsg(p.id) })).sort((a, b) => (b.m ? parse(b.m.at) : 0) - (a.m ? parse(a.m.at) : 0))[0]?.p.id || null; }
@@ -772,7 +799,13 @@ function gateHtml() {
   <div><div class="phone"><div class="scr"><div class="mini"><small>${t('Total balance')}</small><b>Rs 248,300</b></div><div class="r"><i style="background:#0e9f6e"></i>${t('Ali owes you')} Rs 20,000</div><div class="r"><i style="background:#e84430"></i>${t('Usman sent a loan request')}</div><div class="r"><i style="background:#f08c00"></i>${t('Food budget 84% used')}</div></div></div></div></div>`;
 }
 const googleG = () => `<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3A12 12 0 1 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 1 0 44 24c0-1.2-.1-2.3-.4-3.5Z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8A12 12 0 0 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 0 0 6.3 14.7Z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 12.7 28l-6.5 5A20 20 0 0 0 24 44Z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5Z"/></svg>`;
-function lockHtml() { return `${logo()}<h2 style="color:#fff">${t('Enter your PIN')}</h2><div class="dots" id="pdots">${[0, 1, 2, 3].map(i => `<i class="${ui.pin.length > i ? 'f' : ''}"></i>`).join('')}</div><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-a="key" data-v="${k}" aria-label="${k === '⌫' ? t('Delete') : k}">${k}</button>`).join('')}</div><p class="small" style="opacity:.75;text-align:center;max-width:34ch">${t('Forgot it? Sign out and sign in again with Google to remove the PIN.')}</p>`; }
+function lockHtml() {
+  const pin = !!localPin(), bio = !!localBio();
+  return `${logo()}<h2 style="color:#fff">${pin ? t('Enter your PIN') : t('Dwers is locked')}</h2>${pin ? `<div class="dots" id="pdots">${[0, 1, 2, 3].map(i => `<i class="${ui.pin.length > i ? 'f' : ''}"></i>`).join('')}</div>` : ''}
+  ${bio ? `<button class="biobtn" data-a="biounlock">${I('finger')}<span>${t('Unlock with fingerprint or face')}</span></button>` : ''}
+  ${pin ? `<div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-a="key" data-v="${k}" aria-label="${k === '⌫' ? t('Delete') : k}">${k}</button>`).join('')}</div>` : ''}
+  ${sess.mode === 'google' ? `<button class="linkw" data-a="lockout">${t('Use Google sign-in instead')}</button>` : `<p class="small" style="opacity:.75;text-align:center;max-width:34ch">${t('Forgot it? Sign out and sign in again with Google to remove the PIN.')}</p>`}`;
+}
 
 /* ========== events ========== */
 function go(view, extra = {}) { Object.assign(ui, { view }, extra); closeSheet(); render(); }
@@ -852,6 +885,14 @@ document.addEventListener('click', ev => {
     case 'addbiz': { sheet(`${shd(t('Add business'))}<form data-f="biz"><div class="fld"><label for="bz">${t('Business name')}</label><input id="bz" name="name" required maxlength="40"></div><button class="btn acc full">${t('Add')}</button></form>`); break; }
     case 'addgroup': { const biz = state.accs.filter(x => x.kind === 'business'); if (biz.length < 2) { toast(t('Add at least two businesses first.')); break; } sheet(`${shd(t('Make a group'))}<form data-f="group"><div class="fld"><label for="gn">${t('Group name')}</label><input id="gn" name="name" required maxlength="40" placeholder="${t('For example: All shops')}"></div><div class="fld"><span class="lb">${t('Businesses')}</span>${biz.map(x => `<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" name="accs" value="${x.id}" checked style="width:20px;height:20px">${esc(x.name)}</label>`).join('')}</div><button class="btn acc full">${t('Make group')}</button></form>`); break; }
     case 'pin': pinSheet(); break;
+    case 'bio': {
+      if (localBio()) { lsSet('dwers:bio', null); render(); toast(t('Fingerprint or face unlock is off.')); break; }
+      if (bioAvail === false || !window.PublicKeyCredential) { toast(t('This phone or computer has no fingerprint or face unlock set up.')); break; }
+      bioCreate().then(() => { render(); toast(t('Fingerprint or face unlock is on.')); }).catch(e => { if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') return; toast(e?.name === 'NotSupportedError' ? t('This phone or computer has no fingerprint or face unlock set up.') : t('Could not check your fingerprint or face. Please try again.')); });
+      break;
+    }
+    case 'biounlock': bioUnlock(false); break;
+    case 'lockout': lsSet('dwers:pin', null); lsSet('dwers:bio', null); ui.locked = false; ui.pin = ''; $('#lock').hidden = true; Sync.signOut(); break;
     case 'pinoff': lsSet('dwers:pin', null); closeSheet(); render(); toast(t('App lock is off.')); break;
     case 'locknow': ui.locked = true; ui.pin = ''; render(); break;
     case 'key': {
@@ -897,10 +938,10 @@ document.addEventListener('click', ev => {
     }
     case 'reset': sheet(`${shd(sess.mode === 'google' ? t('Delete your account?') : t('Delete everything on this device?'))}<p>${sess.mode === 'google' ? t('This removes all your records, your accounts and your username for good. Loans you shared stay visible to the other person.') : t('This removes every record you kept on this device. It can\'t be undone.')}</p><div class="btns"><button class="btn" data-a="close">${t('Cancel')}</button><button class="btn no" data-a="doreset">${t('Delete')}</button></div>`); break;
     case 'doreset': {
-      if (sess.mode === 'google') { const h = state.me?.handle; closeSheet(); toast(t('Deleting…')); Sync.deleteAll(h).then(() => { lsSet(cacheKey(), null); toast(t('Your account is deleted.')); }).catch(e => toast(authMsg(e))); break; }
+      if (sess.mode === 'google') { const h = state.me?.handle; lsSet('dwers:bio', null); closeSheet(); toast(t('Deleting…')); Sync.deleteAll(h).then(() => { lsSet(cacheKey(), null); toast(t('Your account is deleted.')); }).catch(e => toast(authMsg(e))); break; }
       lsSet(cacheKey(), null); lsSet('dwers:mode', null); sess.mode = null; state = emptyState(); closeSheet(); render(); break;
     }
-    case 'signout': closeSheet(); lsSet('dwers:pin', null); if (sess.mode === 'google') Sync.signOut(); else { lsSet('dwers:mode', null); sess.mode = null; render(); } break;
+    case 'signout': closeSheet(); lsSet('dwers:pin', null); lsSet('dwers:bio', null); if (sess.mode === 'google') Sync.signOut(); else { lsSet('dwers:mode', null); sess.mode = null; render(); } break;
   }
 });
 function remind(l) {
@@ -1019,6 +1060,12 @@ document.addEventListener('change', ev => {
     img.onerror = () => toast(t('That file is not a photo this browser can open.')); img.src = url;
   }
 });
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 60e3 && lockOn() && state && !ui.locked) { ui.locked = true; ui.pin = ''; closeSheet(); render(); }
+  hiddenAt = 0;
+});
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && $('#sheet').classList.contains('open')) closeSheet();
   if (ui.locked && !$('#lock').hidden && /^[0-9]$|^Backspace$/.test(ev.key)) { const k = ev.key === 'Backspace' ? '⌫' : ev.key; document.querySelector(`.keys [data-v="${k}"]`)?.click(); }
@@ -1030,7 +1077,7 @@ addEventListener('resize', () => { const w = matchMedia('(min-width:900px)').mat
 function fixSubs() { for (const id in state.extraSubs || {}) { const c = CATS.in.concat(CATS.out).find(x => x.id === id); if (c) for (const x of state.extraSubs[id]) if (!c.subs.includes(x)) c.subs.push(x); } }
 function boot2() {
   fixSubs(); runRepeats(); reconcile();
-  if (localPin()) ui.locked = true;
+  if (lockOn()) ui.locked = true;
   if (!acc(state.cur) && !grp(state.cur)) state.cur = 'p';
   save(); render();
 }
@@ -1056,7 +1103,7 @@ function onCloud(v) {
   if (!acc(state.cur) && !grp(state.cur)) state.cur = 'p';
   lsSet(cacheKey(), JSON.stringify(state));
   if (n || first) Sync.push(state, metaOut());
-  if (first && localPin()) ui.locked = true;
+  if (first && lockOn()) ui.locked = true;
   if (isTyping()) { pendingRender = true; return; }
   render();
 }
@@ -1064,7 +1111,7 @@ function start() {
   setLang(); setTheme();
   const ok = Sync.init({
     user(u) {
-      if (u) { sess.mode = 'google'; sess.user = u; sess.cloud = false; sess.needHandle = false; const c = load(); state = c || emptyState(); sess.cachedOk = !!c?.me?.handle; if (sess.cachedOk) { fixSubs(); if (localPin()) ui.locked = true; } lsSet('dwers:mode', 'google'); render(); }
+      if (u) { sess.mode = 'google'; sess.user = u; sess.cloud = false; sess.needHandle = false; const c = load(); state = c || emptyState(); sess.cachedOk = !!c?.me?.handle; if (sess.cachedOk) { fixSubs(); if (lockOn()) ui.locked = true; } lsSet('dwers:mode', 'google'); render(); }
       else { if (sess.mode === 'google') { lsSet('dwers:mode', null); sess.mode = null; } sess.user = null; sess.cloud = false; sess.needHandle = false; if (lsGet('dwers:mode') === 'guest') { sess.mode = 'guest'; state = load() || emptyState(); boot2(); } else { sess.mode = null; state = emptyState(); render(); } }
     },
     change: onCloud,

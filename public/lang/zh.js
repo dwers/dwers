@@ -486,5 +486,15 @@
 "Please allow Dwers to use its Google Drive folder, then try again.": "请允许 Dwers 使用它的 Google 云端硬盘文件夹，然后再试一次。",
 "Backing up…": "正在备份…",
 "Restore": "恢复",
-"That backup file could not be read.": "无法读取这个备份文件。"
+"That backup file could not be read.": "无法读取这个备份文件。",
+"Fingerprint or face unlock": "指纹或面容解锁",
+"On. Dwers asks for your fingerprint or face on this device.": "已开启。Dwers 会在本设备上要求验证指纹或面容。",
+"Unlock with fingerprint or face": "用指纹或面容解锁",
+"Fingerprint or face unlock is on.": "指纹或面容解锁已开启。",
+"Fingerprint or face unlock is off.": "指纹或面容解锁已关闭。",
+"Use Google sign-in instead": "改用 Google 登录",
+"Dwers is locked": "Dwers 已锁定",
+"This phone or computer has no fingerprint or face unlock set up.": "这台手机或电脑没有设置指纹或面容解锁。",
+"Could not check your fingerprint or face. Please try again.": "无法验证您的指纹或面容，请再试一次。",
+"Locks Dwers when you open it or come back after a minute away.": "打开 Dwers 或离开一分钟后回来时会锁定。"
 };

@@ -486,5 +486,15 @@
 "Please allow Dwers to use its Google Drive folder, then try again.": "Dwers को उसका Google Drive फ़ोल्डर इस्तेमाल करने दें, फिर दोबारा कोशिश करें।",
 "Backing up…": "बैकअप हो रहा है…",
 "Restore": "वापस लाएँ",
-"That backup file could not be read.": "यह बैकअप फ़ाइल पढ़ी नहीं जा सकी।"
+"That backup file could not be read.": "यह बैकअप फ़ाइल पढ़ी नहीं जा सकी।",
+"Fingerprint or face unlock": "फ़िंगरप्रिंट या चेहरे से खोलें",
+"On. Dwers asks for your fingerprint or face on this device.": "चालू। इस डिवाइस पर Dwers आपका फ़िंगरप्रिंट या चेहरा माँगता है।",
+"Unlock with fingerprint or face": "फ़िंगरप्रिंट या चेहरे से खोलें",
+"Fingerprint or face unlock is on.": "फ़िंगरप्रिंट या चेहरे से खोलना चालू हो गया।",
+"Fingerprint or face unlock is off.": "फ़िंगरप्रिंट या चेहरे से खोलना बंद हो गया।",
+"Use Google sign-in instead": "इसके बजाय Google से साइन इन करें",
+"Dwers is locked": "Dwers लॉक है",
+"This phone or computer has no fingerprint or face unlock set up.": "इस फ़ोन या कंप्यूटर पर फ़िंगरप्रिंट या चेहरे से खोलना सेट नहीं है।",
+"Could not check your fingerprint or face. Please try again.": "फ़िंगरप्रिंट या चेहरा जाँचा नहीं जा सका। दोबारा कोशिश करें।",
+"Locks Dwers when you open it or come back after a minute away.": "Dwers खोलने पर या एक मिनट बाद लौटने पर लॉक हो जाता है।"
 };
