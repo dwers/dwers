@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">Dwers</string>
+    <string name="hostName">dwers-9e361.web.app</string>
+    <string name="launchUrl">https://dwers-9e361.web.app/</string>
+    <string name="providerAuthority">com.dwers.moneybook.fileprovider</string>
+    <string name="assetStatements" translatable="false">
+        [{ \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+           \"target\": {\"namespace\": \"web\", \"site\": \"https://dwers-9e361.web.app\"}}]
+    </string>
+</resources>
