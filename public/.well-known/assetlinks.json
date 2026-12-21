@@ -4,7 +4,9 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.dwers.moneybook",
-      "sha256_cert_fingerprints": ["REPLACE_WITH_THE_FINGERPRINT_FROM_PWABUILDER"]
+      "sha256_cert_fingerprints": [
+        "78:92:A5:2A:56:3F:DA:3D:E1:C9:A0:26:1E:E0:AA:F5:40:98:18:A7:D4:A0:3A:5B:E1:D9:9C:93:F6:35:4A:D7"
+      ]
     }
   }
 ]
