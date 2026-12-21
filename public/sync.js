@@ -25,7 +25,11 @@ window.Sync = (() => {
     firebase.initializeApp(cfg);
     auth = firebase.auth(); db = firebase.firestore();
     db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-    auth.getRedirectResult().catch(e => cb.error(e));
+    auth.getRedirectResult().then(r => {
+      let act = null; try { act = sessionStorage.getItem('dwers:drive'); sessionStorage.removeItem('dwers:drive'); } catch (e) { }
+      const tok = r && r.credential && r.credential.accessToken;
+      if (act && tok) { dTok = tok; dExp = Date.now() + 50 * 60e3; setTimeout(() => cb.drive && cb.drive(act), 1200); }
+    }).catch(e => { try { sessionStorage.removeItem('dwers:drive'); } catch (x) { } cb.error(e); });
     auth.onAuthStateChanged(u => { stop(); me = u; if (u) start(); cb.user(u); });
     return true;
   }
@@ -126,12 +130,21 @@ window.Sync = (() => {
   /* Google Drive backup: one private file in the app's own hidden Drive folder (drive.appdata scope).
      The access token comes from a Google popup and lasts about an hour; it is kept in memory only. */
   const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata', BK = 'dwers-backup.json';
-  let dTok = null, dExp = 0;
+  let dTok = null, dExp = 0, dAct = 'backup';
+  /* The installed Android app (and some browsers) can't open Google's popup window, so there we go to Google's page and come back. */
+  const noPopup = ['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'];
   async function driveToken(force) {
     if (!force && dTok && Date.now() < dExp) return dTok;
     const u = auth.currentUser; if (!u) throw Object.assign(new Error('signin'), { code: 'dwers/signin' });
     const p = new firebase.auth.GoogleAuthProvider(); p.addScope(DRIVE_SCOPE); if (u.email) p.setCustomParameters({ login_hint: u.email });
-    const r = await u.reauthenticateWithPopup(p);
+    let r;
+    try { r = await u.reauthenticateWithPopup(p); }
+    catch (e) {
+      if (!noPopup.includes(e.code)) throw e;
+      try { sessionStorage.setItem('dwers:drive', dAct); } catch (x) { }
+      await u.reauthenticateWithRedirect(p);
+      return new Promise(() => { }); /* the page leaves for Google and the backup carries on when it comes back */
+    }
     const tok = r.credential && r.credential.accessToken; if (!tok) throw Object.assign(new Error('token'), { code: 'dwers/drive-token' });
     dTok = tok; dExp = Date.now() + 50 * 60e3; return tok;
   }
@@ -154,6 +167,7 @@ window.Sync = (() => {
     const j = await r.json(); return (j.files || [])[0] || null;
   }
   async function driveBackup(data) {
+    dAct = 'backup';
     const body = JSON.stringify(data), f = await driveFind();
     if (f) { const r = await dfetch(`https://www.googleapis.com/upload/drive/v3/files/${f.id}?uploadType=media&fields=id,modifiedTime`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body }); return r.json(); }
     const bd = 'dwers' + Math.random().toString(36).slice(2), meta = { name: BK, parents: ['appDataFolder'], mimeType: 'application/json' };
@@ -161,7 +175,7 @@ window.Sync = (() => {
     const r = await dfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: mp });
     return r.json();
   }
-  async function driveRead() { const f = await driveFind(); if (!f) return null; const r = await dfetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`); return { file: f, data: await r.json() }; }
+  async function driveRead() { dAct = 'restore'; const f = await driveFind(); if (!f) return null; const r = await dfetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`); return { file: f, data: await r.json() }; }
   const driveReady = () => !!(dTok && Date.now() < dExp);
 
   /* usernames and links between two people */

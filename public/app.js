@@ -1082,7 +1082,7 @@ document.addEventListener('click', ev => {
       if (!navigator.onLine) { toast(t('No internet connection. Try again when you are online.')); break; }
       const at = dtstr(new Date()), data = { app: 'dwers', v: 2, at, state: { ...metaOut(), ents: state.ents, people: state.people.filter(p => !p.auto), loans: state.loans, msgs: state.msgs } };
       const p = Sync.driveBackup(data); toast(t('Backing up…'));
-      p.then(() => { state.set.bk = at; save(); closeSheet(); render(); toast(t('Backed up to Google Drive.')); }).catch(e => { if (/popup-closed|cancelled-popup/.test(e?.code || '')) return; toast(authMsg(e)); });
+      p.then(() => { state.set.bk = at; save(); closeSheet(); render(); toast(t('Backed up to Google Drive.')); }).catch(e => { if (/cancelled-popup/.test(e?.code || '')) return; toast(authMsg(e)); });
       break;
     }
     case 'bkread': {
@@ -1092,7 +1092,7 @@ document.addEventListener('click', ev => {
         const b = r.data; if (!b || b.app !== 'dwers' || !b.state || !Array.isArray(b.state.ents)) { toast(t('That backup file could not be read.')); return; }
         S.bk = b; const d = b.at ? fmtD(b.at) + ' ' + fmtT(b.at) : fmtD(dtstr(new Date(r.file.modifiedTime)));
         sheet(`${shd(t('Restore from Drive'))}<p>${t('Replace your records with the backup from {d}? Loans shared with others stay as they are.', { d: esc(d) })}</p><div class="btns"><button class="btn" data-a="close">${t('Cancel')}</button><button class="btn pri" data-a="dorestore">${t('Restore')}</button></div>`);
-      }).catch(e => { if (/popup-closed|cancelled-popup/.test(e?.code || '')) return; toast(authMsg(e)); });
+      }).catch(e => { if (/cancelled-popup/.test(e?.code || '')) return; toast(authMsg(e)); });
       break;
     }
     case 'dorestore': {
@@ -1157,6 +1157,8 @@ function authMsg(e) {
   if (c === 'permission-denied') return t('The server said no. Please try again later.');
   if (c === 'dwers/drive-off') return t('Google Drive backup is not switched on yet.');
   if (c === 'dwers/drive-scope') return t('Please allow Dwers to use its Google Drive folder, then try again.');
+  if (c === 'auth/popup-closed-by-user') return t('The Google window closed before it finished. Please try again and tap Allow.');
+  if (c === 'dwers/drive') return t('Google Drive did not accept the backup. Please try again later.') + (e.status ? ' (' + e.status + ')' : '');
   if (c === 'auth/user-mismatch') return t('Pick the same Google account you signed in with.');
   return t('Something went wrong. Please try again.') + (c ? ' (' + c + ')' : '');
 }
@@ -1318,6 +1320,7 @@ function start() {
       else { if (sess.mode === 'google') { lsSet('dwers:mode', null); sess.mode = null; } sess.user = null; sess.cloud = false; sess.needHandle = false; if (lsGet('dwers:mode') === 'guest') { sess.mode = 'guest'; state = load() || emptyState(); boot2(); } else { sess.mode = null; state = emptyState(); render(); } }
     },
     change: onCloud,
+    drive(act) { const run = (n = 0) => { if (sess.mode !== 'google' || !state) return n < 20 && setTimeout(() => run(n + 1), 500); const b = document.createElement('button'); b.dataset.a = act === 'restore' ? 'bkread' : 'bkup'; b.hidden = true; document.body.append(b); b.click(); b.remove(); }; run(); },
     error(e) { console.warn(e); if (e?.code && !/cancelled|closed-by-user/.test(e.code)) toast(authMsg(e)); }
   });
   state = emptyState();
