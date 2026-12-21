@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId 'com.dwers.moneybook'
-        minSdk 21
+        minSdk 24
         targetSdk 36
         versionCode = Integer.parseInt((project.findProperty('versionCode') ?: '1').toString())
         versionName = (project.findProperty('versionName') ?: '1.4').toString()
