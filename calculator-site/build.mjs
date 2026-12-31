@@ -3,7 +3,7 @@ import { readdir, readFile, writeFile, mkdir, rm, cp, stat } from 'node:fs/promi
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { renderResult, renderInputs, defaults, esc, money, pickPeriod, divisor, STR } from './site/render.js';
+import { renderResult, renderInputs, defaults, esc, money, pickPeriod, divisor, STR, promptHtml, hintFor } from './site/render.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, 'public');
@@ -135,28 +135,26 @@ for (const e of engines) {
   if (m.faq?.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: m.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
   const html = `${head({ title: `${m.title} | Dwers`, desc: m.description, path, lang, jsonld })}
 ${top(lang)}
-<div class="mini" id="mini" hidden><span>${esc(e.res.headline.label)}</span><b>${headTxt}</b></div>
+<div class="mini" id="mini" hidden><span>${esc(e.res.headline.label)}</span><b></b></div>
 <main id="main" class="wrap">
 <nav class="crumbs" aria-label="${lang === 'de' ? 'Brotkrumen' : 'Breadcrumb'}"><a href="/">${esc(S.home)}</a> / <a href="/${e.cat}">${esc(catName)}</a> / <span>${esc(m.short)}</span></nav>
 <div class="phead"><h1>${esc(m.title)}</h1><p>${esc(m.description)}</p>
 <span class="badge">${esc(S.updated)} ${esc(m.year)} · ${esc(S.badgeChecked)} ${esc(fmtDate(m.checked, lang))}</span></div>
 <div class="calcgrid">
 <form id="calc" class="panel" novalidate aria-label="${esc(m.short)}">${renderInputs(e.inputs, e.def, lang, cur)}</form>
-<section class="answer" id="answer" aria-label="${esc(S.results)}">${renderResult(m, e.res, null, lang)}</section>
+<section class="answer" id="answer" aria-label="${esc(S.results)}" aria-live="polite">${promptHtml(e.inputs, lang)}</section>
 </div>
 <div class="actions"><button type="button" class="btn" id="save">${esc(S.save)}</button><button type="button" class="btn ghost" id="share">${esc(S.share)}</button><button type="button" class="btn ghost" id="print">${esc(S.print)}</button></div>
 <div class="ad-slot" hidden data-slot="after-answer"></div>
 ${main ? `<section class="sec cmp panel" aria-labelledby="cmp-h" style="margin-top:22px;padding:20px"><h2 id="cmp-h" style="font-size:28px">${esc(S.compare)}</h2>
-<div class="field"><label for="cmpval">${esc(S.compareWith)}: ${esc(main.label)}</label><div class="inbox"><input type="number" inputmode="decimal" id="cmpval" value="${cmpDefault}" step="${main.step ?? 'any'}"></div></div><div id="cmpout" aria-live="polite"></div></section>` : ''}
+<div class="field"><label for="cmpval">${esc(S.compareWith)}: ${esc(main.label)}</label><div class="inbox"><input type="number" inputmode="decimal" id="cmpval" value="" placeholder="${esc(lang === 'de' ? 'Anderen Betrag eingeben' : 'Type another amount')}" step="${main.step ?? 'any'}"></div></div><div id="cmpout" aria-live="polite"></div></section>` : ''}
 <section class="sec saved" aria-labelledby="sv-h" style="padding-bottom:0"><h2 id="sv-h" style="font-size:26px">${esc(S.savedTitle)}</h2><div id="savedlist"><p class="muted">${esc(S.savedNone)}</p></div></section>
 <section class="sec method prose" aria-labelledby="m-h"><h2 id="m-h">${esc(S.method)}</h2>
 <ol>${(m.method || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
 ${m.assumptions?.length ? `<h3>${esc(S.assumptions)}</h3><ul>${m.assumptions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
 <h3>${esc(S.sources)}</h3><ul>${(m.sources || []).map(s => `<li><a href="${esc(s.url)}" rel="noopener" target="_blank">${esc(s.label)}</a></li>`).join('')}</ul>
 <p class="byline">${esc(S.checked)} ${esc(fmtDate(m.checked, lang))}. ${esc(S.builtBy)} <a href="/about#how-we-check">${esc(S.howWeCheck)}</a> · <a href="/about#contact">${esc(S.report)}</a></p></section>
-<section class="prose" aria-labelledby="ex-h"><h2 id="ex-h">${esc(S.example)}</h2><p>${esc(S.exampleText(main ? `${main.label.toLowerCase()} ${mainTxt}` : ''))}${periodic && !e.res.lines.some(l => l.fixed) ? ` ${esc(lang === 'de' ? 'Beträge pro Jahr.' : 'Amounts are per year.')}` : ''}</p>
-<table class="extable"><tbody>${e.res.lines.filter(l => l.amount !== 0 || l.kind !== 'info').map(l => `<tr><th scope="row">${esc(l.label)}</th><td>${l.unit ? `${l.amount} ${esc(l.unit)}` : money(l.amount, cur, lang, periodic ? null : true)}</td></tr>`).join('')}<tr><th scope="row"><b>${esc(e.res.headline.label)}</b></th><td><b>${money(e.res.headline.amount, cur, lang, periodic ? null : true)}</b></td></tr></tbody></table>
-<p>${esc(e.res.summary)}</p></section>
+
 <div class="ad-slot" hidden data-slot="in-content"></div>
 ${m.guide ? `<section class="sec prose" aria-labelledby="g-h"><h2 id="g-h">${esc(S.guide)}</h2>${m.guide.split(/\n\n+/).map(x => `<p>${esc(x)}</p>`).join('')}</section>` : ''}
 ${m.faq?.length ? `<section class="faq prose" aria-labelledby="f-h"><h2 id="f-h">${esc(S.faq)}</h2>${m.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
@@ -182,10 +180,10 @@ if (heroE) {
   heroHtml = `<div class="stage"><div class="tilt" id="hero-calc" data-engine="/engines/${heroE.file}?v=${engHash[heroE.file]}" data-main="${esc(mainI.id)}">
 <small>dwers.com/${esc(heroE.meta.id)}</small>
 <h2 style="font-size:24px;margin:4px 0 0">${esc(heroE.meta.short)}</h2>
-<label for="hero-s">${esc(mainI.label)}: <span data-val>${money(heroE.def[mainI.id], cur, 'en', false)}</span></label>
-<input type="range" id="hero-s" min="${mainI.min ?? 0}" max="${smax}" step="${mainI.step ?? 1}" value="${esc(heroE.def[mainI.id])}">
-<div class="res"><small style="color:var(--ink)">${esc(heroE.res.headline.label)}${per === 12 ? ' each month' : ''}</small><b>${money(heroE.res.headline.amount / per, cur, 'en', false)}</b></div>
-<div class="rows">${deds.map(l => `<div class="row"><span>${esc(l.label)}</span><span class="mbar"><i style="width:${(l.amount / max * 100).toFixed(0)}%"></i></span><span>${money(l.amount / per, cur, 'en', false)}</span></div>`).join('')}</div>
+<label for="hero-s">${esc(mainI.label)}</label>
+<div class="inbox hero-in"><span class="pre">£</span><input type="number" inputmode="decimal" id="hero-s" min="0" step="${mainI.step ?? 1}" placeholder="${esc(hintFor(mainI, 'en'))}" autocomplete="off"></div>
+<div class="res"><small style="color:var(--ink)">${esc(heroE.res.headline.label)}${per === 12 ? ' each month' : ''}</small><b>–</b></div>
+<div class="rows"><p class="muted" style="margin:6px 0">Type a salary to see where your money goes.</p></div>
 <small>${esc(heroE.meta.year)} rates · checked ${esc(fmtDate(heroE.meta.checked, 'en'))} · <a href="/${esc(heroE.meta.id)}">Open full calculator</a></small>
 </div></div>`;
 }

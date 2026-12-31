@@ -1,5 +1,5 @@
 // Calculator page behaviour: live results, period toggle, compare, save, share, print.
-import { renderResult, coerce, money, pickPeriod, divisor, STR, esc } from './render.js?v=0ffe82b7b8';
+import { renderResult, coerce, money, pickPeriod, divisor, STR, esc, promptHtml } from './render.js?v=e19fd5731a';
 const tag = document.querySelector('script[data-engine]');
 const lang = document.documentElement.lang === 'de' ? 'de' : 'en';
 const S = STR[lang];
@@ -29,7 +29,9 @@ const write = v => {
 const safeCalc = v => { try { return calculate(v); } catch (e) { console.error(e); return null; } };
 const cur = r => (r && r.currency) || META.currency;
 
+const hasMain = () => { if (!main) return true; const el = form.elements[main.id]; return !!el && el.value.trim() !== '' && Number(el.value) > 0; };
 function render() {
+  if (!hasMain()) { last = null; answer.innerHTML = promptHtml(INPUTS, lang); if (mini) mini.hidden = true; if (cmpOut) cmpOut.innerHTML = ''; return; }
   const v = read();
   const r = safeCalc(v);
   if (!r) return;
@@ -48,7 +50,7 @@ const cmpOut = document.getElementById('cmpout');
 function renderCompare() {
   if (!cmpIn || !main || !last) return;
   const b = Number(cmpIn.value);
-  if (!Number.isFinite(b)) { cmpOut.innerHTML = ''; return; }
+  if (cmpIn.value.trim() === '' || !Number.isFinite(b) || b <= 0) { cmpOut.innerHTML = ''; return; }
   const rb = safeCalc({ ...last.v, [main.id]: b });
   if (!rb) return;
   const periodic = (META.periods || []).length > 0;
@@ -114,7 +116,7 @@ document.getElementById('save')?.addEventListener('click', ev => {
 
 // Sticky mini answer when the answer card scrolls away
 if (mini && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([en]) => { mini.hidden = en.isIntersecting; }, { threshold: 0 }).observe(answer);
+  new IntersectionObserver(([en]) => { mini.hidden = en.isIntersecting || !last; }, { threshold: 0 }).observe(answer);
 }
 
 // Restore from the address

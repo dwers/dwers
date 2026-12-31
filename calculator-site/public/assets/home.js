@@ -1,5 +1,5 @@
 // Home page: instant search, country filter, live mini calculator in the 3D card.
-import { money, esc } from './render.js?v=0ffe82b7b8';
+import { money, esc } from './render.js?v=e19fd5731a';
 const cards = [...document.querySelectorAll('#all .card')];
 const q = document.getElementById('q');
 const chips = [...document.querySelectorAll('[data-country]')];
@@ -28,17 +28,17 @@ if (hero) {
   const { calculate, INPUTS, META } = await import(hero.dataset.engine);
   const mainId = hero.dataset.main;
   const base = Object.fromEntries(INPUTS.map(i => [i.id, i.default]));
-  const slider = hero.querySelector('input[type=range]');
+  const slider = hero.querySelector('#hero-s');
   const out = hero.querySelector('.res b');
   const rows = hero.querySelector('.rows');
-  const lbl = hero.querySelector('[data-val]');
+  const empty = rows.innerHTML;
   const draw = () => {
-    const v = { ...base, [mainId]: Number(slider.value) };
+    if (slider.value.trim() === '' || !(Number(slider.value) > 0)) { out.textContent = '–'; rows.innerHTML = empty; return; }
+    const v = { ...base, pension: 0, [mainId]: Number(slider.value) };
     let r; try { r = calculate(v); } catch { return; }
     const cur = r.currency || META.currency;
     const per = (META.periods || []).includes('month') ? 12 : 1;
     out.textContent = money(r.headline.amount / per, cur, 'en', false);
-    lbl.textContent = money(v[mainId], cur, 'en', false);
     const deds = r.lines.filter(l => l.kind !== 'info' && !l.unit && l.amount > 0).slice(0, 3);
     const max = Math.max(1, ...deds.map(l => l.amount));
     rows.innerHTML = deds.map(l => `<div class="row"><span>${esc(l.label)}</span><span class="mbar"><i style="width:${(l.amount / max * 100).toFixed(0)}%"></i></span><span>${money(l.amount / per, cur, 'en', false)}</span></div>`).join('');

@@ -8,6 +8,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const PUB = join(ROOT, 'public');
 const tmp = await mkdtemp(join(tmpdir(), 'calc-'));
 const renderUrl = pathToFileURL(join(PUB, 'assets/render.js')).href;
+const { isBlank } = await import(renderUrl);
 let calcSrc = (await readFile(join(PUB, 'assets/calc.js'), 'utf8')).replace(/'\.\/render\.js\?v=\w+'/, `'${renderUrl}'`);
 calcSrc = calcSrc.replace('await import(tag.dataset.engine)', 'await import(globalThis.__ENGINE)');
 let n = 0;
@@ -19,7 +20,7 @@ for (const id of ids) {
   const handlers = {}; const on = (k) => (t, f) => { (handlers[k + ':' + t] ||= []).push(f); };
   const fields = {}; const sliders = {};
   for (const i of eng.INPUTS) {
-    fields[i.id] = { name: i.id, value: String(i.default), checked: !!i.default, classList: { contains: () => false } };
+    fields[i.id] = { name: i.id, value: isBlank(i) ? '' : String(i.default), checked: !!i.default, classList: { contains: () => false } };
     if (i.main) sliders[i.id] = { value: String(i.default), dataset: { for: i.id }, classList: { contains: c => c === 'slider' } };
   }
   const el = () => ({ innerHTML: '', textContent: '', hidden: false, value: '', addEventListener: () => {}, querySelector: () => null, focus() {} });
@@ -39,9 +40,14 @@ for (const id of ids) {
   globalThis.__ENGINE = pathToFileURL(join(PUB, 'engines', m[1])).href;
   const f = join(tmp, `${id}.mjs`); await writeFile(f, calcSrc);
   await import(pathToFileURL(f).href);
-  assert.ok(answer.innerHTML.includes('ans-big'), `${id}: initial render`); n++;
-  const before = answer.innerHTML;
   const main = eng.INPUTS.find(i => i.main);
+  if (main) {
+    assert.ok(answer.innerHTML.includes('class="prompt"') && !answer.innerHTML.includes('ans-big'), `${id}: starts empty, no sample result`); n++;
+    handlers['save:click'][0]({ currentTarget: byId.save }); assert.equal(store['dwers:saved'], undefined, `${id}: nothing to save while empty`); n++;
+    fields[main.id].value = String(main.default); handlers['form:input'][0]({ target: fields[main.id] });
+  }
+  assert.ok(answer.innerHTML.includes('ans-big'), `${id}: renders once a value is entered`); n++;
+  const before = answer.innerHTML;
   if (main) {
     fields[main.id].value = String(Number(main.default) * 2 + 1);
     handlers['form:input'][0]({ target: fields[main.id] });

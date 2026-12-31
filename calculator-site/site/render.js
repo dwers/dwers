@@ -99,14 +99,28 @@ export function renderInputs(inputs, values, lang = 'en', currency = 'USD') {
     const pre = i.type === 'money' ? `<span class="pre">${esc(sym)}</span>` : '';
     const suf = i.type === 'percent' ? '<span class="suf">%</span>' : '';
     const attrs = `${i.min != null ? ` min="${i.min}"` : ''}${i.max != null ? ` max="${i.max}"` : ''} step="${i.step ?? 'any'}"`;
-    const input = `<div class="inbox">${pre}<input type="number" inputmode="decimal" id="${id}" name="${esc(i.id)}" value="${esc(v)}"${attrs}${desc}>${suf}</div>`;
+    const blank = isBlank(i);
+    const input = `<div class="inbox">${pre}<input type="number" inputmode="decimal" id="${id}" name="${esc(i.id)}" value="${blank ? '' : esc(v)}"${blank ? ` placeholder="${esc(hintFor(i, lang))}"` : ''}${attrs}${desc}>${suf}</div>`;
     const sliderMax = i.max ?? Math.max(10, Math.round((Number(i.default) || 10) * 4));
-    const slider = i.main ? `<input type="range" class="slider" data-for="${esc(i.id)}" aria-label="${esc(i.label)}" min="${i.min ?? 0}" max="${sliderMax}" step="${i.step ?? 1}" value="${esc(v)}">` : '';
+    const slider = i.main ? `<input type="range" class="slider" data-for="${esc(i.id)}" aria-label="${esc(i.label)}" min="${i.min ?? 0}" max="${sliderMax}" step="${i.step ?? 1}" value="${blank ? (i.min ?? 0) : esc(v)}">` : '';
     return `<div class="field${i.main ? ' main' : ''}"><label for="${id}">${esc(i.label)}</label>${input}${slider}${help}</div>`;
   };
   const basic = inputs.filter(i => !i.advanced).map(field).join('');
   const adv = inputs.filter(i => i.advanced);
   return basic + (adv.length ? `<details class="adv"><summary>${esc(S.more)}</summary>${adv.map(field).join('')}</details>` : '');
+}
+
+
+// Fields start empty so no sample result is shown: every money field, plus a few personal settings.
+const BLANK_IDS = new Set(['pension', 'overtimeHours']);
+export const isBlank = i => i.type === 'money' || BLANK_IDS.has(i.id);
+const numFmt = (n, lang) => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 2 }).format(n);
+export const hintFor = (i, lang = 'en') => { const d = Number(i.default) || 0; if (!d) return '0'; return (lang === 'de' ? 'z. B. ' : 'e.g. ') + numFmt(d, lang); };
+export const mainInput = inputs => inputs.find(i => i.main) || inputs.find(i => i.type === 'money');
+export function promptHtml(inputs, lang = 'en') {
+  const m = mainInput(inputs); const l = m ? m.label : '';
+  const t = lang === 'de' ? `Geben Sie oben „${l}“ ein, dann erscheint Ihr Ergebnis hier.` : `Enter your ${l.charAt(0).toLowerCase() + l.slice(1)} and your result appears here.`;
+  return `<div class="prompt"><p class="prompt-t">${esc(t)}</p><p class="muted">${esc(lang === 'de' ? 'Ergebnisse erscheinen beim Tippen. Ihre Zahlen bleiben auf Ihrem Gerät.' : 'Results update as you type. Your numbers stay on your device.')}</p></div>`;
 }
 
 export function defaults(inputs) { return Object.fromEntries(inputs.map(i => [i.id, i.default])); }
