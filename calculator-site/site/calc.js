@@ -1,5 +1,5 @@
 // Calculator page behaviour: live results, period toggle, compare, save, share, print.
-import { renderResult, coerce, money, pickPeriod, divisor, STR, esc, promptHtml, fmtLine, isBlank, headText } from './render.js';
+import { renderResult, coerce, money, pickPeriod, divisor, STR, esc, promptHtml, fmtLine, isBlank, headText, missing, NUMERIC, STRING_TYPES } from './render.js';
 const tag = document.querySelector('script[data-engine]');
 const lang = document.documentElement.lang === 'de' ? 'de' : 'en';
 const S = STR[lang];
@@ -29,9 +29,10 @@ const write = v => {
 const safeCalc = v => { try { return calculate(v); } catch (e) { console.error(e); return null; } };
 const cur = r => (r && r.currency) || META.currency;
 
-const hasMain = () => { if (!main) return true; const el = form.elements[main.id]; return !!el && el.value.trim() !== '' && Number(el.value) > 0; };
+const need = () => missing(INPUTS, i => form.elements[i.id]?.value ?? '');
 function render() {
-  if (!hasMain()) { last = null; answer.innerHTML = promptHtml(INPUTS, lang); if (mini) mini.hidden = true; if (cmpOut) cmpOut.innerHTML = ''; return; }
+  const miss = need();
+  if (miss.length) { last = null; answer.innerHTML = promptHtml(INPUTS, lang, miss); if (mini) mini.hidden = true; if (cmpOut) cmpOut.innerHTML = ''; return; }
   const v = read();
   const r = safeCalc(v);
   if (!r) return;
@@ -48,13 +49,17 @@ function render() {
 const cmpIn = document.getElementById('cmpval');
 const cmpOut = document.getElementById('cmpout');
 function renderCompare() {
-  if (!cmpIn || !main || !last) return;
+  if (!cmpIn || !main || !last || !NUMERIC.has(main.type)) return;
   const b = Number(cmpIn.value);
-  if (cmpIn.value.trim() === '' || !Number.isFinite(b) || b <= 0) { cmpOut.innerHTML = ''; return; }
+  if (cmpIn.value.trim() === '' || !Number.isFinite(b) || (!main.allowZero && b <= 0)) { cmpOut.innerHTML = ''; return; }
   const rb = safeCalc({ ...last.v, [main.id]: b });
   if (!rb) return;
   const periodic = (META.periods || []).length > 0;
   const dA = divisor(period, last.r), dB = divisor(period, rb);
+  if (typeof last.r.headline.display?.text === 'string' || typeof rb.headline.display?.text === 'string') {
+    cmpOut.innerHTML = `<table><thead><tr><th></th><th scope="col">${esc(String(last.v[main.id]))}</th><th scope="col">${esc(String(b))}</th></tr></thead><tbody><tr><th scope="row">${esc(last.r.headline.label)}</th><td>${esc(headText(META, last.r, period, lang))}</td><td>${esc(headText(META, rb, period, lang))}</td></tr></tbody></table>`;
+    return;
+  }
   const pct2 = !!last.r.headline.display;
   const a = pct2 ? last.r.headline.display.amount : periodic ? last.r.headline.amount / dA : last.r.headline.amount;
   const bb = pct2 ? (rb.headline.display?.amount ?? 0) : periodic ? rb.headline.amount / dB : rb.headline.amount;
@@ -114,11 +119,13 @@ function snapshot() {
     let val;
     if (i.type === 'select') val = i.options.find(o => String(o.value) === String(v[i.id]))?.label ?? String(v[i.id]);
     else if (i.type === 'checkbox') { if (!v[i.id]) continue; val = S.pdfL.yes; }
+    else if (STRING_TYPES.has(i.type)) { if (String(el.value).trim() === '') continue; val = i.type === 'date' ? fmtD(String(el.value).trim()) : String(el.value).trim().slice(0, 120); }
     else { if (String(el.value).trim() === '' && !Number(v[i.id])) continue; val = i.type === 'money' ? money(v[i.id], c, lang, null) : i.type === 'percent' ? `${nf.format(v[i.id])}%` : nf.format(v[i.id]); }
-    if (i.advanced && i.type !== 'select' && !Number(v[i.id]) && i.type !== 'checkbox') continue;
+    if (i.advanced && NUMERIC.has(i.type) && !Number(v[i.id])) continue;
     inputs.push([i.label, val]);
   }
-  const lines = r.lines.filter(l => !(l.kind === 'info' && !l.amount)).map(l => [l.label, fmtLine(l, c, lang, dv, periodic), l.kind === 'info']);
+  const plain = s => String(s).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const lines = r.lines.filter(l => typeof l.text === 'string' || !(l.kind === 'info' && !l.amount)).map(l => [l.label, plain(fmtLine(l, c, lang, dv, periodic)), l.kind === 'info']);
   const headAmt = periodic ? r.headline.amount / dv : r.headline.amount;
   const head = [`${r.headline.label}${period ? ' ' + S.per[period] : ''}`, headText(META, r, period, lang)];
   const table = r.table && r.table.rows?.length && r.table.rows.length <= 60 ? { title: r.table.title || '', columns: r.table.columns, rows: r.table.rows } : null;
@@ -140,7 +147,7 @@ document.getElementById('add')?.addEventListener('click', ev => {
   flash(ev.currentTarget, S.added); if (addMsg) addMsg.textContent = '';
 });
 document.getElementById('clear')?.addEventListener('click', () => {
-  for (const i of INPUTS) { const el = form.elements[i.id]; if (!el) continue; if (i.type === 'select') el.value = String(i.default); else if (i.type === 'checkbox') el.checked = !!i.default; else el.value = isBlank(i) ? '' : i.default; const sl = form.querySelector(`.slider[data-for="${i.id}"]`); if (sl) sl.value = sl.min || 0; }
+  for (const i of INPUTS) { const el = form.elements[i.id]; if (!el) continue; if (i.type === 'select') el.value = String(i.default); else if (i.type === 'checkbox') el.checked = !!i.default; else el.value = i.today ? today() : isBlank(i) ? '' : i.default; const sl = form.querySelector(`.slider[data-for="${i.id}"]`); if (sl) sl.value = sl.min || 0; }
   history.replaceState(null, '', location.pathname); render();
 });
 
@@ -222,6 +229,8 @@ if (mini && 'IntersectionObserver' in window) {
   new IntersectionObserver(([en]) => { mini.hidden = en.isIntersecting || !last; }, { threshold: 0 }).observe(answer);
 }
 
+// "As of today" dates start as today's date on this device.
+for (const i of INPUTS) if (i.today && form.elements[i.id] && !form.elements[i.id].value) form.elements[i.id].value = today();
 // Restore from the address
 const params = new URLSearchParams(location.search);
 if ([...params.keys()].length) {

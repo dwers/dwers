@@ -66,3 +66,23 @@ export function calculate(v) {
 ## Page rules (the site already does these for every calculator; don't build them in the engine)
 - Inputs start EMPTY (all money fields, with an "e.g." placeholder from `default`), and no result shows until the main field has a value. So `default` is only a hint; still give a sensible one.
 - Visitors can Add each result to a list and turn the list into a PDF receipt; the engine's labels, lines, summary and table go into it, so keep labels short and clear.
+
+## Non-money calculators (health, math, dates, home, conversions, science) — added 2026-12-31
+The page now supports these extras. Use them instead of forcing everything into money.
+- Categories `science-and-tech` (Ohm's law, wind chill, subnet, etc.) and `business` (margin, markup, commission, depreciation, break-even) are also allowed.
+- Input types (in addition to money | number | percent | select | checkbox):
+  - `date`: value is a 'YYYY-MM-DD' string, or '' when the box is empty. `today: true` makes the page fill in today's date when it opens (use only for an "as of" / "today" date; the engine must never call Date.now() or new Date() without arguments).
+  - `time`: value is 'HH:MM' (24-hour) or ''.
+  - `text`: free text, e.g. a list of numbers '12, 15, 9' or an expression '2*(3+4)'. Give `placeholder: 'e.g. 12, 15, 9'`. Value is a string ('' when empty).
+  - Number fields: `allowZero: true` on the main input lets 0 count as a value (e.g. temperature 0 °C, a math input).
+- Which boxes start empty: the main input, every `required: true` input, every money field, every date/time/text field (except `today: true`), and any input with `blank: true`. Other number/percent fields show their default. So pick defaults that are sensible settings (e.g. interest rate, activity level), never sample answers.
+- `required: true` on an input: the result also waits until this box has a value (e.g. both dates of "days between dates", height AND weight for BMI). The main input is always required.
+- `calculate(v)` must never throw on '' or 0 inputs. When something needed is missing or invalid, return a normal result whose headline is `{ label, amount: 0, display: { text: '–' } }` and a summary saying what is missing.
+- Headline display: `headline.display` may be `{ amount, unit, digits }` (number + unit, e.g. 24.2 'kg/m²', or unit '%'), or `{ text: '3/4' }` / `{ text: 'Tuesday, 4 March 2027' }` for a non-number answer. `headline.amount` should still be a number (0 if meaningless).
+- Lines: `{ id, label, amount, kind: 'info', unit: 'kg' }` shows a number with a unit; `{ id, label, amount: 0, kind: 'info', text: '53.5 – 72.1 kg' }` shows a string. Lines with unit or text are never treated as money. Use kind 'info' for non-money lines.
+- Set `gross: null` for non-money calculators (no share-of-gross column).
+- `META.compare: false` hides the "compare two values" box (it is hidden automatically when the main input is not money/number/percent).
+- Metric/imperial: use a select input `units` with options metric/imperial (default metric for ALL-country pages, unless the calculator is US-only) and have both sets of fields; hidden-field logic is not available, so name fields clearly, e.g. "Height (cm)" and "Height (feet)" + "Height (inches)", and use whichever set matches `units`. Simpler: one field whose label says both, plus a units select that changes how it is read — choose the clearest.
+- Health calculators: add a plain note that the result is general information, not medical advice, and name the formula (e.g. Mifflin-St Jeor). Sources should be official health bodies (CDC, NIH/NHLBI, NHS, WHO, ACOG, NKF) or the original published formula.
+- Math calculators: tests may use Python's own `fractions`, `statistics`, `math`, `decimal` modules (python3 is installed) or textbook worked examples as the independent check; say which in the comment. Never take an expected value from the engine.
+- Before you finish, run `node tests/check-engine.mjs <id> ...` (shape check, safe to run in parallel) and `node tests/<id>.test.mjs` for each of yours. Do NOT run build.mjs or tests/run-all.mjs (other people are writing files at the same time).

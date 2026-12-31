@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request a calculator | Dwers</title>
+<meta name="description" content="Tell us which calculator you need. Requests are anonymous and checked every day.">
+<link rel="canonical" href="https://dwers.com/request-a-calculator">
+
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dwers"><meta property="og:title" content="Request a calculator | Dwers"><meta property="og:description" content="Tell us which calculator you need. Requests are anonymous and checked every day."><meta property="og:url" content="https://dwers.com/request-a-calculator"><meta property="og:image" content="https://dwers.com/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#e84430">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=13dd15884c">
+
+</head><body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><nav aria-label="Main"><a class="logo" href="/"><span class="cube" aria-hidden="true">D</span>Dwers</a>
+<div class="navl"><a href="/pay-and-salary">Pay</a><a href="/income-tax">Tax</a><a href="/#all">All calculators</a><a href="https://app.dwers.com">Money app</a></div></nav></div></header><main id="main" class="wrap prose" style="padding-bottom:48px">
+<h1 style="margin-top:24px">Request a calculator</h1>
+<p>Can't find the calculator you need, or want a feature added to one? Tell us below. We read every request each day and build the most wanted ones first.</p>
+<form class="fb" id="reqform" method="post" action="/api/request">
+<label for="rq-calc">Which calculator?</label><input id="rq-calc" name="calculator" maxlength="80" required placeholder="e.g. Pakistan income tax, solar panel size">
+<label for="rq-det">What should it work out? (optional)</label><textarea id="rq-det" name="details" rows="4" maxlength="400" placeholder="e.g. monthly tax on my salary for 2026-27"></textarea>
+<label for="rq-cty">For which country? (optional)</label><select id="rq-cty" name="market"><option value="">Any country</option><option value="US">United States</option><option value="UK">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="DE">Germany</option><option value="PK">Pakistan</option><option value="IN">India</option><option value="AE">United Arab Emirates</option><option value="SA">Saudi Arabia</option><option value="OTHER">Another country</option></select>
+<input type="hidden" name="page" id="rq-page" value="">
+<p><button class="btn red" type="submit">Send request</button></p></form>
+<p class="muted">Requests are anonymous. We don't ask for your name or email and don't store your IP address. Please don't include personal details.</p>
+<script type="module" src="/assets/request.js?v=daaa2c1b78"></script></main><footer class="foot"><div class="wrap"><span>© 2026 Dwers · Information, not financial advice</span>
+<span><a href="/about">About</a> · <a href="/about#how-we-check">How we check</a> · <a href="/site-privacy">Privacy</a> · <a href="/request-a-calculator">Request a calculator</a> · <a href="https://app.dwers.com">Dwers app</a></span></div></footer></body></html>

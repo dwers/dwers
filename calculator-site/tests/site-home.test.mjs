@@ -13,12 +13,14 @@ const out = { textContent: '' }, rows = { innerHTML: '' }, lbl = { textContent: 
 const slider = { value: '', addEventListener: (t, f) => { sh[t] = f; } };
 const hero = { dataset: { engine: 'x', main: html.match(/data-main="(\w+)"/)[1] }, querySelector: s => s === '#hero-s' ? slider : s === '.res b' ? out : s === '.rows' ? rows : lbl };
 const none = { hidden: true };
-globalThis.document = { querySelectorAll: s => s === '#all .card' ? cardsData : chipData, getElementById: k => k === 'q' ? q : k === 'hero-calc' ? hero : k === 'none' ? none : null, querySelector: () => null };
+const beacons = []; globalThis.fetch = async (u, init) => { beacons.push({ u, body: JSON.parse(init.body) }); return new Response(null, { status: 204 }); };
+globalThis.document = { querySelectorAll: s => s === '#all .card' ? cardsData : s === '#all .catsec' ? [] : chipData, getElementById: k => k === 'q' ? q : k === 'hero-calc' ? hero : k === 'none' ? none : null, querySelector: () => null };
 Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
 const tmp = await mkdtemp(join(tmpdir(), 'home-')); await writeFile(join(tmp, 'h.mjs'), src); await import(pathToFileURL(join(tmp, 'h.mjs')).href);
 q.value = 'sales'; qh.input();
 assert.ok(cardsData.filter(c => !c.hidden).every(c => c.dataset.search.includes('sales')) && cardsData.some(c => !c.hidden), 'search filters'); console.log('PASS search filter');
 q.value = 'zzzz'; qh.input(); assert.equal(none.hidden, false); console.log('PASS no-match message');
+qh.blur(); qh.blur(); assert.equal(beacons.filter(b => b.body.q === 'zzzz').length, 1); assert.deepEqual(beacons.at(-1), { u: '/api/search', body: { q: 'zzzz', results: 0 } }); console.log('PASS search term logged once with result count');
 q.value = ''; const uk = chipData.find(c => c.dataset.country === 'UK'); uk.h.click();
 assert.ok(cardsData.filter(c => !c.hidden).every(c => ['UK', 'ALL'].includes(c.dataset.c))); console.log('PASS country chip');
 assert.ok(!/class="res"><small[^<]*<\/small><b>£/.test(html), 'hero starts with no sample result'); console.log('PASS hero starts empty');

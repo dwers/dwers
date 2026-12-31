@@ -25,7 +25,7 @@ for (const f of files.filter(f => f.endsWith('.html'))) {
   assert.equal((h.match(/<h1[\s>]/g) || []).length, 1, `${rel}: exactly one h1`);
   assert.ok(!/\bNaN\b|>undefined<|"undefined"/.test(h), `${rel}: no NaN/undefined`);
   for (const [, j] of h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) JSON.parse(j);
-  for (const [, href] of h.matchAll(/(?:href|src|action)="(\/[^"]*)"/g)) assert.ok(await resolve(href), `${rel}: broken link ${href}`);
+  for (const [, href] of h.matchAll(/(?:href|src|action)="(\/[^"]*)"/g)) if (!href.startsWith('/api/')) assert.ok(await resolve(href), `${rel}: broken link ${href}`);
   const ids = [...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, `${rel}: duplicate id`);
   for (const [, forId] of h.matchAll(/<label for="([^"]+)"/g)) assert.ok(ids.includes(forId), `${rel}: label for missing #${forId}`);

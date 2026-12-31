@@ -166,3 +166,9 @@ form.fb label{display:block;font-weight:800;margin:10px 0 4px}
 @media print{.ractions,.addmsg,.cbtns,.list,.dlg{display:none!important}.cbox,.rbox{box-shadow:none;border:1px solid #ccc}}
 /* v2 layout */
 .tscroll{overflow-x:auto}.tscroll table{min-width:420px}
+/* v3: grouped home list, request a calculator */
+.cats{margin:6px 0 18px}
+.catsec{margin:0 0 28px}.catsec h3{font-size:20px;margin:0 0 12px}.catsec h3 a{color:inherit;text-decoration:none}.catsec h3 .muted{font-size:15px;font-weight:700}
+.none{background:var(--card,#fff);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700}
+.reqline{margin:8px 0 28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fb select{width:100%;padding:10px;border-radius:10px;border:2px solid #e6e1da;font:inherit;background:#fff}

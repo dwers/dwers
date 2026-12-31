@@ -43,6 +43,78 @@ async function withHeaders(res, url) {
   return out;
 }
 
+
+// ---------- demand log (search terms, calculator requests); no personal data ----------
+const CAP = { searches: 20000, requests: 500, feedback: 500 };
+const today = () => new Date().toISOString().slice(0, 10);
+const countryOf = request => { const c = String(request.cf?.country || 'XX').toUpperCase(); return /^[A-Z0-9]{2}$/.test(c) ? c : 'XX'; };
+function sameOrigin(request) {
+  const o = request.headers.get('origin');
+  if (o) return o === `https://${APEX}`;
+  return (request.headers.get('referer') || '').startsWith(`https://${APEX}/`);
+}
+// Search words, cleaned. Returns '' for anything that could be personal (emails, long numbers, links).
+function normTerm(x) {
+  let s = String(x ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (/@|https?:|www\.|\.(com|net|org|io|co|pk|uk|in)\b/.test(s)) return '';
+  if (/\d{7,}/.test(s.replace(/[\s().+-]/g, ''))) return '';
+  s = s.replace(/[^\p{L}\p{N} %&+\-./'()]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return s.length >= 2 ? s : '';
+}
+// Free text with emails, links and phone-like numbers removed.
+function scrub(x, max) {
+  return String(x ?? '').normalize('NFKC')
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[removed]')
+    .replace(/\b(https?:\/\/|www\.)\S+/gi, '[removed]')
+    .replace(/\+?\d[\d\s().-]{6,}\d/g, m => (m.replace(/\D/g, '').length >= 7 ? '[removed]' : m))
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/[ \t]+/g, ' ').trim().slice(0, max);
+}
+async function under(env, table, day) {
+  const r = await env.DEMAND.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE day = ?`).bind(day).first();
+  return !r || Number(r.n) < CAP[table];
+}
+const quiet = () => new Response(null, { status: 204 });
+async function readBody(request, max) {
+  if (Number(request.headers.get('content-length') || 0) > max) return null;
+  const text = (await request.text()).slice(0, max);
+  const ct = request.headers.get('content-type') || '';
+  if (ct.includes('application/json')) { try { return JSON.parse(text); } catch { return null; } }
+  return Object.fromEntries(new URLSearchParams(text));
+}
+async function searchLog(request, env) {
+  if (request.method !== 'POST' || !sameOrigin(request) || !env.DEMAND) return quiet();
+  try {
+    const b = await readBody(request, 1000); if (!b) return quiet();
+    const term = normTerm(b.q); if (!term) return quiet();
+    const results = Math.max(0, Math.min(9999, parseInt(b.results, 10) || 0));
+    const day = today();
+    if (!(await under(env, 'searches', day))) return quiet();
+    await env.DEMAND.prepare('INSERT INTO searches (day, term, country, results, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT (day, term, country) DO UPDATE SET n = n + 1, results = excluded.results')
+      .bind(day, term, countryOf(request), results).run();
+  } catch (e) { console.log('search log failed', String(e)); }
+  return quiet();
+}
+const MARKETS = new Set(['US', 'UK', 'CA', 'AU', 'DE', 'PK', 'IN', 'AE', 'SA', 'OTHER']);
+async function calcRequest(request, env) {
+  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
+  const json = (request.headers.get('content-type') || '').includes('application/json');
+  const done = () => (json ? quiet() : Response.redirect(`https://${APEX}/thanks-request`, 303));
+  if (!sameOrigin(request) || !env.DEMAND) return done();
+  try {
+    const b = await readBody(request, 4000); if (!b) return done();
+    const calculator = scrub(b.calculator, 80); if (calculator.length < 2) return json ? quiet() : Response.redirect(`https://${APEX}/request-a-calculator`, 303);
+    const details = scrub(b.details, 400);
+    const page = String(b.page || '').match(/^\/[a-z0-9-]{1,80}$/) ? String(b.page) : '';
+    const market = MARKETS.has(String(b.market || '')) ? String(b.market) : '';
+    const day = today();
+    if (await under(env, 'requests', day)) {
+      await env.DEMAND.prepare('INSERT INTO requests (day, country, market, calculator, details, page) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(day, countryOf(request), market, calculator, details, page).run();
+    }
+  } catch (e) { console.log('request log failed', String(e)); }
+  return done();
+}
+
 async function feedback(request, env) {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
   const ct = request.headers.get('content-type') || '';
@@ -52,7 +124,9 @@ async function feedback(request, env) {
   const page = String(form.get('page') || '').trim().slice(0, 200);
   if (!message) return new Response('Please describe the problem.', { status: 400 });
   const entry = { at: new Date().toISOString(), page, message, country: request.cf?.country || '' };
-  if (env.FEEDBACK) await env.FEEDBACK.put(`fb:${entry.at}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify(entry), { expirationTtl: 60 * 60 * 24 * 180 });
+  if (env.DEMAND && sameOrigin(request)) {
+    try { const day = entry.at.slice(0, 10); if (await under(env, 'feedback', day)) await env.DEMAND.prepare('INSERT INTO feedback (day, country, page, message) VALUES (?, ?, ?, ?)').bind(day, countryOf(request), scrub(page, 200), scrub(message, 2000)).run(); } catch (e) { console.log('feedback store failed', String(e)); }
+  } else if (env.FEEDBACK) await env.FEEDBACK.put(`fb:${entry.at}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify(entry), { expirationTtl: 60 * 60 * 24 * 180 });
   else console.log('feedback', JSON.stringify(entry));
   return Response.redirect(`https://${APEX}/thanks`, 303);
 }
@@ -75,6 +149,8 @@ export default {
       return Response.redirect(`https://app.${APEX}${url.pathname.slice(4) || '/'}${url.search}`, 301);
     }
     if (url.pathname === '/api/feedback') return feedback(request, env);
+    if (url.pathname === '/api/search') return searchLog(request, env);
+    if (url.pathname === '/api/request') return calcRequest(request, env);
     return withHeaders(await env.ASSETS.fetch(request), url);
   },
 };

@@ -9,7 +9,7 @@ export const STR = {
     savedTitle: 'Your saved results', savedNone: 'Saved results stay on this device only. Nothing is sent to us.', remove: 'Remove',
     method: 'How this is worked out', sources: 'Sources', checked: 'Rates checked on', assumptions: 'Assumptions', guide: 'Guide', faq: 'Questions people ask',
     example: 'Worked example', related: 'Related calculators', builtBy: 'Built and checked by the Dwers team.', howWeCheck: 'How we check calculators', report: 'Spotted a problem? Tell us',
-    notAdvice: 'Information, not financial or tax advice. Results are estimates.', home: 'Home', all: 'All calculators', updated: 'Rates for', results: 'Result', net: 'You keep',
+    notAdvice: 'Information, not financial or tax advice. Results are estimates.', home: 'Home', all: 'All calculators', updated: 'Rates for', results: 'Result', net: 'You keep', details: 'Details', value: 'Value', and: 'and',
     inputsTitle: 'Your details', clear: 'Clear', add: '+ Add to list', added: 'Added', pdf: 'Convert to PDF', listTitle: 'Your calculations', listNone: 'Press "Add to list" to keep a calculation here. You can add several, from any calculator, then turn them into one PDF. They stay on this device.', clearList: 'Clear list', needResult: 'Enter your numbers first, then add the result.',
     dlg: { title: 'Make a PDF receipt', docTitle: 'Title', docTitleDef: 'Calculation receipt', name: 'Your name', forName: 'Prepared for (optional)', date: 'Date', ref: 'Reference no. (optional)', note: 'Note (optional)', make: 'Create PDF', cancel: 'Cancel', ready: 'Your PDF is ready', tDownload: 'Download', tShare: 'Share', download: 'Download PDF', open: 'Open PDF', sharePdf: 'Share PDF', shareHint: 'Opens your phone\'s share menu, so you can send the PDF on WhatsApp, Telegram, email and more.', noFileShare: 'This browser cannot attach the file directly. Download the PDF first, then attach it in WhatsApp or email.', whatsapp: 'WhatsApp', email: 'Email', copy: 'Copy summary', copied: 'Copied', close: 'Close', items: n => `${n} calculation${n === 1 ? '' : 's'} in this PDF`, empty: 'Add a calculation to the list first.' },
     pdfL: { receipt: 'Calculation receipt', date: 'Date', name: 'Name', forName: 'Prepared for', ref: 'Reference', note: 'Note', inputs: 'Your inputs', breakdown: 'Breakdown', footer: 'Estimates for information only, not tax or financial advice. Rates as checked on dwers.com.', yes: 'Yes' },
@@ -24,7 +24,7 @@ export const STR = {
     savedTitle: 'Ihre gespeicherten Ergebnisse', savedNone: 'Gespeicherte Ergebnisse bleiben nur auf diesem Gerät. Nichts wird an uns gesendet.', remove: 'Entfernen',
     method: 'So wird gerechnet', sources: 'Quellen', checked: 'Werte geprüft am', assumptions: 'Annahmen', guide: 'Ratgeber', faq: 'Häufige Fragen',
     example: 'Rechenbeispiel', related: 'Passende Rechner', builtBy: 'Erstellt und geprüft vom Dwers-Team.', howWeCheck: 'So prüfen wir die Rechner', report: 'Fehler entdeckt? Sagen Sie es uns',
-    notAdvice: 'Information, keine Steuer- oder Finanzberatung. Alle Ergebnisse sind Schätzungen.', home: 'Start', all: 'Alle Rechner', updated: 'Werte für', results: 'Ergebnis', net: 'Netto',
+    notAdvice: 'Information, keine Steuer- oder Finanzberatung. Alle Ergebnisse sind Schätzungen.', home: 'Start', all: 'Alle Rechner', updated: 'Werte für', results: 'Ergebnis', net: 'Netto', details: 'Details', value: 'Wert', and: 'und',
     inputsTitle: 'Ihre Angaben', clear: 'Leeren', add: '+ Zur Liste', added: 'Hinzugefügt', pdf: 'Als PDF', listTitle: 'Ihre Berechnungen', listNone: 'Tippen Sie auf „Zur Liste“, um eine Berechnung hier zu sammeln. Sie können mehrere aus allen Rechnern sammeln und daraus ein PDF machen. Sie bleiben auf diesem Gerät.', clearList: 'Liste leeren', needResult: 'Geben Sie zuerst Ihre Zahlen ein, dann können Sie das Ergebnis hinzufügen.',
     dlg: { title: 'PDF-Beleg erstellen', docTitle: 'Titel', docTitleDef: 'Berechnungsbeleg', name: 'Ihr Name', forName: 'Erstellt für (optional)', date: 'Datum', ref: 'Referenznummer (optional)', note: 'Notiz (optional)', make: 'PDF erstellen', cancel: 'Abbrechen', ready: 'Ihr PDF ist fertig', tDownload: 'Herunterladen', tShare: 'Teilen', download: 'PDF herunterladen', open: 'PDF öffnen', sharePdf: 'PDF teilen', shareHint: 'Öffnet das Teilen-Menü Ihres Handys, zum Beispiel für WhatsApp, Telegram oder E-Mail.', noFileShare: 'Dieser Browser kann die Datei nicht direkt anhängen. Laden Sie das PDF herunter und hängen Sie es in WhatsApp oder der E-Mail an.', whatsapp: 'WhatsApp', email: 'E-Mail', copy: 'Zusammenfassung kopieren', copied: 'Kopiert', close: 'Schließen', items: n => `${n} Berechnung${n === 1 ? '' : 'en'} in diesem PDF`, empty: 'Fügen Sie zuerst eine Berechnung zur Liste hinzu.' },
     pdfL: { receipt: 'Berechnungsbeleg', date: 'Datum', name: 'Name', forName: 'Erstellt für', ref: 'Referenz', note: 'Notiz', inputs: 'Ihre Angaben', breakdown: 'Aufstellung', footer: 'Unverbindliche Schätzung, keine Steuer- oder Finanzberatung. Werte wie auf dwers.com geprüft.', yes: 'Ja' },
@@ -55,6 +55,7 @@ export function divisor(period, result) {
   return (result?.divisors && result.divisors[period]) || DIV[period] || 1;
 }
 export function fmtLine(l, cur, lang, dv, periodic) {
+  if (typeof l.text === 'string') return esc(l.text);
   if (l.unit) return `${new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 2 }).format(l.amount)} ${esc(l.unit)}`;
   const a = periodic && !l.fixed ? l.amount / dv : l.amount;
   return money(a, cur, lang, periodic ? null : true);
@@ -63,6 +64,7 @@ export function fmtLine(l, cur, lang, dv, periodic) {
 // Headline text: money by default; a result can show a rate or other unit with headline.display = { amount, unit }.
 export function headText(meta, result, period, lang = 'en') {
   const d = result.headline.display;
+  if (d && typeof d.text === 'string') return d.text;
   if (d && Number.isFinite(d.amount)) { const n = new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: d.digits ?? 2 }).format(d.amount); return d.unit === '%' ? `${n}%` : `${n}${d.unit ? ' ' + d.unit : ''}`; }
   const cur = result.currency || meta.currency; const periodic = (meta.periods || []).length > 0;
   const p = periodic ? pickPeriod(meta, result, period) : null;
@@ -79,19 +81,20 @@ export function renderResult(meta, result, period, lang = 'en') {
   const head = periodic ? result.headline.amount / dv : result.headline.amount;
   const tabs = periodic ? `<div class="periods" role="group" aria-label="${esc(S.results)}">${meta.periods.map(x => `<button type="button" data-period="${x}" aria-pressed="${x === p}">${esc(S.tab[x] || x)}</button>`).join('')}</div>` : '';
   const gross = result.gross;
-  const deds = result.lines.filter(l => l.kind !== 'info' && !l.unit);
+  const deds = result.lines.filter(l => l.kind !== 'info' && !l.unit && typeof l.text !== 'string');
+  const moneyish = result.lines.some(l => !l.unit && typeof l.text !== 'string');
   const showBars = gross && gross > 0 && deds.length;
   const bars = showBars ? `<div class="bars">${deds.map(l => { const w = Math.max(0, Math.min(100, l.amount / gross * 100)); return `<div class="barrow"><span class="bl">${esc(l.label)}</span><span class="bar"><i class="k-${esc(l.kind)}" style="width:${w.toFixed(1)}%"></i></span><span class="bv">${fmtLine(l, cur, lang, dv, periodic)}</span></div>`; }).join('')}</div>` : '';
-  const rows = result.lines.map(l => `<tr class="k-${esc(l.kind)}"><th scope="row">${esc(l.label)}</th><td>${fmtLine(l, cur, lang, dv, periodic)}</td>${gross ? `<td>${l.unit ? '' : pct(l.amount / gross, lang)}</td>` : ''}</tr>`).join('');
+  const rows = result.lines.map(l => `<tr class="k-${esc(l.kind)}"><th scope="row">${esc(l.label)}</th><td>${fmtLine(l, cur, lang, dv, periodic)}</td>${gross ? `<td>${l.unit || typeof l.text === 'string' ? '' : pct(l.amount / gross, lang)}</td>` : ''}</tr>`).join('');
   const rates = [result.marginalRate != null ? `<span>${esc(S.marginal)}: <b>${pct(result.marginalRate, lang)}</b></span>` : '', result.effectiveRate != null && gross ? `<span>${esc(S.effective)}: <b>${pct(result.effectiveRate, lang)}</b></span>` : ''].filter(Boolean).join('');
   const notes = (result.notes || []).map(n => `<p class="note">${esc(n)}</p>`).join('');
   return `<div class="ans-top"><span class="ans-label">${esc(result.headline.label)}${p ? ` <span class="per">${esc(S.per[p])}</span>` : ''}</span>
-<output class="ans-big" aria-live="polite">${headText(meta, result, p, lang)}</output></div>
+<output class="ans-big" aria-live="polite">${esc(headText(meta, result, p, lang))}</output></div>
 ${tabs}
 <p class="summary">${esc(result.summary)}</p>
 ${rates ? `<p class="rates">${rates}</p>` : ''}
 ${bars}
-<details class="tablebox"${showBars ? '' : ' open'}><summary>${esc(S.breakdown)}</summary><table><thead><tr><th scope="col">${esc(S.item)}</th><th scope="col">${esc(S.amount)}${p ? ` (${esc(S.per[p])})` : ''}</th>${gross ? `<th scope="col">${esc(S.share)}</th>` : ''}</tr></thead><tbody>${rows}</tbody></table></details>
+${result.lines.length ? `<details class="tablebox"${showBars ? '' : ' open'}><summary>${esc(moneyish ? S.breakdown : S.details)}</summary><table><thead><tr><th scope="col">${esc(S.item)}</th><th scope="col">${esc(moneyish ? S.amount : S.value)}${p ? ` (${esc(S.per[p])})` : ''}</th>${gross ? `<th scope="col">${esc(S.share)}</th>` : ''}</tr></thead><tbody>${rows}</tbody></table></details>` : ''}
 ${result.table && result.table.rows?.length ? `<details class="tablebox"><summary>${esc(result.table.title || S.breakdown)}</summary><div class="tscroll"><table><thead><tr>${result.table.columns.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${result.table.rows.map(r => `<tr>${r.map((c, k) => k === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
 ${notes}`;
 }
@@ -111,6 +114,12 @@ export function renderInputs(inputs, values, lang = 'en', currency = 'USD') {
       const body = groups.map(g => g.g ? `<optgroup label="${esc(g.g)}">${g.o.map(opt).join('')}</optgroup>` : g.o.map(opt).join('')).join('');
       return `<div class="field"><label for="${id}">${esc(i.label)}</label><select id="${id}" name="${esc(i.id)}"${desc}>${body}</select>${help}</div>`;
     }
+    if (STRING_TYPES.has(i.type)) {
+      const blankS = isBlank(i);
+      const ph = i.type === 'text' ? ` placeholder="${esc(hintFor(i, lang))}"` : '';
+      const im = i.inputmode ? ` inputmode="${esc(i.inputmode)}"` : '';
+      return `<div class="field${i.main ? ' main' : ''}"><label for="${id}">${esc(i.label)}</label><div class="inbox"><input type="${i.type}" id="${id}" name="${esc(i.id)}" value="${blankS ? '' : esc(v)}"${ph}${im}${i.today ? ' data-today="1"' : ''}${i.type === 'text' ? ' autocomplete="off" spellcheck="false"' : ''}${i.maxlength ? ` maxlength="${i.maxlength}"` : ''}${desc}></div>${help}</div>`;
+    }
     if (i.type === 'checkbox') return `<div class="field check"><input type="checkbox" id="${id}" name="${esc(i.id)}"${v ? ' checked' : ''}${desc}><label for="${id}">${esc(i.label)}</label>${help}</div>`;
     const pre = i.type === 'money' ? `<span class="pre">${esc(sym)}</span>` : '';
     const suf = i.type === 'percent' ? '<span class="suf">%</span>' : '';
@@ -118,7 +127,7 @@ export function renderInputs(inputs, values, lang = 'en', currency = 'USD') {
     const blank = isBlank(i);
     const input = `<div class="inbox">${pre}<input type="number" inputmode="decimal" id="${id}" name="${esc(i.id)}" value="${blank ? '' : esc(v)}"${blank ? ` placeholder="${esc(hintFor(i, lang))}"` : ''}${attrs}${desc}>${suf}</div>`;
     const sliderMax = i.max ?? Math.max(10, Math.round((Number(i.default) || 10) * 4));
-    const slider = i.main ? `<input type="range" class="slider" data-for="${esc(i.id)}" aria-label="${esc(i.label)}" min="${i.min ?? 0}" max="${sliderMax}" step="${i.step ?? 1}" value="${blank ? (i.min ?? 0) : esc(v)}">` : '';
+    const slider = i.main && NUMERIC.has(i.type) ? `<input type="range" class="slider" data-for="${esc(i.id)}" aria-label="${esc(i.label)}" min="${i.min ?? 0}" max="${sliderMax}" step="${i.step ?? 1}" value="${blank ? (i.min ?? 0) : esc(v)}">` : '';
     return `<div class="field${i.main ? ' main' : ''}"><label for="${id}">${esc(i.label)}</label>${input}${slider}${help}</div>`;
   };
   const basic = inputs.filter(i => !i.advanced).map(field).join('');
@@ -129,13 +138,31 @@ export function renderInputs(inputs, values, lang = 'en', currency = 'USD') {
 
 // Fields start empty so no sample result is shown: every money field, plus a few personal settings.
 const BLANK_IDS = new Set(['pension', 'overtimeHours']);
-export const isBlank = i => i.type === 'money' || BLANK_IDS.has(i.id);
+export const STRING_TYPES = new Set(['date', 'time', 'text']);
+export const NUMERIC = new Set(['money', 'number', 'percent']);
+export const isBlank = i => !i.today && (!!i.main || !!i.required || i.blank === true || i.type === 'money' || STRING_TYPES.has(i.type) || BLANK_IDS.has(i.id));
+// Does a raw box value count as filled in? Main numbers need > 0 unless allowZero (then any number, even negative).
+export function filled(i, raw) {
+  if (i.type === 'checkbox' || i.type === 'select') return true;
+  const s = String(raw ?? '').trim();
+  if (s === '') return false;
+  if (STRING_TYPES.has(i.type)) return true;
+  const n = Number(s.replace(/,/g, ''));
+  if (!Number.isFinite(n)) return false;
+  return i.main && !i.allowZero ? n > 0 : true;
+}
+// Inputs still needed before a result can show: the main input and every required one.
+export function missing(inputs, rawOf) { return inputs.filter(i => (i.main || i.required) && !filled(i, rawOf(i))); }
 const numFmt = (n, lang) => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 2 }).format(n);
-export const hintFor = (i, lang = 'en') => { const d = Number(i.default) || 0; if (!d) return '0'; return (lang === 'de' ? 'z. B. ' : 'e.g. ') + numFmt(d, lang); };
+export const hintFor = (i, lang = 'en') => { if (i.placeholder) return i.placeholder; if (STRING_TYPES.has(i.type)) return i.default ? (lang === 'de' ? 'z. B. ' : 'e.g. ') + i.default : ''; const d = Number(i.default) || 0; if (!d) return '0'; return (lang === 'de' ? 'z. B. ' : 'e.g. ') + numFmt(d, lang); };
 export const mainInput = inputs => inputs.find(i => i.main) || inputs.find(i => i.type === 'money');
-export function promptHtml(inputs, lang = 'en') {
-  const m = mainInput(inputs); const l = m ? m.label : '';
-  const t = lang === 'de' ? `Geben Sie oben „${l}“ ein, dann erscheint Ihr Ergebnis hier.` : `Enter your ${l.charAt(0).toLowerCase() + l.slice(1)} and your result appears here.`;
+const lc = l => /^[A-Z][a-z]/.test(l) ? l.charAt(0).toLowerCase() + l.slice(1) : l;
+export function promptHtml(inputs, lang = 'en', need = null) {
+  const S = STR[lang] || STR.en;
+  const list = (need && need.length ? need : [mainInput(inputs), ...inputs.filter(i => i.required && !i.main)].filter(Boolean)).slice(0, 3);
+  const labels = list.map(i => i.label);
+  const join = a => a.length <= 1 ? (a[0] || '') : `${a.slice(0, -1).join(', ')} ${S.and} ${a[a.length - 1]}`;
+  const t = lang === 'de' ? `Geben Sie oben ${join(labels.map(l => `„${l}“`))} ein, dann erscheint Ihr Ergebnis hier.` : `Enter your ${join(labels.map(lc))} and your result appears here.`;
   return `<div class="prompt"><p class="prompt-t">${esc(t)}</p><p class="muted">${esc(lang === 'de' ? 'Ergebnisse erscheinen beim Tippen. Ihre Zahlen bleiben auf Ihrem Gerät.' : 'Results update as you type. Your numbers stay on your device.')}</p></div>`;
 }
 
@@ -147,7 +174,8 @@ export function coerce(inputs, raw) {
     const x = raw[i.id];
     if (i.type === 'checkbox') v[i.id] = x === true || x === 'true' || x === '1' || x === 'on';
     else if (i.type === 'select') { if (i.options.some(o => String(o.value) === String(x))) v[i.id] = i.options.find(o => String(o.value) === String(x)).value; }
-    else { const n = Number(String(x).replace(/,/g, '')); if (Number.isFinite(n)) v[i.id] = n; }
+    else if (STRING_TYPES.has(i.type)) v[i.id] = String(x ?? '').trim();
+    else { const sx = String(x).replace(/,/g, '').trim(); const n = Number(sx); if (sx !== '' && Number.isFinite(n)) v[i.id] = n; else if (sx === '') v[i.id] = 0; }
   }
   return v;
 }

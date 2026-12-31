@@ -10,6 +10,9 @@ const OUT = join(ROOT, 'public');
 const SITE = 'https://dwers.com';
 const LEGACY = '/mnt/project-files/dwers/cloudflare-site/public'; // Dwers app files kept on dwers.com
 const BUILT = new Date().toISOString().slice(0, 10);
+// Release schedule: releases.json maps id -> 'YYYY-MM-DD'. An engine dated after BUILD_DATE is left out of the site entirely.
+const BUILD_DATE = process.env.BUILD_DATE || BUILT;
+const RELEASES = await readFile(join(dirname(fileURLToPath(import.meta.url)), 'releases.json'), 'utf8').then(JSON.parse).catch(() => ({}));
 
 const ORDER = ['uk-take-home-pay-calculator', 'australia-pay-calculator', 'us-paycheck-calculator', 'brutto-netto-rechner',
   'us-income-tax-calculator', 'canada-income-tax-calculator', 'australia-income-tax-calculator', 'hourly-to-salary-calculator',
@@ -19,7 +22,7 @@ const CATS = {
   'pay-and-salary': { en: 'Pay and salary', de: 'Gehalt und Lohn', blurb: 'Take-home pay, paychecks, hourly wages, overtime and bonuses.' },
   'income-tax': { en: 'Income tax', de: 'Einkommensteuer', blurb: 'Income tax, self-employment tax and capital gains tax.' },
   'pensions-and-loans': { en: 'Pensions and student loans', de: 'Rente und Studienkredite', blurb: 'Pension contributions, salary sacrifice and student loan repayments.' },
-  'everyday': { en: 'Everyday money', de: 'Alltag', blurb: 'Sales tax, VAT and other everyday sums.' },
+  'everyday': { en: 'Everyday', de: 'Alltag', blurb: 'Tips, discounts, grades, fuel, bills, budgets, sales tax and other everyday sums.' },
   'mortgages-and-loans': { en: 'Mortgages and loans', de: 'Kredite und Baufinanzierung', blurb: 'Mortgage payments, loans, refinancing, credit cards and paying off debt.' },
   'savings-and-investing': { en: 'Savings and investing', de: 'Sparen und Anlegen', blurb: 'Compound interest, savings goals, retirement, investment returns and inflation.' },
   'health-and-fitness': { en: 'Health and fitness', de: 'Gesundheit und Fitness', blurb: 'BMI, calories, body fat, pregnancy and other health calculators.' },
@@ -27,6 +30,8 @@ const CATS = {
   'dates-and-time': { en: 'Dates and time', de: 'Datum und Zeit', blurb: 'Age, days between dates, hours worked and time zones.' },
   'home-and-building': { en: 'Home and building', de: 'Haus und Bau', blurb: 'Concrete, square footage, paint, tiles, roofing and energy use.' },
   'conversions': { en: 'Conversions', de: 'Umrechnung', blurb: 'Length, weight, volume, temperature, cooking and more.' },
+  'science-and-tech': { en: 'Science and tech', de: 'Wissenschaft und Technik', blurb: "Ohm's law, wind chill, heat index, subnets, download times and other science sums." },
+  'business': { en: 'Business', de: 'Business', blurb: 'Profit margin, markup, commission, depreciation and break-even.' },
 };
 const COUNTRY = { ALL: 'All countries', US: 'United States', UK: 'United Kingdom', CA: 'Canada', AU: 'Australia', DE: 'Germany' };
 const ICON = { UK: ['£', ''], US: ['$', 'r'], CA: ['C$', ''], AU: ['A$', 'r'], DE: ['€', ''], ALL: ['%', 'r'] };
@@ -46,11 +51,14 @@ const exists = async p => { try { await stat(p); return true; } catch { return f
 // ---------- load engines ----------
 const engines = [];
 const skipped = [];
+const held = [];
+const shared = [];
 for (const f of (await readdir(join(ROOT, 'engines'))).filter(f => f.endsWith('.js')).sort()) {
   try {
     const mod = await import(pathToFileURL(join(ROOT, 'engines', f)).href + `?t=${Date.now()}`);
-    if (!mod.META || !mod.INPUTS || typeof mod.calculate !== 'function') continue; // shared module
+    if (!mod.META || !mod.INPUTS || typeof mod.calculate !== 'function') { shared.push(f); continue; } // shared module
     const m = mod.META;
+    if (RELEASES[m.id] && RELEASES[m.id] > BUILD_DATE) { held.push(`${m.id} (${RELEASES[m.id]})`); continue; }
     if (m.id !== f.replace(/\.js$/, '')) throw new Error(`META.id ${m.id} does not match file name`);
     const dv = defaults(mod.INPUTS);
     const r = mod.calculate(dv);
@@ -78,8 +86,9 @@ await write('assets/render.js', renderSrc);
 await write('assets/receipt.js', receiptSrc);
 await write('assets/calc.js', calcSrc);
 await write('assets/home.js', homeSrc);
+await write('assets/request.js', await readFile(join(ROOT, 'site/request.js'), 'utf8'));
 const engHash = {};
-for (const f of (await readdir(join(ROOT, 'engines'))).filter(f => f.endsWith('.js'))) {
+for (const f of [...shared, ...engines.map(e => e.file)]) {
   const src = await readFile(join(ROOT, 'engines', f), 'utf8');
   engHash[f] = hash(src);
   await write(`engines/${f}`, src);
@@ -119,7 +128,7 @@ function top(lang = 'en') {
 function foot(lang = 'en') {
   const de = lang === 'de';
   return `<footer class="foot"><div class="wrap"><span>© ${BUILT.slice(0, 4)} Dwers · ${de ? 'Information, keine Finanzberatung' : 'Information, not financial advice'}</span>
-<span><a href="/about">${de ? 'Über uns' : 'About'}</a> · <a href="/about#how-we-check">${de ? 'So prüfen wir' : 'How we check'}</a> · <a href="/site-privacy">${de ? 'Datenschutz' : 'Privacy'}</a> · <a href="https://app.dwers.com">${de ? 'Dwers-App' : 'Dwers app'}</a></span></div></footer>`;
+<span><a href="/about">${de ? 'Über uns' : 'About'}</a> · <a href="/about#how-we-check">${de ? 'So prüfen wir' : 'How we check'}</a> · <a href="/site-privacy">${de ? 'Datenschutz' : 'Privacy'}</a> · <a href="/request-a-calculator">${de ? 'Rechner anfragen' : 'Request a calculator'}</a> · <a href="https://app.dwers.com">${de ? 'Dwers-App' : 'Dwers app'}</a></span></div></footer>`;
 }
 const card = e => { const [s, c] = ICON[e.meta.country] || ICON.ALL; return `<a class="card" href="/${e.meta.id}" data-c="${esc(e.meta.country)}" data-search="${esc([e.meta.title, e.meta.short, COUNTRY[e.meta.country] || '', e.meta.description].join(' ').toLowerCase())}"><span class="ic ${c}" aria-hidden="true">${esc(s)}</span><h3>${esc(e.meta.short)}</h3><p>${esc(COUNTRY[e.meta.country] || '')} · ${esc(e.meta.year)}</p></a>`; };
 const org = { '@type': 'Organization', name: 'Dwers', url: SITE + '/', logo: SITE + '/icons/icon-512.png' };
@@ -136,7 +145,7 @@ for (const e of engines) {
   const mainTxt = main ? (main.type === 'money' ? money(e.def[main.id], cur, lang, false) : String(e.def[main.id])) : '';
   const headTxt = money(periodic ? e.res.headline.amount / divisor(p, e.res) : e.res.headline.amount, cur, lang, periodic ? null : true);
   const cmpDefault = main ? Math.round((Number(e.def[main.id]) || 0) * 1.2 * 100) / 100 : 0;
-  const related = engines.filter(x => x !== e && (x.meta.country === m.country || x.cat === e.cat)).slice(0, 6);
+  const related = [...engines.filter(x => x !== e && x.cat === e.cat), ...engines.filter(x => x !== e && x.cat !== e.cat && x.meta.country === m.country && m.country !== 'ALL')].slice(0, 6);
   const catName = CATS[e.cat][lang];
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: m.title, url: SITE + path, description: m.description, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: lang, dateModified: m.checked, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: m.currency }, publisher: org },
@@ -175,6 +184,7 @@ ${m.assumptions?.length ? `<h3>${esc(S.assumptions)}</h3><ul>${m.assumptions.map
 ${m.guide ? `<section class="sec prose" aria-labelledby="g-h"><h2 id="g-h">${esc(S.guide)}</h2>${m.guide.split(/\n\n+/).map(x => `<p>${esc(x)}</p>`).join('')}</section>` : ''}
 ${m.faq?.length ? `<section class="faq prose" aria-labelledby="f-h"><h2 id="f-h">${esc(S.faq)}</h2>${m.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
 ${related.length ? `<section class="sec related" aria-labelledby="r-h"><h2 id="r-h">${esc(S.related)}</h2><div class="grid">${related.map(card).join('')}</div></section>` : ''}
+${m.lang === 'de' ? '' : `<p class="reqline">Missing something? <a class="btn ghost" href="/request-a-calculator?from=${esc(m.id)}">Request a calculator</a></p>`}
 <p class="disclaimer">${esc(S.notAdvice)}</p>
 </main>
 ${foot(lang)}
@@ -209,22 +219,21 @@ const homeLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Dwers', url: SITE + '/', publisher: org },
   { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: engines.map((e, k) => ({ '@type': 'ListItem', position: k + 1, url: `${SITE}/${e.meta.id}`, name: e.meta.title })) },
 ];
-await write('index.html', `${head({ title: 'Free money calculators: take-home pay, tax and paychecks | Dwers', desc: 'Free take-home pay, paycheck and income tax calculators for the US, UK, Canada, Australia and Germany, with current rates and answers as you type.', path: '/', jsonld: homeLd })}
+await write('index.html', `${head({ title: 'Free online calculators: money, tax, health, math and more | Dwers', desc: `${engines.length} free calculators for pay, tax, mortgages, health, math, dates and conversions, checked against official sources, with answers as you type.`, path: '/', jsonld: homeLd })}
 ${top()}
 <main id="main">
 <section class="hero"><div class="wrap">
-<div><h1>Free money calculators with current tax rates</h1>
-<p>Take-home pay, paychecks and income tax for the US, UK, Canada, Australia and Germany. Answers as you type, with the source of every rate.</p>
-<form class="search" role="search"><label for="q" class="skip">Search calculators</label><input id="q" type="search" placeholder="Search, like UK take-home pay" autocomplete="off"><button class="btn">Find</button></form></div>
+<div><h1>Free calculators you can trust</h1>
+<p>${engines.length} calculators for pay, tax, mortgages, health, math, dates and more. Answers as you type, every one tested against official sources.</p>
+<form class="search" role="search"><label for="q" class="skip">Search calculators</label><input id="q" type="search" placeholder="Search, like mortgage, BMI or percentage" autocomplete="off"><button class="btn">Find</button></form></div>
 ${heroHtml}
 </div></section>
 <section class="sec"><div class="wrap">
 <h2 id="all-h">All calculators</h2>
 <div class="chips" role="group" aria-label="Filter by country">${countries.map(c => `<button type="button" class="chip" data-country="${c}" aria-pressed="${c === 'ALL'}">${esc(c === 'ALL' ? 'All' : COUNTRY[c])}</button>`).join('')}</div>
-<div class="grid" id="all">${engines.map(card).join('')}</div>
-<p id="none" class="muted" hidden>No calculator matches that yet. Try another word, like tax, pay or salary.</p>
-<h2 style="margin-top:44px">Categories</h2>
-<div class="chips">${usedCats.map(c => `<a class="chip" href="/${c}">${esc(CATS[c].en)}</a>`).join('')}</div>
+<div class="chips cats">${usedCats.map(c => `<a class="chip" href="/${c}">${esc(CATS[c].en)}</a>`).join('')}</div>
+<p id="none" class="none" hidden>No calculator for that yet. <a class="btn" id="req-link" href="/request-a-calculator">Request it</a></p>
+<div id="all">${usedCats.map(c => { const l = engines.filter(e => e.cat === c); return `<section class="catsec" data-cat="${c}"><h3><a href="/${c}">${esc(CATS[c].en)}</a> <span class="muted">${l.length}</span></h3><div class="grid">${l.map(card).join('')}</div></section>`; }).join('')}</div>
 <div class="ad-slot" hidden data-slot="home"></div>
 </div></section>
 <section class="appband"><div class="wrap"><div><h2>Track your money with the Dwers app</h2><p style="margin:6px 0 0">Your money book for income, expenses and shared loans with friends and family.</p></div><a class="btn red" href="https://app.dwers.com">Open the app</a></div></section>
@@ -263,14 +272,26 @@ await simple('/site-privacy', 'Privacy on the Dwers calculators', 'How the Dwers
 <p>This page covers the calculators on dwers.com. The Dwers money app has its own <a href="/privacy.html">privacy policy</a>.</p>
 <h2>What you type</h2><p>Calculations run in your browser. The numbers you enter are not sent to us. If you tap Save, the result is stored only on your device, in your browser's storage, and you can remove it at any time. A shared link contains the numbers you entered, so only share it with people you are happy to show them to.</p>
 <h2>Hosting</h2><p>The site is hosted by Cloudflare, which processes basic technical data such as your IP address to deliver pages and protect the site. Fonts are loaded from Google Fonts.</p>
-<h2>Problem reports</h2><p>If you send a problem report, we receive the page name and message you write. Please don't include personal details.</p>
+<h2>Searches, requests and problem reports</h2><p>When you search the calculator list, we store the search words, how many calculators matched, the day and your country (worked out by Cloudflare from your connection). When you send a calculator request or a problem report, we store what you wrote, the page, the day and your country. We never store your IP address, set cookies or link these to you, and we remove anything that looks like an email address, phone number or link. We use them only to decide which calculators to build or fix next.</p>
 <h2>Advertising</h2><p>The site may show advertising in future to keep the calculators free. Before any advertising that uses cookies is turned on, this page will be updated and visitors in the UK, the European Economic Area and Switzerland will be asked for consent.</p>
 <p class="muted">Last updated ${esc(fmtDate(BUILT, 'en'))}.</p>`);
+await simple('/request-a-calculator', 'Request a calculator', 'Tell us which calculator you need. Requests are anonymous and checked every day.', `
+<h1 style="margin-top:24px">Request a calculator</h1>
+<p>Can't find the calculator you need, or want a feature added to one? Tell us below. We read every request each day and build the most wanted ones first.</p>
+<form class="fb" id="reqform" method="post" action="/api/request">
+<label for="rq-calc">Which calculator?</label><input id="rq-calc" name="calculator" maxlength="80" required placeholder="e.g. Pakistan income tax, solar panel size">
+<label for="rq-det">What should it work out? (optional)</label><textarea id="rq-det" name="details" rows="4" maxlength="400" placeholder="e.g. monthly tax on my salary for 2026-27"></textarea>
+<label for="rq-cty">For which country? (optional)</label><select id="rq-cty" name="market"><option value="">Any country</option>${[['US', 'United States'], ['UK', 'United Kingdom'], ['CA', 'Canada'], ['AU', 'Australia'], ['DE', 'Germany'], ['PK', 'Pakistan'], ['IN', 'India'], ['AE', 'United Arab Emirates'], ['SA', 'Saudi Arabia'], ['OTHER', 'Another country']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+<input type="hidden" name="page" id="rq-page" value="">
+<p><button class="btn red" type="submit">Send request</button></p></form>
+<p class="muted">Requests are anonymous. We don't ask for your name or email and don't store your IP address. Please don't include personal details.</p>
+<script type="module" src="/assets/request.js?v=${hash(await readFile(join(ROOT, 'site/request.js'), 'utf8'))}"></script>`);
+await simple('/thanks-request', 'Thanks for your request', 'Thanks for your request.', `<h1 style="margin-top:24px">Thanks, we got your request</h1><p>We check requests every day and build the most wanted calculators first. <a href="/">Back to the calculators</a>.</p>`, { noindex: true });
 await simple('/404', 'Page not found', 'This page does not exist.', `<h1 style="margin-top:24px">Page not found</h1><p>That page doesn't exist. Try the <a href="/">calculator list</a>.</p>`, { noindex: true });
 await simple('/thanks', 'Thanks for your report', 'Thanks for your report.', `<h1 style="margin-top:24px">Thanks</h1><p>Your report was received. <a href="/">Back to the calculators</a>.</p>`, { noindex: true });
 
 // ---------- sitemap, robots, manifest, sw ----------
-const urls = [['/', BUILT], ...usedCats.map(c => [`/${c}`, BUILT]), ...engines.map(e => [`/${e.meta.id}`, e.meta.checked]), ['/about', BUILT], ['/site-privacy', BUILT]];
+const urls = [['/', BUILT], ...usedCats.map(c => [`/${c}`, BUILT]), ...engines.map(e => [`/${e.meta.id}`, e.meta.checked]), ['/about', BUILT], ['/site-privacy', BUILT], ['/request-a-calculator', BUILT]];
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `<url><loc>${SITE}${u}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 await write('manifest.webmanifest', JSON.stringify({ id: '/', name: 'Dwers calculators', short_name: 'Dwers', description: 'Free take-home pay and tax calculators with current rates.', start_url: '/', scope: '/', display: 'standalone', background_color: '#e84430', theme_color: '#e84430', lang: 'en', categories: ['finance', 'utilities'], icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/icons/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' }, { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 2));
@@ -295,4 +316,5 @@ self.addEventListener('fetch', e => {
 `);
 
 console.log(`Built ${engines.length} calculators: ${engines.map(e => e.meta.id).join(', ')}`);
+if (held.length) console.log(`Held for later release (${held.length}): ${held.join(', ')}`);
 if (skipped.length) console.log(`Skipped:\n  ${skipped.join('\n  ')}`);
