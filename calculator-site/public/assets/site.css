@@ -164,3 +164,4 @@ form.fb label{display:block;font-weight:800;margin:10px 0 4px}
 .tabs button[aria-selected=true]{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red2)}
 .btn.wa{background:#25d366;color:#08331a;box-shadow:0 5px 0 #179c48}
 @media print{.ractions,.addmsg,.cbtns,.list,.dlg{display:none!important}.cbox,.rbox{box-shadow:none;border:1px solid #ccc}}
+/* v2 layout */
