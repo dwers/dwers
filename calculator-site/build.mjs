@@ -182,7 +182,7 @@ ${m.assumptions?.length ? `<h3>${esc(S.assumptions)}</h3><ul>${m.assumptions.map
 
 <div class="ad-slot" hidden data-slot="in-content"></div>
 ${m.guide ? `<section class="sec prose" aria-labelledby="g-h"><h2 id="g-h">${esc(S.guide)}</h2>${m.guide.split(/\n\n+/).map(x => `<p>${esc(x)}</p>`).join('')}</section>` : ''}
-${m.faq?.length ? `<section class="faq prose" aria-labelledby="f-h"><h2 id="f-h">${esc(S.faq)}</h2>${m.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
+${m.faq?.length ? `<section class="faq prose" aria-labelledby="faq-head"><h2 id="faq-head">${esc(S.faq)}</h2>${m.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
 ${related.length ? `<section class="sec related" aria-labelledby="r-h"><h2 id="r-h">${esc(S.related)}</h2><div class="grid">${related.map(card).join('')}</div></section>` : ''}
 ${m.lang === 'de' ? '' : `<p class="reqline">Missing something? <a class="btn ghost" href="/request-a-calculator?from=${esc(m.id)}">Request a calculator</a></p>`}
 <p class="disclaimer">${esc(S.notAdvice)}</p>

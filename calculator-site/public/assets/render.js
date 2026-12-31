@@ -152,10 +152,18 @@ export function filled(i, raw) {
   return i.main && !i.allowZero ? n > 0 : true;
 }
 // Inputs still needed before a result can show: the main input and every required one.
-export function missing(inputs, rawOf) { return inputs.filter(i => (i.main || i.required) && !filled(i, rawOf(i))); }
+const PICK = new Set(['select', 'checkbox']);
+export function missing(inputs, rawOf) {
+  const gate = i => (i.main && !PICK.has(i.type)) || i.required;
+  const need = inputs.filter(i => gate(i) && !filled(i, rawOf(i)));
+  if (inputs.some(gate)) return need;
+  // The main input is a choice (e.g. a shape): wait until at least one box the visitor types into is filled.
+  const boxes = inputs.filter(i => !PICK.has(i.type) && isBlank(i));
+  return boxes.length && !boxes.some(i => filled({ ...i, main: false }, rawOf(i))) ? [boxes[0]] : [];
+}
 const numFmt = (n, lang) => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 2 }).format(n);
 export const hintFor = (i, lang = 'en') => { if (i.placeholder) return i.placeholder; if (STRING_TYPES.has(i.type)) return i.default ? (lang === 'de' ? 'z. B. ' : 'e.g. ') + i.default : ''; const d = Number(i.default) || 0; if (!d) return '0'; return (lang === 'de' ? 'z. B. ' : 'e.g. ') + numFmt(d, lang); };
-export const mainInput = inputs => inputs.find(i => i.main) || inputs.find(i => i.type === 'money');
+export const mainInput = inputs => { const m = inputs.find(i => i.main); return m && !PICK.has(m.type) ? m : inputs.find(i => !PICK.has(i.type) && isBlank(i)) || m || inputs.find(i => i.type === 'money'); };
 const lc = l => /^[A-Z][a-z]/.test(l) ? l.charAt(0).toLowerCase() + l.slice(1) : l;
 export function promptHtml(inputs, lang = 'en', need = null) {
   const S = STR[lang] || STR.en;

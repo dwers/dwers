@@ -1,5 +1,5 @@
 // Calculator page behaviour: live results, period toggle, compare, save, share, print.
-import { renderResult, coerce, money, pickPeriod, divisor, STR, esc, promptHtml, fmtLine, isBlank, headText, missing, NUMERIC, STRING_TYPES } from './render.js?v=ae4ee893a7';
+import { renderResult, coerce, money, pickPeriod, divisor, STR, esc, promptHtml, fmtLine, isBlank, headText, missing, NUMERIC, STRING_TYPES } from './render.js?v=dea2825448';
 const tag = document.querySelector('script[data-engine]');
 const lang = document.documentElement.lang === 'de' ? 'de' : 'en';
 const S = STR[lang];

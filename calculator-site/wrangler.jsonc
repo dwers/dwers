@@ -14,7 +14,9 @@
     { "pattern": "dwers.com", "custom_domain": true },
     { "pattern": "www.dwers.com", "custom_domain": true },
     { "pattern": "app.dwers.com", "custom_domain": true }
-  ]
+  ],
+  // Demand log: search terms, calculator requests and problem reports (no personal data). Schema: src/demand-schema.sql
+  "d1_databases": [{ "binding": "DEMAND", "database_name": "dwers-demand", "database_id": "0b782bc0-0015-40f4-9c03-61ad9d2af106" }]
   // Optional: bind a KV namespace as FEEDBACK to keep problem reports:
   // "kv_namespaces": [{ "binding": "FEEDBACK", "id": "<namespace id>" }]
 }

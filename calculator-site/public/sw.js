@@ -1,6 +1,6 @@
 // Service worker for the dwers.com calculators. Replaces the old Dwers app worker at this scope.
-const VERSION = 'dwers-calc-c03d6a989c';
-const PRECACHE = ['/', '/assets/site.css?v=13dd15884c', '/assets/render.js?v=ae4ee893a7', '/assets/calc.js?v=1bdafa5331', '/assets/home.js?v=0e91168500'];
+const VERSION = 'dwers-calc-f8ffaf42de';
+const PRECACHE = ['/', '/assets/site.css?v=13dd15884c', '/assets/render.js?v=dea2825448', '/assets/calc.js?v=091b2d6c07', '/assets/home.js?v=af27d5ccf6'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(PRECACHE)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

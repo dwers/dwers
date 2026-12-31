@@ -8,14 +8,16 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const PUB = join(ROOT, 'public');
 const tmp = await mkdtemp(join(tmpdir(), 'calc-'));
 const renderUrl = pathToFileURL(join(PUB, 'assets/render.js')).href;
-const { isBlank } = await import(renderUrl);
+const { isBlank, mainInput } = await import(renderUrl);
 let calcSrc = (await readFile(join(PUB, 'assets/calc.js'), 'utf8')).replace(/'\.\/render\.js\?v=\w+'/, `'${renderUrl}'`);
 calcSrc = calcSrc.replace('await import(tag.dataset.engine)', 'await import(globalThis.__ENGINE)');
 let n = 0;
 const ids = (await readdir(PUB, { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
+const fails = [];
 for (const id of ids) {
   let html; try { html = await readFile(join(PUB, id, 'index.html'), 'utf8'); } catch { continue; }
   const m = html.match(/data-engine="\/engines\/([^"?]+)\?v=\w+"/); if (!m || !html.includes('/assets/calc.js')) continue;
+  try {
   const eng = await import(pathToFileURL(join(PUB, 'engines', m[1])).href);
   const handlers = {}; const on = (k) => (t, f) => { (handlers[k + ':' + t] ||= []).push(f); };
   const fields = {}; const sliders = {};
@@ -41,18 +43,21 @@ for (const id of ids) {
   const f = join(tmp, `${id}.mjs`); await writeFile(f, calcSrc);
   await import(pathToFileURL(f).href);
   const main = eng.INPUTS.find(i => i.main);
-  if (main) {
+  if (main && !main.today) {
     assert.ok(answer.innerHTML.includes('class="prompt"') && !answer.innerHTML.includes('ans-big'), `${id}: starts empty, no sample result`); n++;
     handlers['add:click'][0]({ currentTarget: byId.add }); assert.equal(store['dwers:list'], undefined, `${id}: nothing to add while empty`); assert.ok(addmsg.textContent.length > 0, `${id}: tells visitor to enter numbers`); n++;
-    fields[main.id].value = String(main.default); handlers['form:input'][0]({ target: fields[main.id] });
+    for (const i of eng.INPUTS.filter(i => !i.main && !i.advanced && fields[i.id] && !fields[i.id].value && i.type !== 'select' && i.type !== 'checkbox')) fields[i.id].value = String(i.default);
+    fields[main.id].value = String(main.default);
+    if (['select', 'checkbox'].includes(main.type)) { const gm = mainInput(eng.INPUTS); if (gm && gm !== main) fields[gm.id].value = String(gm.default || 5); }
+    handlers['form:input'][0]({ target: fields[main.id] });
   }
   assert.ok(answer.innerHTML.includes('ans-big'), `${id}: renders once a value is entered`); n++;
   const before = answer.innerHTML;
-  if (main) {
+  if (main && ['money', 'number', 'percent'].includes(main.type)) {
     fields[main.id].value = String(Number(main.default) * 2 + 1);
     handlers['form:input'][0]({ target: fields[main.id] });
     assert.notEqual(answer.innerHTML, before, `${id}: re-renders on input`); n++;
-    assert.ok(cmpout.innerHTML.includes('<table>'), `${id}: compare table`); n++;
+    if (eng.META.compare !== false) { assert.ok(cmpout.innerHTML.includes('<table>'), `${id}: compare table`); n++; }
   }
   for (const i of eng.INPUTS.filter(i => i.type === 'select')) for (const o of i.options) {
     fields[i.id].value = String(o.value); handlers['form:change'][0]({ target: fields[i.id] });
@@ -73,7 +78,9 @@ for (const id of ids) {
   const txt = Buffer.from(pdf).toString('latin1');
   assert.ok(txt.startsWith('%PDF-1.4') && txt.includes('%%EOF') && txt.includes('/WinAnsiEncoding'), `${id}: receipt PDF builds`); n++;
   handlers['clear:click'][0]({});
-  assert.ok(answer.innerHTML.includes('class="prompt"'), `${id}: clear empties the result`); n++;
+  if (!main?.today) { assert.ok(answer.innerHTML.includes('class="prompt"'), `${id}: clear empties the result`); n++; }
   console.log('PASS client', id);
+  } catch (e) { fails.push(`${id}: ${String(e.message).split("\n")[0]}`); }
 }
+if (fails.length) { console.log("FAILED:\n" + fails.join("\n")); process.exit(1); }
 console.log(`${n} client checks passed`);
