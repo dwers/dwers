@@ -8,10 +8,10 @@
 //  [2001]  26 USC 2001(c) https://www.law.cornell.edu/uscode/text/26/2001 : bracket bases $1,800 at $10,000 ... $155,800 at
 //          $500,000, $345,800 at $1,000,000.
 //  [2010]  26 USC 2010(c)(4) https://www.law.cornell.edu/uscode/text/26/2010 : DSUE = lesser of basic exclusion amount and unused exclusion.
-//  [PY]    python3 -c "S=[(0,0,.18),...,(1000000,345800,.40)]; def T(a): ...; print(T(15000000),T(15480000),T(5000),T(15000),T(123456))"
-//          -> 5945800.0 6137800.0 900.0 2800.0 30836.8 ; max(0,T(base)-T(ex)) for (20e6,B) 1808000, (40e6,B+15e6) 3808000,
-//          (18e6,B) 1008000, (10e6,B) 0 ; 2026 T(20e6)-T(15e6) = 2000000 ; T(20e6)-300000-T(B) = 1508000 ;
-//          T(30e6-2e6-5e6-1e6-0.5e6)-T(B) = 2408000
+//  [PY]    python3 -c "S=[(0,0,.18),(10000,1800,.20),(20000,3800,.22),(40000,8200,.24),(60000,13000,.26),(80000,18200,.28),(100000,23800,.30),(150000,38800,.32),(250000,70800,.34),(500000,155800,.37),(750000,248300,.39),(1000000,345800,.40)]
+//          T=lambda a: (lambda r: r[1]+(a-r[0])*r[2])(([x for x in S if a>x[0]] or [S[0]])[-1]); B=15480000
+//          print(T(15e6),T(B),T(5000),T(15000),T(123456),T(20e6)-T(B),T(40e6)-T(B+15e6),T(18e6)-T(B),T(20e6)-T(15e6),T(20e6)-300000-T(B),T(21.5e6)-T(B))"
+//          -> 5945800 6137800 900 2800 30836.8 1808000 3808000 1008000 2000000 1508000 2408000
 // Tolerance: $0.01 (exact statute arithmetic).
 import assert from 'node:assert/strict';
 import { calculate, tentativeTax, BEA } from '../engines/estate-tax-calculator.js';

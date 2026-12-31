@@ -47,7 +47,7 @@ export const META = {
     'The marital deduction assumes the surviving spouse is a US citizen (property left to a non-citizen spouse generally needs a qualified domestic trust).',
     'Gift tax payable on lifetime gifts is the amount you enter; with gifts inside the exclusion it is usually zero.',
     'The deceased spousal unused exclusion (DSUE) is the figure from the late spouse\'s timely filed Form 706; it can never exceed the basic exclusion amount, and the calculator caps it there.',
-    'Other credits (foreign death taxes, tax on prior transfers) and the generation-skipping transfer tax are not included.',
+    'Other credits (foreign death taxes, tax on prior transfers), the restored exclusion amount (Form 706 line 9c) and the generation-skipping transfer tax are not included.',
   ],
   method: [
     'Taxable estate = gross estate - debts and expenses - marital deduction - charitable deduction - state death taxes.',

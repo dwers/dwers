@@ -85,7 +85,7 @@ export const META = {
   description: 'Average a list of yearly returns (simple and compound), or find the money-weighted yearly return of an account with dated deposits and withdrawals.',
   checked: '2026-12-31',
   sources: [
-    { label: 'U.S. SEC Form N-1A: average annual total return P(1 + T)^n = ERV', url: 'https://www.sec.gov/rules/extra/formn1a.htm' },
+    { label: 'U.S. SEC, Form N-1A filing (Institutional Investor Trust): average annual total return P(1 + T)^n = ERV', url: 'https://www.sec.gov/Archives/edgar/data/0001493561/000149356110000007/iit100903n1a.htm' },
     { label: 'Nasdaq glossary: dollar-weighted rate of return (the internal rate of return of the cash flows)', url: 'https://www.nasdaq.com/glossary/d/dollar-weighted-rate-of-return' },
     { label: 'Microsoft Support: XIRR function (365-day year and worked example, 37.34%)', url: 'https://support.microsoft.com/en-us/office/xirr-function-de1242ec-6477-445b-b11b-a303ad9adc9d' },
   ],
@@ -109,8 +109,8 @@ export const META = {
 };
 
 export const INPUTS = [
-  { id: 'start', label: 'Starting value', type: 'money', default: 10000, min: 0, step: 100, main: true },
-  { id: 'mode', label: 'Work out', type: 'select', default: 'list', options: [{ value: 'list', label: 'Average of yearly returns (list)' }, { value: 'flows', label: 'Money-weighted return (dated cash flows)' }] },
+  { id: 'start', label: 'Starting value', type: 'money', default: 10000, min: 0, step: 100, allowZero: true, help: 'For a list of returns this only sets the ending value shown; enter 0 if you just want the averages.' },
+  { id: 'mode', label: 'Work out', type: 'select', default: 'list', main: true, options: [{ value: 'list', label: 'Average of yearly returns (list)' }, { value: 'flows', label: 'Money-weighted return (dated cash flows)' }] },
   { id: 'returns', label: 'Yearly returns in % (for a list)', type: 'text', default: '', placeholder: 'e.g. 10, -5, 20' },
   { id: 'startDate', label: 'Start date (for cash flows)', type: 'date', default: '' },
   { id: 'endDate', label: 'End date (for cash flows)', type: 'date', default: '' },
