@@ -16,7 +16,7 @@ t('date, time and text boxes render as their own input types, empty', () => {
   assert.match(html, /<input type="date" id="f-start" name="start" value=""/);
   assert.match(html, /<input type="time" id="f-at" name="at" value=""/);
   assert.match(html, /<input type="text" id="f-list" name="list" value="" placeholder="e.g. 1, 2, 3"/);
-  assert.match(html, /name="asof" value="2027-01-01"[^>]*data-today="1"/);
+  assert.match(html, /name="asof" value=""[^>]*data-today="1"/);
   assert.ok(!/class="slider"/.test(html), 'no slider for a date main input');
 });
 t('blank rules', () => { assert.ok(isBlank(INPUTS[0]) && isBlank(INPUTS[1]) && !isBlank(INPUTS[2]) && isBlank(INPUTS[3]) && !isBlank(INPUTS[4])); });

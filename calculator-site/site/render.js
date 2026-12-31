@@ -118,7 +118,7 @@ export function renderInputs(inputs, values, lang = 'en', currency = 'USD') {
       const blankS = isBlank(i);
       const ph = i.type === 'text' ? ` placeholder="${esc(hintFor(i, lang))}"` : '';
       const im = i.inputmode ? ` inputmode="${esc(i.inputmode)}"` : '';
-      return `<div class="field${i.main ? ' main' : ''}"><label for="${id}">${esc(i.label)}</label><div class="inbox"><input type="${i.type}" id="${id}" name="${esc(i.id)}" value="${blankS ? '' : esc(v)}"${ph}${im}${i.today ? ' data-today="1"' : ''}${i.type === 'text' ? ' autocomplete="off" spellcheck="false"' : ''}${i.maxlength ? ` maxlength="${i.maxlength}"` : ''}${desc}></div>${help}</div>`;
+      return `<div class="field${i.main ? ' main' : ''}"><label for="${id}">${esc(i.label)}</label><div class="inbox"><input type="${i.type}" id="${id}" name="${esc(i.id)}" value="${blankS || i.today ? '' : esc(v)}"${ph}${im}${i.today ? ' data-today="1"' : ''}${i.type === 'text' ? ' autocomplete="off" spellcheck="false"' : ''}${i.maxlength ? ` maxlength="${i.maxlength}"` : ''}${desc}></div>${help}</div>`;
     }
     if (i.type === 'checkbox') return `<div class="field check"><input type="checkbox" id="${id}" name="${esc(i.id)}"${v ? ' checked' : ''}${desc}><label for="${id}">${esc(i.label)}</label>${help}</div>`;
     const pre = i.type === 'money' ? `<span class="pre">${esc(sym)}</span>` : '';

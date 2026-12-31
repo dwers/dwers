@@ -127,7 +127,7 @@ function top(lang = 'en') {
 }
 function foot(lang = 'en') {
   const de = lang === 'de';
-  return `<footer class="foot"><div class="wrap"><span>© ${BUILT.slice(0, 4)} Dwers · ${de ? 'Information, keine Finanzberatung' : 'Information, not financial advice'}</span>
+  return `<footer class="foot"><div class="wrap"><span>© ${BUILT.slice(0, 4)} Dwers · ${de ? 'Information, keine Finanzberatung' : 'Information only, not professional advice'}</span>
 <span><a href="/about">${de ? 'Über uns' : 'About'}</a> · <a href="/about#how-we-check">${de ? 'So prüfen wir' : 'How we check'}</a> · <a href="/site-privacy">${de ? 'Datenschutz' : 'Privacy'}</a> · <a href="/request-a-calculator">${de ? 'Rechner anfragen' : 'Request a calculator'}</a> · <a href="https://app.dwers.com">${de ? 'Dwers-App' : 'Dwers app'}</a></span></div></footer>`;
 }
 const card = e => { const [s, c] = ICON[e.meta.country] || ICON.ALL; return `<a class="card" href="/${e.meta.id}" data-c="${esc(e.meta.country)}" data-search="${esc([e.meta.title, e.meta.short, COUNTRY[e.meta.country] || '', e.meta.description].join(' ').toLowerCase())}"><span class="ic ${c}" aria-hidden="true">${esc(s)}</span><h3>${esc(e.meta.short)}</h3><p>${esc(COUNTRY[e.meta.country] || '')} · ${esc(e.meta.year)}</p></a>`; };
@@ -158,7 +158,7 @@ ${top(lang)}
 <main id="main" class="wrap">
 <nav class="crumbs" aria-label="${lang === 'de' ? 'Brotkrumen' : 'Breadcrumb'}"><a href="/">${esc(S.home)}</a> / <a href="/${e.cat}">${esc(catName)}</a> / <span>${esc(m.short)}</span></nav>
 <div class="phead"><h1>${esc(m.title)}</h1><p>${esc(m.description)}</p>
-<span class="badge">${esc(S.updated)} ${esc(m.year)} · ${esc(S.badgeChecked)} ${esc(fmtDate(m.checked, lang))}</span></div>
+<span class="badge">${['pay-and-salary','income-tax','pensions-and-loans','mortgages-and-loans','savings-and-investing','everyday','business'].includes(e.cat) ? `${esc(S.updated)} ${esc(m.year)} · ${esc(S.badgeChecked)}` : (lang === 'de' ? 'Geprüft am' : 'Checked')} ${esc(fmtDate(m.checked, lang))}</span></div>
 <div class="calcgrid">
 <section class="cbox" aria-labelledby="in-h"><h2 class="boxh" id="in-h">${esc(S.inputsTitle)}</h2>
 <form id="calc" class="cform" novalidate aria-label="${esc(m.short)}">${renderInputs(e.inputs, e.def, lang, cur)}</form>
@@ -172,7 +172,7 @@ ${top(lang)}
 <div class="ad-slot" hidden data-slot="after-answer"></div>
 <section class="sec list" aria-labelledby="ls-h" style="padding-bottom:0"><h2 id="ls-h" style="font-size:28px">${esc(S.listTitle)} <span id="listcount" class="muted"></span></h2><div id="calclist"><p class="muted">${esc(S.listNone)}</p></div>
 <div class="actions" id="listactions" hidden><button type="button" class="btn red" id="pdf2">${esc(S.pdf)}</button><button type="button" class="btn ghost small" id="clearlist">${esc(S.clearList)}</button></div></section>
-${main ? `<section class="sec cmp panel" aria-labelledby="cmp-h" style="margin-top:22px;padding:20px"><h2 id="cmp-h" style="font-size:28px">${esc(S.compare)}</h2>
+${main && ['money', 'number', 'percent'].includes(main.type) && m.compare !== false ? `<section class="sec cmp panel" aria-labelledby="cmp-h" style="margin-top:22px;padding:20px"><h2 id="cmp-h" style="font-size:28px">${esc(S.compare)}</h2>
 <div class="field"><label for="cmpval">${esc(S.compareWith)}: ${esc(main.label)}</label><div class="inbox"><input type="number" inputmode="decimal" id="cmpval" value="" placeholder="${esc(lang === 'de' ? 'Anderen Betrag eingeben' : 'Type another amount')}" step="${main.step ?? 'any'}"></div></div><div id="cmpout" aria-live="polite"></div></section>` : ''}
 <section class="sec method prose" aria-labelledby="m-h"><h2 id="m-h">${esc(S.method)}</h2>
 <ol>${(m.method || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
@@ -185,7 +185,7 @@ ${m.guide ? `<section class="sec prose" aria-labelledby="g-h"><h2 id="g-h">${esc
 ${m.faq?.length ? `<section class="faq prose" aria-labelledby="faq-head"><h2 id="faq-head">${esc(S.faq)}</h2>${m.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
 ${related.length ? `<section class="sec related" aria-labelledby="r-h"><h2 id="r-h">${esc(S.related)}</h2><div class="grid">${related.map(card).join('')}</div></section>` : ''}
 ${m.lang === 'de' ? '' : `<p class="reqline">Missing something? <a class="btn ghost" href="/request-a-calculator?from=${esc(m.id)}">Request a calculator</a></p>`}
-<p class="disclaimer">${esc(S.notAdvice)}</p>
+<p class="disclaimer">${esc(e.cat === 'health-and-fitness' ? 'General information, not medical advice. Results are estimates.' : ['pay-and-salary','income-tax','pensions-and-loans','mortgages-and-loans','savings-and-investing','everyday','business'].includes(e.cat) ? S.notAdvice : 'Results are for information. Check anything important before you rely on it.')}</p>
 </main>
 ${foot(lang)}
 <script type="module" src="/assets/calc.js?v=${V.calc}" data-engine="/engines/${e.file}?v=${engHash[e.file]}"></script>

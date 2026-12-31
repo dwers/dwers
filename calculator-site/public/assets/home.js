@@ -1,5 +1,5 @@
 // Home page: instant search, country filter, live mini calculator in the 3D card.
-import { money, esc } from './render.js?v=dea2825448';
+import { money, esc } from './render.js?v=716fc95c8f';
 const cards = [...document.querySelectorAll('#all .card')];
 const q = document.getElementById('q');
 const chips = [...document.querySelectorAll('[data-country]')];
