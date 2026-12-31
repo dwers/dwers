@@ -33,11 +33,11 @@ export const META = {
   description: 'Find when to go to bed for your wake-up time, or when to wake up for your bedtime, using 90-minute sleep cycles and about 15 minutes to fall asleep.',
   checked: '2026-12-31',
   sources: [
-    { label: 'CDC: About Sleep (adults 18-60 need 7 or more hours; 61-64 7-9 hours; 65+ 7-8 hours)', url: 'https://cdc.gov/sleep/about/' },
+    { label: 'CDC: About Sleep (adults 18-60 need 7 or more hours; 61-64 7-9 hours; 65+ 7-8 hours)', url: 'https://www.cdc.gov/sleep/about/index.html' },
     { label: 'Watson NF et al. Recommended Amount of Sleep for a Healthy Adult, AASM/SRS consensus, Sleep 2015 (PMC4434546)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/' },
     { label: 'NHLBI (NIH): How Sleep Works, a cycle starts over every 80 to 100 minutes, four to six cycles a night', url: 'https://www.nhlbi.nih.gov/health/sleep/stages-of-sleep' },
     { label: 'NINDS (NIH): Brain Basics, Understanding Sleep (REM first occurs about 90 minutes after falling asleep)', url: 'https://www.ninds.nih.gov/Disorders/Patient-Caregiver-Education/Understanding-Sleep' },
-    { label: 'Cleveland Clinic: most people need about 10 to 20 minutes to fall asleep', url: 'https://health.clevelandclinic.org/how-long-does-it-take-to-fall-asleep?format=jpg' },
+    { label: 'Cleveland Clinic: most people need about 10 to 20 minutes to fall asleep', url: 'https://health.clevelandclinic.org/how-long-does-it-take-to-fall-asleep' },
   ],
   assumptions: [
     'Each sleep cycle is taken as 90 minutes, the middle of the 80-100 minutes NHLBI gives; real cycles vary from person to person and through the night.',

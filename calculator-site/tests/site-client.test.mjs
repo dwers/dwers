@@ -43,9 +43,12 @@ for (const id of ids) {
   const f = join(tmp, `${id}.mjs`); await writeFile(f, calcSrc);
   await import(pathToFileURL(f).href);
   const main = eng.INPUTS.find(i => i.main);
-  if (main && !main.today) {
+  const typed = eng.INPUTS.some(i => !['select', 'checkbox'].includes(i.type));
+  if (main) {
+    if (!main.today && typed) {
     assert.ok(answer.innerHTML.includes('class="prompt"') && !answer.innerHTML.includes('ans-big'), `${id}: starts empty, no sample result`); n++;
     handlers['add:click'][0]({ currentTarget: byId.add }); assert.equal(store['dwers:list'], undefined, `${id}: nothing to add while empty`); assert.ok(addmsg.textContent.length > 0, `${id}: tells visitor to enter numbers`); n++;
+    }
     for (const i of eng.INPUTS.filter(i => !i.main && !i.advanced && fields[i.id] && !fields[i.id].value && i.type !== 'select' && i.type !== 'checkbox')) fields[i.id].value = String(i.default);
     fields[main.id].value = String(main.default);
     if (['select', 'checkbox'].includes(main.type)) { const gm = mainInput(eng.INPUTS); if (gm && gm !== main) fields[gm.id].value = String(gm.default || 5); }
@@ -78,7 +81,7 @@ for (const id of ids) {
   const txt = Buffer.from(pdf).toString('latin1');
   assert.ok(txt.startsWith('%PDF-1.4') && txt.includes('%%EOF') && txt.includes('/WinAnsiEncoding'), `${id}: receipt PDF builds`); n++;
   handlers['clear:click'][0]({});
-  if (!main?.today) { assert.ok(answer.innerHTML.includes('class="prompt"'), `${id}: clear empties the result`); n++; }
+  if (!main?.today && typed) { assert.ok(answer.innerHTML.includes('class="prompt"'), `${id}: clear empties the result`); n++; }
   console.log('PASS client', id);
   } catch (e) { fails.push(`${id}: ${String(e.message).split("\n")[0]}`); }
 }

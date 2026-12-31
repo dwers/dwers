@@ -11,7 +11,7 @@ export const FORMULAS = [
   { id: 'dubois', label: 'Du Bois (1916)', fn: (kg, cm) => 0.007184 * kg ** 0.425 * cm ** 0.725 },
   { id: 'haycock', label: 'Haycock (1978)', fn: (kg, cm) => 0.024265 * kg ** 0.5378 * cm ** 0.3964 },
   { id: 'gehan', label: 'Gehan and George (1970)', fn: (kg, cm) => 0.0235 * kg ** 0.51456 * cm ** 0.42246 },
-  { id: 'boyd', label: 'Boyd (1935)', fn: (kg, cm) => 0.0333 * kg ** (0.6157 - 0.0188 * Math.log10(kg)) * cm ** 0.3 },
+  { id: 'boyd', label: 'Boyd (1935)', fn: (kg, cm) => { const g = kg * 1000; return 0.0003207 * cm ** 0.3 * g ** (0.7285 - 0.0188 * Math.log10(g)); } },
 ];
 const note = (name) => `General information, not medical advice; drug doses must be set by a clinician. Formula: ${name}, BSA in m² from weight (kg) and height (cm).`;
 
@@ -42,13 +42,15 @@ export const META = {
   checked: '2026-12-31',
   sources: [
     { label: 'Calculator.net BSA Calculator: formulas with original references (Du Bois 1916, Mosteller 1987, Haycock 1978, Gehan and George 1970, Boyd 1935)', url: 'https://www.calculator.net/body-surface-area-calculator.html' },
-    { label: 'Aorta journal 2016 (PMC5217729), Table 1: established BSA formulas', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5217729/table/t0001' },
+    { label: 'Aorta journal 2016 (PMC5217729), Table 1: established BSA formulas (Du Bois, Gehan, Haycock, Mosteller)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5217729/table/t0001' },
+    { label: 'e-echocardiography.com BSA formulas, including Boyd in its original form with weight in grams', url: 'https://www.e-echocardiography.com/calculators/miscellaneous/body-surface-area' },
+    { label: 'Wikipedia: Body surface area (original citations: Du Bois 1916, Boyd 1935, Gehan and George 1970, Haycock 1978, Mosteller 1987 NEJM 317:1098)', url: 'https://en.wikipedia.org/wiki/Body_surface_area' },
     { label: 'Haycock GB et al. (1978), J Pediatr 93:62-66, PubMed abstract', url: 'https://pubmed.ncbi.nlm.nih.gov/650346/' },
     { label: 'NIST Handbook 133 Appendix E (exact inch and pound conversions)', url: 'https://www.nist.gov/document/2027-hb-133-appendix-e' },
   ],
   assumptions: [
     'All formulas take weight in kg and height in cm and give square metres; imperial input is converted exactly first.',
-    'Boyd is used in its kilogram form, 0.0333 x W^(0.6157 - 0.0188 log10 W) x H^0.3, which equals Boyd\'s original gram form.',
+    'Boyd is used in its original form with weight in grams: 0.0003207 x H^0.3 x Wg^(0.7285 - 0.0188 log10 Wg). The rounded kilogram form, 0.0333 x W^(0.6157 - 0.0188 log10 W) x H^0.3, gives almost the same answer (within about 0.02%).',
     'Results are estimates; they differ most for very small children and people with obesity.',
   ],
   method: [
@@ -56,14 +58,14 @@ export const META = {
     'Du Bois: 0.007184 x W^0.425 x H^0.725.',
     'Haycock: 0.024265 x W^0.5378 x H^0.3964.',
     'Gehan and George: 0.0235 x W^0.51456 x H^0.42246.',
-    'Boyd: 0.0333 x W^(0.6157 - 0.0188 x log10 W) x H^0.3.',
+    'Boyd: 0.0003207 x H^0.3 x (weight in grams)^(0.7285 - 0.0188 x log10 of weight in grams).',
   ],
   faq: [
     { q: 'What is body surface area used for?', a: 'Mainly in medicine: dosing chemotherapy and some other drugs, and indexing measurements such as cardiac output or kidney function to body size.' },
     { q: 'Which BSA formula is used most?', a: 'Mosteller, because it is simple and close to Du Bois for adults. Haycock and Gehan-George are often used for children.' },
     { q: 'What is a typical adult BSA?', a: 'Roughly 1.6 m² for adult women and 1.9 m² for adult men, though it varies widely with size.' },
   ],
-  guide: 'Body surface area (BSA) is the total area of the skin, in square metres. It is hard to measure directly, so medicine uses formulas based on height and weight. BSA is used to scale some drug doses, especially in cancer treatment, and to compare heart and kidney measurements between people of different sizes.\n\nThe oldest formula still in use is Du Bois and Du Bois (1916), built from careful measurements on just nine people. Boyd (1935) used a much larger data set, Gehan and George (1970) refitted it for dosing, and Haycock (1978) was checked in infants and children as well as adults. Mosteller (1987) simplified everything to the square root of height in cm times weight in kg divided by 3,600, and is now the most widely used.\n\nFor a typical adult the formulas agree within a few hundredths of a square metre. For example, someone 180 cm tall weighing 80 kg has a Mosteller BSA of exactly 2.00 m², while Du Bois gives about 1.99 m². The gaps widen in small children and in people with a very high or very low weight.\n\nThis calculator shows all five so you can compare. It is general information, not medical advice: never set or change a drug dose from it; doses are worked out by your care team.',
+  guide: 'Body surface area (BSA) is the total area of the skin, in square metres. It is hard to measure directly, so medicine uses formulas based on height and weight. BSA is used to scale some drug doses, especially in cancer treatment, and to compare heart and kidney measurements between people of different sizes.\n\nThe oldest formula still in use is Du Bois and Du Bois (1916), built from careful measurements on just nine people. Boyd (1935) used a much larger data set, Gehan and George (1970) refitted it for dosing, and Haycock (1978) was checked in infants and children as well as adults. Mosteller (1987) simplified everything to the square root of height in cm times weight in kg divided by 3,600, and is now the most widely used.\n\nFor a typical adult the formulas agree within a few hundredths of a square metre. For example, someone 180 cm tall weighing 80 kg has a Mosteller BSA of exactly 2.00 m², while Du Bois gives about 1.996 m². The gaps widen in small children and in people with a very high or very low weight.\n\nThis calculator shows all five so you can compare. It is general information, not medical advice: never set or change a drug dose from it; doses are worked out by your care team.',
 };
 
 export const INPUTS = [

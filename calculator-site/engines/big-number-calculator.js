@@ -72,7 +72,7 @@ export const META = {
     { label: 'Wikipedia: Euclidean algorithm (whole-number division with remainder)', url: 'https://en.wikipedia.org/wiki/Euclidean_algorithm' },
   ],
   assumptions: [
-    'Addition, subtraction, multiplication, modulo and whole-number powers are exact. Division, square roots and negative powers are rounded half up to the number of decimal places you choose.',
+    'Addition, subtraction, multiplication, modulo and whole-number powers are exact. Division, square roots and negative powers are rounded half up (a final 5 rounds away from zero, so -3.5 becomes -4) to the number of decimal places you choose.',
     'Modulo gives the remainder after whole-number division, with the sign of the first number (as in most calculators and programming languages); when it is negative, the always-positive mathematical form is also given.',
     `Inputs can have up to ${MAX_DIGITS} digits and use E-notation (e.g. 3.5e19) with exponents up to ±${MAX_EXP}. Powers are limited to results of about ${MAX_OUT.toLocaleString('en-US')} digits; results longer than ${SHOW.toLocaleString('en-US')} characters are shown in scientific notation only.`,
   ],

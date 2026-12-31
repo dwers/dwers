@@ -3,9 +3,10 @@
 //  [TAD] timeanddate.com DST changes, first half of 2027 https://www.timeanddate.com/time/dst/2027a.html :
 //        Sun 14 Mar 2027 2:00 -> 3:00 (US/Canada); Sun 28 Mar 2027 1:00 -> 2:00 (UK) and 2:00 -> 3:00 (EU).
 //  [MDN] Intl.DateTimeFormat timeZone option (IANA names) https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat
-//  [PY]  Separate python3 computation with the system IANA tz data, script /tmp/chk/tz.py (python3 -I):
-//        datetime.replace(tzinfo=zoneinfo.ZoneInfo(from), fold=0).astimezone(timezone.utc).astimezone(ZoneInfo(to)),
-//        utcoffset() and dst(). fold=0 picks the earlier of a repeated time and the pre-change offset for a skipped time.
+//  [PY]  Separate python3 3.13 computation with the system IANA tzdata 2026f, run 2026-12-31, e.g.
+//        python3 -c "from datetime import *; from zoneinfo import ZoneInfo as Z; a=datetime(2027,3,14,2,30,tzinfo=Z('America/New_York'),fold=0); u=a.astimezone(timezone.utc); print(u, u.astimezone(Z('UTC')), a.utcoffset(), bool(a.dst()), u.astimezone(a.tzinfo))"
+//        (same pattern for every case: from-zone wall time with fold=0 -> UTC -> to-zone; utcoffset() and dst() of each).
+//        fold=0 picks the earlier of a repeated time and the pre-change offset for a skipped time.
 // Tolerance: exact minutes. (Node's ICU tz data 2026e vs the system tzdata; no rule differences for these cases.)
 import assert from 'node:assert/strict';
 import { calculate, ZONES } from '../engines/time-zone-calculator.js';
