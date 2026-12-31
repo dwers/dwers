@@ -1,0 +1,123 @@
+// Shared rendering for calculator results: used by build.mjs (Node, server-side render) and calc.js (browser).
+export const STR = {
+  en: {
+    year: 'year', month: 'month', fortnight: 'fortnight', biweekly: 'two weeks', semimonthly: 'half-month', week: 'week', day: 'day', hour: 'hour',
+    per: { year: 'a year', month: 'a month', fortnight: 'a fortnight', biweekly: 'every two weeks', semimonthly: 'twice a month', week: 'a week', day: 'a day', hour: 'an hour' },
+    tab: { year: 'Year', month: 'Month', fortnight: 'Fortnight', biweekly: 'Biweekly', semimonthly: 'Semi-monthly', week: 'Week', day: 'Day', hour: 'Hour' },
+    breakdown: 'Where the money goes', item: 'Item', amount: 'Amount', share: 'Share', ofGross: 'of gross', marginal: 'Marginal rate', effective: 'Overall rate',
+    more: 'More options', compare: 'What if', compareWith: 'Compare with', difference: 'Difference', save: 'Save', saved: 'Saved', share: 'Share', copied: 'Link copied', print: 'Print',
+    savedTitle: 'Your saved results', savedNone: 'Saved results stay on this device only. Nothing is sent to us.', remove: 'Remove',
+    method: 'How this is worked out', sources: 'Sources', checked: 'Rates checked on', assumptions: 'Assumptions', guide: 'Guide', faq: 'Questions people ask',
+    example: 'Worked example', related: 'Related calculators', builtBy: 'Built and checked by the Dwers team.', howWeCheck: 'How we check calculators', report: 'Spotted a problem? Tell us',
+    notAdvice: 'Information, not financial or tax advice. Results are estimates.', home: 'Home', all: 'All calculators', updated: 'Rates for', results: 'Result', net: 'You keep',
+    exampleText: main => `Example with ${main} and the other options left as they are:`, badgeChecked: 'checked', yearly: 'Per year',
+  },
+  de: {
+    year: 'Jahr', month: 'Monat', fortnight: 'zwei Wochen', biweekly: 'zwei Wochen', semimonthly: 'halben Monat', week: 'Woche', day: 'Tag', hour: 'Stunde',
+    per: { year: 'im Jahr', month: 'im Monat', fortnight: 'alle zwei Wochen', biweekly: 'alle zwei Wochen', semimonthly: 'zweimal im Monat', week: 'pro Woche', day: 'pro Tag', hour: 'pro Stunde' },
+    tab: { year: 'Jahr', month: 'Monat', fortnight: '2 Wochen', biweekly: '2 Wochen', semimonthly: 'Halbmonat', week: 'Woche', day: 'Tag', hour: 'Stunde' },
+    breakdown: 'Wohin das Geld geht', item: 'Posten', amount: 'Betrag', share: 'Anteil', ofGross: 'vom Brutto', marginal: 'Grenzsteuersatz', effective: 'Gesamtbelastung',
+    more: 'Weitere Angaben', compare: 'Was wäre, wenn', compareWith: 'Vergleichen mit', difference: 'Unterschied', save: 'Speichern', saved: 'Gespeichert', share: 'Teilen', copied: 'Link kopiert', print: 'Drucken',
+    savedTitle: 'Ihre gespeicherten Ergebnisse', savedNone: 'Gespeicherte Ergebnisse bleiben nur auf diesem Gerät. Nichts wird an uns gesendet.', remove: 'Entfernen',
+    method: 'So wird gerechnet', sources: 'Quellen', checked: 'Werte geprüft am', assumptions: 'Annahmen', guide: 'Ratgeber', faq: 'Häufige Fragen',
+    example: 'Rechenbeispiel', related: 'Passende Rechner', builtBy: 'Erstellt und geprüft vom Dwers-Team.', howWeCheck: 'So prüfen wir die Rechner', report: 'Fehler entdeckt? Sagen Sie es uns',
+    notAdvice: 'Information, keine Steuer- oder Finanzberatung. Alle Ergebnisse sind Schätzungen.', home: 'Start', all: 'Alle Rechner', updated: 'Werte für', results: 'Ergebnis', net: 'Netto',
+    exampleText: main => `Beispiel mit ${main}, alle anderen Angaben unverändert:`, badgeChecked: 'geprüft am', yearly: 'Pro Jahr',
+  },
+};
+export const DIV = { year: 1, month: 12, fortnight: 26, biweekly: 26, semimonthly: 24, week: 52, day: 260, hour: 2080 };
+const LOCALE = { USD: 'en-US', GBP: 'en-GB', CAD: 'en-CA', AUD: 'en-AU', EUR: 'en-IE' };
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export function money(x, currency, lang = 'en', cents = null) {
+  const v = Number.isFinite(x) ? x : 0;
+  const loc = lang === 'de' ? 'de-DE' : (LOCALE[currency] || 'en-US');
+  const d = cents === true ? 2 : cents === false ? 0 : (Math.abs(v) >= 1000 ? 0 : 2);
+  try { return new Intl.NumberFormat(loc, { style: 'currency', currency, minimumFractionDigits: d, maximumFractionDigits: d }).format(v); }
+  catch { return v.toFixed(d); }
+}
+export const pct = (x, lang = 'en') => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { style: 'percent', maximumFractionDigits: 1 }).format(Number.isFinite(x) ? x : 0);
+export function pickPeriod(meta, result, wanted) {
+  const ps = meta.periods || [];
+  if (!ps.length) return null;
+  if (wanted && ps.includes(wanted)) return wanted;
+  const d = result?.defaultPeriod || meta.defaultPeriod;
+  if (d && ps.includes(d)) return d;
+  return ps.includes('month') ? 'month' : ps[0];
+}
+export function divisor(period, result) {
+  if (!period) return 1;
+  return (result?.divisors && result.divisors[period]) || DIV[period] || 1;
+}
+export function fmtLine(l, cur, lang, dv, periodic) {
+  if (l.unit) return `${new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 2 }).format(l.amount)} ${esc(l.unit)}`;
+  const a = periodic && !l.fixed ? l.amount / dv : l.amount;
+  return money(a, cur, lang, periodic ? null : true);
+}
+
+// Answer card inner HTML.
+export function renderResult(meta, result, period, lang = 'en') {
+  const S = STR[lang] || STR.en;
+  const cur = result.currency || meta.currency;
+  const periodic = (meta.periods || []).length > 0;
+  const p = periodic ? pickPeriod(meta, result, period) : null;
+  const dv = divisor(p, result);
+  const head = periodic ? result.headline.amount / dv : result.headline.amount;
+  const tabs = periodic ? `<div class="periods" role="group" aria-label="${esc(S.results)}">${meta.periods.map(x => `<button type="button" data-period="${x}" aria-pressed="${x === p}">${esc(S.tab[x] || x)}</button>`).join('')}</div>` : '';
+  const gross = result.gross;
+  const deds = result.lines.filter(l => l.kind !== 'info' && !l.unit);
+  const showBars = gross && gross > 0 && deds.length;
+  const bars = showBars ? `<div class="bars">${deds.map(l => { const w = Math.max(0, Math.min(100, l.amount / gross * 100)); return `<div class="barrow"><span class="bl">${esc(l.label)}</span><span class="bar"><i class="k-${esc(l.kind)}" style="width:${w.toFixed(1)}%"></i></span><span class="bv">${fmtLine(l, cur, lang, dv, periodic)}</span></div>`; }).join('')}</div>` : '';
+  const rows = result.lines.map(l => `<tr class="k-${esc(l.kind)}"><th scope="row">${esc(l.label)}</th><td>${fmtLine(l, cur, lang, dv, periodic)}</td>${gross ? `<td>${l.unit ? '' : pct(l.amount / gross, lang)}</td>` : ''}</tr>`).join('');
+  const rates = [result.marginalRate != null ? `<span>${esc(S.marginal)}: <b>${pct(result.marginalRate, lang)}</b></span>` : '', result.effectiveRate != null && gross ? `<span>${esc(S.effective)}: <b>${pct(result.effectiveRate, lang)}</b></span>` : ''].filter(Boolean).join('');
+  const notes = (result.notes || []).map(n => `<p class="note">${esc(n)}</p>`).join('');
+  return `<div class="ans-top"><span class="ans-label">${esc(result.headline.label)}${p ? ` <span class="per">${esc(S.per[p])}</span>` : ''}</span>
+<output class="ans-big" aria-live="polite">${money(head, cur, lang, periodic ? null : true)}</output></div>
+${tabs}
+<p class="summary">${esc(result.summary)}</p>
+${rates ? `<p class="rates">${rates}</p>` : ''}
+${bars}
+<details class="tablebox"${showBars ? '' : ' open'}><summary>${esc(S.breakdown)}</summary><table><thead><tr><th scope="col">${esc(S.item)}</th><th scope="col">${esc(S.amount)}${p ? ` (${esc(S.per[p])})` : ''}</th>${gross ? `<th scope="col">${esc(S.share)}</th>` : ''}</tr></thead><tbody>${rows}</tbody></table></details>
+${notes}`;
+}
+
+// Inputs form inner HTML (server-side only; client reads the fields).
+export function renderInputs(inputs, values, lang = 'en', currency = 'USD') {
+  const S = STR[lang] || STR.en;
+  const sym = (() => { try { return new Intl.NumberFormat(lang === 'de' ? 'de-DE' : (LOCALE[currency] || 'en-US'), { style: 'currency', currency }).formatToParts(0).find(p => p.type === 'currency')?.value || ''; } catch { return ''; } })();
+  const field = i => {
+    const id = `f-${i.id}`; const v = values[i.id];
+    const help = i.help ? `<small id="${id}-h" class="help">${esc(i.help)}</small>` : '';
+    const desc = i.help ? ` aria-describedby="${id}-h"` : '';
+    if (i.type === 'select') {
+      const groups = [];
+      for (const o of i.options) { const g = o.group || ''; let grp = groups.find(x => x.g === g); if (!grp) groups.push(grp = { g, o: [] }); grp.o.push(o); }
+      const opt = o => `<option value="${esc(o.value)}"${String(o.value) === String(v) ? ' selected' : ''}>${esc(o.label)}</option>`;
+      const body = groups.map(g => g.g ? `<optgroup label="${esc(g.g)}">${g.o.map(opt).join('')}</optgroup>` : g.o.map(opt).join('')).join('');
+      return `<div class="field"><label for="${id}">${esc(i.label)}</label><select id="${id}" name="${esc(i.id)}"${desc}>${body}</select>${help}</div>`;
+    }
+    if (i.type === 'checkbox') return `<div class="field check"><input type="checkbox" id="${id}" name="${esc(i.id)}"${v ? ' checked' : ''}${desc}><label for="${id}">${esc(i.label)}</label>${help}</div>`;
+    const pre = i.type === 'money' ? `<span class="pre">${esc(sym)}</span>` : '';
+    const suf = i.type === 'percent' ? '<span class="suf">%</span>' : '';
+    const attrs = `${i.min != null ? ` min="${i.min}"` : ''}${i.max != null ? ` max="${i.max}"` : ''} step="${i.step ?? 'any'}"`;
+    const input = `<div class="inbox">${pre}<input type="number" inputmode="decimal" id="${id}" name="${esc(i.id)}" value="${esc(v)}"${attrs}${desc}>${suf}</div>`;
+    const sliderMax = i.max ?? Math.max(10, Math.round((Number(i.default) || 10) * 4));
+    const slider = i.main ? `<input type="range" class="slider" data-for="${esc(i.id)}" aria-label="${esc(i.label)}" min="${i.min ?? 0}" max="${sliderMax}" step="${i.step ?? 1}" value="${esc(v)}">` : '';
+    return `<div class="field${i.main ? ' main' : ''}"><label for="${id}">${esc(i.label)}</label>${input}${slider}${help}</div>`;
+  };
+  const basic = inputs.filter(i => !i.advanced).map(field).join('');
+  const adv = inputs.filter(i => i.advanced);
+  return basic + (adv.length ? `<details class="adv"><summary>${esc(S.more)}</summary>${adv.map(field).join('')}</details>` : '');
+}
+
+export function defaults(inputs) { return Object.fromEntries(inputs.map(i => [i.id, i.default])); }
+export function coerce(inputs, raw) {
+  const v = defaults(inputs);
+  for (const i of inputs) {
+    if (!(i.id in raw)) continue;
+    const x = raw[i.id];
+    if (i.type === 'checkbox') v[i.id] = x === true || x === 'true' || x === '1' || x === 'on';
+    else if (i.type === 'select') { if (i.options.some(o => String(o.value) === String(x))) v[i.id] = i.options.find(o => String(o.value) === String(x)).value; }
+    else { const n = Number(String(x).replace(/,/g, '')); if (Number.isFinite(n)) v[i.id] = n; }
+  }
+  return v;
+}

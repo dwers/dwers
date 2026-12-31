@@ -1,0 +1,24 @@
+// Home page script against a fake DOM: search filter, country chips, live hero card.
+import assert from 'node:assert/strict';
+import { readFile, writeFile, mkdtemp } from 'node:fs/promises';
+import { join } from 'node:path'; import { tmpdir } from 'node:os'; import { pathToFileURL } from 'node:url';
+const PUB = new URL('../public/', import.meta.url).pathname;
+const html = await readFile(join(PUB, 'index.html'), 'utf8');
+const cardsData = [...html.matchAll(/<a class="card" href="([^"]+)" data-c="(\w+)" data-search="([^"]*)"/g)].map(m => ({ href: m[1], hidden: false, dataset: { c: m[2], search: m[3] } }));
+const chipData = [...html.matchAll(/data-country="(\w+)"/g)].map(m => { const h = {}; return { dataset: { country: m[1] }, setAttribute() {}, addEventListener: (t, f) => { h[t] = f; }, h }; });
+const eng = html.match(/data-engine="\/engines\/([^"?]+)/)[1];
+let src = (await readFile(join(PUB, 'assets/home.js'), 'utf8')).replace(/'\.\/render\.js\?v=\w+'/, `'${pathToFileURL(join(PUB, 'assets/render.js')).href}'`).replace('await import(hero.dataset.engine)', `await import('${pathToFileURL(join(PUB, 'engines', eng)).href}')`);
+const qh = {}; const q = { value: '', addEventListener: (t, f) => { qh[t] = f; } };
+const out = { textContent: '' }, rows = { innerHTML: '' }, lbl = { textContent: '' }; const sh = {};
+const slider = { value: '35000', addEventListener: (t, f) => { sh[t] = f; } };
+const hero = { dataset: { engine: 'x', main: html.match(/data-main="(\w+)"/)[1] }, querySelector: s => s.includes('range') ? slider : s === '.res b' ? out : s === '.rows' ? rows : lbl };
+const none = { hidden: true };
+globalThis.document = { querySelectorAll: s => s === '#all .card' ? cardsData : chipData, getElementById: k => k === 'q' ? q : k === 'hero-calc' ? hero : k === 'none' ? none : null, querySelector: () => null };
+Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
+const tmp = await mkdtemp(join(tmpdir(), 'home-')); await writeFile(join(tmp, 'h.mjs'), src); await import(pathToFileURL(join(tmp, 'h.mjs')).href);
+q.value = 'sales'; qh.input();
+assert.ok(cardsData.filter(c => !c.hidden).every(c => c.dataset.search.includes('sales')) && cardsData.some(c => !c.hidden), 'search filters'); console.log('PASS search filter');
+q.value = 'zzzz'; qh.input(); assert.equal(none.hidden, false); console.log('PASS no-match message');
+q.value = ''; const uk = chipData.find(c => c.dataset.country === 'UK'); uk.h.click();
+assert.ok(cardsData.filter(c => !c.hidden).every(c => ['UK', 'ALL'].includes(c.dataset.c))); console.log('PASS country chip');
+slider.value = '60000'; sh.input(); assert.ok(/£/.test(out.textContent) && rows.innerHTML.includes('row') && lbl.textContent === '£60,000'); console.log('PASS hero live result', out.textContent);
