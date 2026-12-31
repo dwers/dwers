@@ -158,7 +158,6 @@ ${top(lang)}
 <div class="actions" id="listactions" hidden><button type="button" class="btn red" id="pdf2">${esc(S.pdf)}</button><button type="button" class="btn ghost small" id="clearlist">${esc(S.clearList)}</button></div></section>
 ${main ? `<section class="sec cmp panel" aria-labelledby="cmp-h" style="margin-top:22px;padding:20px"><h2 id="cmp-h" style="font-size:28px">${esc(S.compare)}</h2>
 <div class="field"><label for="cmpval">${esc(S.compareWith)}: ${esc(main.label)}</label><div class="inbox"><input type="number" inputmode="decimal" id="cmpval" value="" placeholder="${esc(lang === 'de' ? 'Anderen Betrag eingeben' : 'Type another amount')}" step="${main.step ?? 'any'}"></div></div><div id="cmpout" aria-live="polite"></div></section>` : ''}
-<section class="sec saved" aria-labelledby="sv-h" style="padding-bottom:0"><h2 id="sv-h" style="font-size:26px">${esc(S.savedTitle)}</h2><div id="savedlist"><p class="muted">${esc(S.savedNone)}</p></div></section>
 <section class="sec method prose" aria-labelledby="m-h"><h2 id="m-h">${esc(S.method)}</h2>
 <ol>${(m.method || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
 ${m.assumptions?.length ? `<h3>${esc(S.assumptions)}</h3><ul>${m.assumptions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}

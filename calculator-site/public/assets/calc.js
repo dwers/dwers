@@ -223,7 +223,8 @@ if (mini && 'IntersectionObserver' in window) {
 const params = new URLSearchParams(location.search);
 if ([...params.keys()].length) {
   const raw = {}; for (const [k, x] of params) raw[k] = x;
-  write(coerce(INPUTS, raw));
+  const v = coerce(INPUTS, raw); write(v);
+  for (const i of INPUTS) if (isBlank(i) && !params.has(i.id) && form.elements[i.id]) form.elements[i.id].value = '';
   if (params.get('period')) period = params.get('period');
 }
 render();

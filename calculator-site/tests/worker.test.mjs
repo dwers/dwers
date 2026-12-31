@@ -37,8 +37,11 @@ r = await go('https://dwers.com/app');
 ok(r.headers.get('location') === 'https://app.dwers.com/', '/app -> app.dwers.com/');
 r = await go('https://dwers.com/uk-take-home-pay-calculator');
 ok((await r.text()) === 'asset:/uk-take-home-pay-calculator' && r.headers.get('content-security-policy')?.includes("default-src 'self'") && r.headers.get('cache-control') === 'no-cache', 'calculator page from assets with CSP + no-cache');
-r = await go('https://dwers.com/assets/calc.js?v=abc');
-ok(r.headers.get('cache-control').includes('immutable'), 'versioned asset immutable cache');
+{ const { createHash } = await import('node:crypto'); const v = createHash('sha1').update('asset:/assets/calc.js').digest('hex').slice(0, 10);
+r = await go('https://dwers.com/assets/calc.js?v=' + v);
+ok(r.headers.get('cache-control').includes('immutable') && (await r.text()) === 'asset:/assets/calc.js', 'versioned asset with matching bytes gets immutable cache'); }
+r = await go('https://dwers.com/assets/calc.js?v=0000000000');
+ok(r.headers.get('cache-control') === 'no-store', 'versioned asset whose bytes do not match is never cached');
 r = await go('https://dwers.com/engines/us-states.js');
 ok(r.headers.get('cache-control').includes('must-revalidate'), 'unversioned engine revalidates');
 r = await go('https://dwers.com/missing');

@@ -18,7 +18,14 @@ async function proxy(request, url, publicHost) {
   return out;
 }
 
-function withHeaders(res, url) {
+// A versioned asset (?v=<first 10 hex of sha1>) is only cached for a year when the bytes really match the version,
+// so a request that lands on a server still holding the previous file right after a deploy is never cached for long.
+async function versionMatches(res, v) {
+  try { const buf = await res.clone().arrayBuffer(); const d = new Uint8Array(await crypto.subtle.digest('SHA-1', buf)); return [...d].map(b => b.toString(16).padStart(2, '0')).join('').startsWith(v); } catch { return false; }
+}
+async function withHeaders(res, url) {
+  const p0 = url.pathname; const v = url.searchParams.get('v');
+  const fresh = v && res.ok && (p0.startsWith('/assets/') || p0.startsWith('/engines/')) ? await versionMatches(res, v) : false;
   const out = new Response(res.body, res);
   const h = out.headers;
   h.set('X-Content-Type-Options', 'nosniff');
@@ -27,7 +34,7 @@ function withHeaders(res, url) {
   const type = h.get('content-type') || '';
   if (type.includes('text/html')) { h.set('Content-Security-Policy', CSP); h.set('X-Frame-Options', 'DENY'); }
   const p = url.pathname;
-  if (url.searchParams.has('v') && (p.startsWith('/assets/') || p.startsWith('/engines/'))) h.set('Cache-Control', 'public, max-age=31536000, immutable');
+  if (url.searchParams.has('v') && (p.startsWith('/assets/') || p.startsWith('/engines/'))) h.set('Cache-Control', fresh ? 'public, max-age=31536000, immutable' : 'no-store');
   else if (p === '/sw.js' || type.includes('text/html')) h.set('Cache-Control', 'no-cache');
   else if (p.startsWith('/assets/') || p.startsWith('/engines/')) h.set('Cache-Control', 'public, max-age=0, must-revalidate');
   else if (p.startsWith('/icons/')) h.set('Cache-Control', 'public, max-age=86400');
