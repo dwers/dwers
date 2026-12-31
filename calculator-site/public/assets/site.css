@@ -117,3 +117,50 @@ form.fb label{display:block;font-weight:800;margin:10px 0 4px}
 .extable{max-width:560px;background:var(--card);border-radius:16px;padding:6px 12px;box-shadow:0 6px 0 var(--line);display:table}
 .prompt{padding:8px 4px}.prompt-t{font:800 22px "Baloo 2",sans-serif;margin:0 0 6px;line-height:1.2}
 .hero-in{margin:6px 0 4px}.hero-in input{font-size:18px}
+/* calculator.net-style compact layout */
+.phead h1{font-size:clamp(26px,4vw,36px)}
+.phead p{font-size:15px}
+.badge{margin:4px 0 14px}
+.calcgrid{gap:20px}
+@media(min-width:900px){.calcgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rbox{position:sticky;top:14px}.answer{position:static}}
+@media(max-width:899px){.answer{order:0}}
+.cbox,.rbox{background:var(--card);border-radius:18px;box-shadow:0 8px 0 var(--line);overflow:hidden}
+.rbox{background:var(--yel);box-shadow:0 8px 0 var(--yel2)}
+.boxh{margin:0;background:var(--ink);color:#fff;font:800 18px "Baloo 2",sans-serif;padding:9px 16px}
+.boxh.red{background:var(--red)}
+.cform{padding:14px 16px 4px}
+.cform .field{margin:0 0 10px}
+.cform .field label{font-weight:700;font-size:15px;margin-bottom:3px}
+@media(min-width:560px){
+ .cform .field:not(.check){display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%);column-gap:12px;align-items:center}
+ .cform .field:not(.check)>label{margin:0}
+ .cform .field .slider,.cform .field .help{grid-column:2}
+}
+.cform .inbox{border-radius:10px;padding:0 10px}
+.cform .inbox input{font-size:17px;padding:8px 2px}
+.cform select{padding:8px;border-radius:10px;font-size:15px}
+.cform .slider{margin-top:6px}
+.cform .help{font-size:12px}
+.cform details.adv{margin:4px 0 8px}
+.cbtns{padding:0 16px 14px;display:flex;gap:10px}
+.btn.small{font-size:14px;padding:7px 12px}
+.rbox .answer{background:none;box-shadow:none;border-radius:0;padding:14px 16px 6px}
+.ans-big{font-size:clamp(36px,7vw,50px)}
+.ractions{display:flex;flex-wrap:wrap;gap:10px;padding:4px 16px 4px}
+.ractions .btn.ghost{background:rgba(255,255,255,.75);box-shadow:0 4px 0 var(--yel2)}
+.addmsg{margin:6px 16px 12px;font-size:14px;min-height:1em}
+.clist{margin:0;padding:0 0 0 1.4em}
+.clist li{background:var(--card);border-radius:12px;box-shadow:0 4px 0 var(--line);padding:10px 12px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.clist li a{color:var(--ink);text-decoration:none;flex:1 1 220px}.clist li a:hover b{text-decoration:underline}
+.cval{flex:1 1 180px}
+/* PDF dialog */
+.dlg{border:0;border-radius:22px;padding:0;width:min(520px,94vw);max-height:92vh;box-shadow:0 14px 0 var(--red2),0 30px 60px rgba(0,0,0,.35);background:var(--cream);color:var(--ink)}
+.dlg::backdrop{background:rgba(58,34,0,.55)}
+.dlg-in{padding:20px 20px 14px;overflow:auto;max-height:92vh}
+.dlg h2{font-size:26px}
+.dlg textarea{resize:vertical}
+.tabs{display:flex;gap:8px;margin:10px 0 12px}
+.tabs button{flex:1;border:0;border-radius:12px;padding:10px;font:800 17px "Baloo 2",sans-serif;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red2)}
+.btn.wa{background:#25d366;color:#08331a;box-shadow:0 5px 0 #179c48}
+@media print{.ractions,.addmsg,.cbtns,.list,.dlg{display:none!important}.cbox,.rbox{box-shadow:none;border:1px solid #ccc}}

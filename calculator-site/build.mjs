@@ -61,11 +61,14 @@ await mkdir(OUT, { recursive: true });
 const css = await readFile(join(ROOT, 'site/site.css'), 'utf8');
 const renderSrc = await readFile(join(ROOT, 'site/render.js'), 'utf8');
 const vRender = hash(renderSrc);
-const calcSrc = (await readFile(join(ROOT, 'site/calc.js'), 'utf8')).replace("'./render.js'", `'./render.js?v=${vRender}'`);
+const receiptSrc = await readFile(join(ROOT, 'site/receipt.js'), 'utf8');
+const vReceipt = hash(receiptSrc);
+const calcSrc = (await readFile(join(ROOT, 'site/calc.js'), 'utf8')).replace("'./render.js'", `'./render.js?v=${vRender}'`).replace("'./receipt.js'", `'./receipt.js?v=${vReceipt}'`);
 const homeSrc = (await readFile(join(ROOT, 'site/home.js'), 'utf8')).replace("'./render.js'", `'./render.js?v=${vRender}'`);
 const V = { css: hash(css), calc: hash(calcSrc), home: hash(homeSrc) };
 await write('assets/site.css', css);
 await write('assets/render.js', renderSrc);
+await write('assets/receipt.js', receiptSrc);
 await write('assets/calc.js', calcSrc);
 await write('assets/home.js', homeSrc);
 const engHash = {};
@@ -141,11 +144,18 @@ ${top(lang)}
 <div class="phead"><h1>${esc(m.title)}</h1><p>${esc(m.description)}</p>
 <span class="badge">${esc(S.updated)} ${esc(m.year)} · ${esc(S.badgeChecked)} ${esc(fmtDate(m.checked, lang))}</span></div>
 <div class="calcgrid">
-<form id="calc" class="panel" novalidate aria-label="${esc(m.short)}">${renderInputs(e.inputs, e.def, lang, cur)}</form>
-<section class="answer" id="answer" aria-label="${esc(S.results)}" aria-live="polite">${promptHtml(e.inputs, lang)}</section>
+<section class="cbox" aria-labelledby="in-h"><h2 class="boxh" id="in-h">${esc(S.inputsTitle)}</h2>
+<form id="calc" class="cform" novalidate aria-label="${esc(m.short)}">${renderInputs(e.inputs, e.def, lang, cur)}</form>
+<div class="cbtns"><button type="button" class="btn ghost small" id="clear">${esc(S.clear)}</button></div></section>
+<section class="rbox" aria-labelledby="out-h"><h2 class="boxh red" id="out-h">${esc(S.results)}</h2>
+<div class="answer" id="answer" aria-live="polite">${promptHtml(e.inputs, lang)}</div>
+<div class="ractions"><button type="button" class="btn red" id="add">${esc(S.add)}</button><button type="button" class="btn" id="pdf">${esc(S.pdf)}</button><button type="button" class="btn ghost small" id="share">${esc(S.share)}</button><button type="button" class="btn ghost small" id="print">${esc(S.print)}</button></div>
+<p class="addmsg muted" id="addmsg" aria-live="polite"></p>
+</section>
 </div>
-<div class="actions"><button type="button" class="btn" id="save">${esc(S.save)}</button><button type="button" class="btn ghost" id="share">${esc(S.share)}</button><button type="button" class="btn ghost" id="print">${esc(S.print)}</button></div>
 <div class="ad-slot" hidden data-slot="after-answer"></div>
+<section class="sec list" aria-labelledby="ls-h" style="padding-bottom:0"><h2 id="ls-h" style="font-size:28px">${esc(S.listTitle)} <span id="listcount" class="muted"></span></h2><div id="calclist"><p class="muted">${esc(S.listNone)}</p></div>
+<div class="actions" id="listactions" hidden><button type="button" class="btn red" id="pdf2">${esc(S.pdf)}</button><button type="button" class="btn ghost small" id="clearlist">${esc(S.clearList)}</button></div></section>
 ${main ? `<section class="sec cmp panel" aria-labelledby="cmp-h" style="margin-top:22px;padding:20px"><h2 id="cmp-h" style="font-size:28px">${esc(S.compare)}</h2>
 <div class="field"><label for="cmpval">${esc(S.compareWith)}: ${esc(main.label)}</label><div class="inbox"><input type="number" inputmode="decimal" id="cmpval" value="" placeholder="${esc(lang === 'de' ? 'Anderen Betrag eingeben' : 'Type another amount')}" step="${main.step ?? 'any'}"></div></div><div id="cmpout" aria-live="polite"></div></section>` : ''}
 <section class="sec saved" aria-labelledby="sv-h" style="padding-bottom:0"><h2 id="sv-h" style="font-size:26px">${esc(S.savedTitle)}</h2><div id="savedlist"><p class="muted">${esc(S.savedNone)}</p></div></section>
