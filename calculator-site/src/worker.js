@@ -45,7 +45,8 @@ async function withHeaders(res, url) {
 
 
 // ---------- demand log (search terms, calculator requests); no personal data ----------
-const CAP = { searches: 20000, requests: 500, feedback: 500 };
+const CAP = { searches: 5000, requests: 500, feedback: 500 };
+const memo = { day: '', n: 0 };
 const today = () => new Date().toISOString().slice(0, 10);
 const countryOf = request => { const c = String(request.cf?.country || 'XX').toUpperCase(); return /^[A-Z0-9]{2}$/.test(c) ? c : 'XX'; };
 function sameOrigin(request) {
@@ -70,8 +71,9 @@ function scrub(x, max) {
     .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/[ \t]+/g, ' ').trim().slice(0, max);
 }
 async function under(env, table, day) {
-  const r = await env.DEMAND.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE day = ?`).bind(day).first();
-  return !r || Number(r.n) < CAP[table];
+  // Reads at most CAP rows of the day's index (requests and reports are rare).
+  const r = await env.DEMAND.prepare(`SELECT id FROM ${table} WHERE day = ? ORDER BY id LIMIT 1 OFFSET ${CAP[table] - 1}`).bind(day).first();
+  return !r;
 }
 const quiet = () => new Response(null, { status: 204 });
 async function readBody(request, max) {
@@ -88,7 +90,9 @@ async function searchLog(request, env) {
     const term = normTerm(b.q); if (!term) return quiet();
     const results = Math.max(0, Math.min(9999, parseInt(b.results, 10) || 0));
     const day = today();
-    if (!(await under(env, 'searches', day))) return quiet();
+    // Cap per Worker instance and day, kept in memory so the check costs no database reads.
+    if (memo.day !== day) { memo.day = day; memo.n = 0; }
+    if (++memo.n > CAP.searches) return quiet();
     await env.DEMAND.prepare('INSERT INTO searches (day, term, country, results, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT (day, term, country) DO UPDATE SET n = n + 1, results = excluded.results')
       .bind(day, term, countryOf(request), results).run();
   } catch (e) { console.log('search log failed', String(e)); }
