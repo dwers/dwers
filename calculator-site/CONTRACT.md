@@ -8,6 +8,7 @@ No DOM, no fetch, no Date.now()-dependent logic. Pure functions only.
 ```js
 export const META = {
   id: 'uk-take-home-pay-calculator',      // also the page address: dwers.com/<id>
+  category: 'pay-and-salary',             // one of: pay-and-salary, income-tax, pensions-and-loans, everyday, mortgages-and-loans, savings-and-investing, health-and-fitness, math, dates-and-time, home-and-building, conversions
   title: 'UK Take-Home Pay Calculator 2026/27',
   short: 'UK take-home pay',               // card label
   country: 'UK',                            // UK | US | CA | AU | DE | ALL
@@ -45,6 +46,7 @@ export function calculate(v) {
     effectiveRate: 0.17,  // optional, 0-1 share of gross going to tax+social
     summary: 'One plain sentence with the key numbers, e.g. "You keep £28,123 a year; 20% of your salary goes to tax and National Insurance."',
     notes: [],            // optional extra plain sentences (warnings, e.g. "Over £100,000 your personal allowance shrinks.")
+    table: { title: 'Amortization schedule by year', columns: ['Year', 'Interest', 'Principal', 'Balance'], rows: [['1', '$1,234', '$5,678', '$190,000']] }, // optional; cells already formatted strings; keep to <= 60 rows (yearly, not monthly)
   };
 }
 ```
@@ -60,3 +62,7 @@ export function calculate(v) {
 ## Verification note: verify/<id>.md
 - Sources opened (URL + date), every test case with expected vs engine result and where the expected came from, any mismatch and its fix,
   and anything that could NOT be verified (say so plainly).
+
+## Page rules (the site already does these for every calculator; don't build them in the engine)
+- Inputs start EMPTY (all money fields, with an "e.g." placeholder from `default`), and no result shows until the main field has a value. So `default` is only a hint; still give a sensible one.
+- Visitors can Add each result to a list and turn the list into a PDF receipt; the engine's labels, lines, summary and table go into it, so keep labels short and clear.

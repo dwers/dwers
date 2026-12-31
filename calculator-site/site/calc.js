@@ -1,5 +1,5 @@
 // Calculator page behaviour: live results, period toggle, compare, save, share, print.
-import { renderResult, coerce, money, pickPeriod, divisor, STR, esc, promptHtml, fmtLine, isBlank } from './render.js';
+import { renderResult, coerce, money, pickPeriod, divisor, STR, esc, promptHtml, fmtLine, isBlank, headText } from './render.js';
 const tag = document.querySelector('script[data-engine]');
 const lang = document.documentElement.lang === 'de' ? 'de' : 'en';
 const S = STR[lang];
@@ -40,7 +40,7 @@ function render() {
   answer.innerHTML = renderResult(META, r, period, lang);
   const dv = divisor(period, r);
   const periodic = (META.periods || []).length > 0;
-  if (mini) mini.querySelector('b').textContent = money(periodic ? r.headline.amount / dv : r.headline.amount, cur(r), lang, periodic ? null : true);
+  if (mini) mini.querySelector('b').textContent = headText(META, r, period, lang);
   renderCompare();
 }
 
@@ -55,14 +55,16 @@ function renderCompare() {
   if (!rb) return;
   const periodic = (META.periods || []).length > 0;
   const dA = divisor(period, last.r), dB = divisor(period, rb);
-  const a = periodic ? last.r.headline.amount / dA : last.r.headline.amount;
-  const bb = periodic ? rb.headline.amount / dB : rb.headline.amount;
+  const pct2 = !!last.r.headline.display;
+  const a = pct2 ? last.r.headline.display.amount : periodic ? last.r.headline.amount / dA : last.r.headline.amount;
+  const bb = pct2 ? (rb.headline.display?.amount ?? 0) : periodic ? rb.headline.amount / dB : rb.headline.amount;
   const c = cur(last.r), cents = periodic ? null : true;
+  const fm = x => pct2 ? `${nf.format(x)}${last.r.headline.display.unit === '%' ? '%' : ' ' + (last.r.headline.display.unit || '')}` : money(x, c, lang, cents);
   const per = period ? ` <small>${esc(S.per[period])}</small>` : '';
   const fmtIn = x => main.type === 'money' ? money(x, c, lang, false) : String(x);
   cmpOut.innerHTML = `<table><thead><tr><th></th><th scope="col">${esc(fmtIn(last.v[main.id]))}</th><th scope="col">${esc(fmtIn(b))}</th></tr></thead>
-<tbody><tr><th scope="row">${esc(last.r.headline.label)}${per}</th><td>${money(a, c, lang, cents)}</td><td>${money(bb, c, lang, cents)}</td></tr>
-<tr><th scope="row">${esc(S.difference)}</th><td></td><td><b>${(bb - a >= 0 ? '+' : '−') + money(Math.abs(bb - a), c, lang, cents)}</b></td></tr></tbody></table>`;
+<tbody><tr><th scope="row">${esc(last.r.headline.label)}${per}</th><td>${fm(a)}</td><td>${fm(bb)}</td></tr>
+<tr><th scope="row">${esc(S.difference)}</th><td></td><td><b>${(bb - a >= 0 ? '+' : '−') + fm(Math.abs(bb - a))}</b></td></tr></tbody></table>`;
 }
 cmpIn?.addEventListener('input', renderCompare);
 
@@ -118,8 +120,9 @@ function snapshot() {
   }
   const lines = r.lines.filter(l => !(l.kind === 'info' && !l.amount)).map(l => [l.label, fmtLine(l, c, lang, dv, periodic), l.kind === 'info']);
   const headAmt = periodic ? r.headline.amount / dv : r.headline.amount;
-  const head = [`${r.headline.label}${period ? ' ' + S.per[period] : ''}`, money(headAmt, c, lang, periodic ? null : true)];
-  return { title: META.title.replace(/\s*\|.*$/, ''), short: META.short, year: META.year, inputs, lines, headline: head, summary: r.summary, url: `${location.pathname}?${qs(v)}`, at: Date.now() };
+  const head = [`${r.headline.label}${period ? ' ' + S.per[period] : ''}`, headText(META, r, period, lang)];
+  const table = r.table && r.table.rows?.length && r.table.rows.length <= 60 ? { title: r.table.title || '', columns: r.table.columns, rows: r.table.rows } : null;
+  return { title: META.title.replace(/\s*\|.*$/, ''), short: META.short, year: META.year, inputs, lines, table, headline: head, summary: r.summary, url: `${location.pathname}?${qs(v)}`, at: Date.now() };
 }
 function renderList() {
   if (!list) return;

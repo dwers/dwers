@@ -20,6 +20,13 @@ const CATS = {
   'income-tax': { en: 'Income tax', de: 'Einkommensteuer', blurb: 'Income tax, self-employment tax and capital gains tax.' },
   'pensions-and-loans': { en: 'Pensions and student loans', de: 'Rente und Studienkredite', blurb: 'Pension contributions, salary sacrifice and student loan repayments.' },
   'everyday': { en: 'Everyday money', de: 'Alltag', blurb: 'Sales tax, VAT and other everyday sums.' },
+  'mortgages-and-loans': { en: 'Mortgages and loans', de: 'Kredite und Baufinanzierung', blurb: 'Mortgage payments, loans, refinancing, credit cards and paying off debt.' },
+  'savings-and-investing': { en: 'Savings and investing', de: 'Sparen und Anlegen', blurb: 'Compound interest, savings goals, retirement, investment returns and inflation.' },
+  'health-and-fitness': { en: 'Health and fitness', de: 'Gesundheit und Fitness', blurb: 'BMI, calories, body fat, pregnancy and other health calculators.' },
+  'math': { en: 'Math', de: 'Mathematik', blurb: 'Percentages, fractions, statistics, geometry and everyday maths.' },
+  'dates-and-time': { en: 'Dates and time', de: 'Datum und Zeit', blurb: 'Age, days between dates, hours worked and time zones.' },
+  'home-and-building': { en: 'Home and building', de: 'Haus und Bau', blurb: 'Concrete, square footage, paint, tiles, roofing and energy use.' },
+  'conversions': { en: 'Conversions', de: 'Umrechnung', blurb: 'Length, weight, volume, temperature, cooking and more.' },
 };
 const COUNTRY = { ALL: 'All countries', US: 'United States', UK: 'United Kingdom', CA: 'Canada', AU: 'Australia', DE: 'Germany' };
 const ICON = { UK: ['£', ''], US: ['$', 'r'], CA: ['C$', ''], AU: ['A$', 'r'], DE: ['€', ''], ALL: ['%', 'r'] };

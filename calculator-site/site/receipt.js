@@ -54,6 +54,15 @@ export function receiptPdf(d) {
       T(L.breakdown, M + 8, y, 9, { bold: true, color: MUTED }); y -= 14;
       for (const [a, b, info] of it.lines) { need(16); Traw(fit(a, 10, 320), M + 8, y, 10, { color: info ? MUTED : INK }); Traw(enc(b), R - 8, y, 10, { align: 'right', color: info ? MUTED : INK }); line(M + 8, y - 4, R - 8); y -= 15; }
     }
+    if (it.table && it.table.rows?.length) {
+      y -= 4; need(40);
+      if (it.table.title) { T(it.table.title, M + 8, y, 9, { bold: true, color: MUTED }); y -= 14; }
+      const nc = it.table.columns.length, cw2 = (R - M - 16) / nc;
+      const row = (cells, bold, color) => { need(14); cells.forEach((c, j) => { const s2 = fit(String(c), 8.5, cw2 - 4, bold); if (j === 0) Traw(s2, M + 8, y, 8.5, { bold, color }); else Traw(s2, M + 8 + cw2 * (j + 1) - 2, y, 8.5, { bold, color, align: 'right' }); }); y -= 12; };
+      row(it.table.columns, true, MUTED); line(M + 8, y + 8, R - 8);
+      for (const r of it.table.rows) row(r, false, INK);
+      y -= 4;
+    }
     need(40); y -= 4;
     box(M, y - 9, R - M, 26, YEL);
     Traw(fit(it.headline[0], 12, 300, true), M + 8, y, 12, { bold: true });

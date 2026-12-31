@@ -60,6 +60,15 @@ export function fmtLine(l, cur, lang, dv, periodic) {
   return money(a, cur, lang, periodic ? null : true);
 }
 
+// Headline text: money by default; a result can show a rate or other unit with headline.display = { amount, unit }.
+export function headText(meta, result, period, lang = 'en') {
+  const d = result.headline.display;
+  if (d && Number.isFinite(d.amount)) { const n = new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: d.digits ?? 2 }).format(d.amount); return d.unit === '%' ? `${n}%` : `${n}${d.unit ? ' ' + d.unit : ''}`; }
+  const cur = result.currency || meta.currency; const periodic = (meta.periods || []).length > 0;
+  const p = periodic ? pickPeriod(meta, result, period) : null;
+  return money(periodic ? result.headline.amount / divisor(p, result) : result.headline.amount, cur, lang, periodic ? null : true);
+}
+
 // Answer card inner HTML.
 export function renderResult(meta, result, period, lang = 'en') {
   const S = STR[lang] || STR.en;
@@ -77,12 +86,13 @@ export function renderResult(meta, result, period, lang = 'en') {
   const rates = [result.marginalRate != null ? `<span>${esc(S.marginal)}: <b>${pct(result.marginalRate, lang)}</b></span>` : '', result.effectiveRate != null && gross ? `<span>${esc(S.effective)}: <b>${pct(result.effectiveRate, lang)}</b></span>` : ''].filter(Boolean).join('');
   const notes = (result.notes || []).map(n => `<p class="note">${esc(n)}</p>`).join('');
   return `<div class="ans-top"><span class="ans-label">${esc(result.headline.label)}${p ? ` <span class="per">${esc(S.per[p])}</span>` : ''}</span>
-<output class="ans-big" aria-live="polite">${money(head, cur, lang, periodic ? null : true)}</output></div>
+<output class="ans-big" aria-live="polite">${headText(meta, result, p, lang)}</output></div>
 ${tabs}
 <p class="summary">${esc(result.summary)}</p>
 ${rates ? `<p class="rates">${rates}</p>` : ''}
 ${bars}
 <details class="tablebox"${showBars ? '' : ' open'}><summary>${esc(S.breakdown)}</summary><table><thead><tr><th scope="col">${esc(S.item)}</th><th scope="col">${esc(S.amount)}${p ? ` (${esc(S.per[p])})` : ''}</th>${gross ? `<th scope="col">${esc(S.share)}</th>` : ''}</tr></thead><tbody>${rows}</tbody></table></details>
+${result.table && result.table.rows?.length ? `<details class="tablebox"><summary>${esc(result.table.title || S.breakdown)}</summary><div class="tscroll"><table><thead><tr>${result.table.columns.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${result.table.rows.map(r => `<tr>${r.map((c, k) => k === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
 ${notes}`;
 }
 
