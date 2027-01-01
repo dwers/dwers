@@ -130,9 +130,11 @@ export function renderInputs(inputs, values, lang = 'en', currency = 'USD') {
     const slider = i.main && NUMERIC.has(i.type) ? `<input type="range" class="slider" data-for="${esc(i.id)}" aria-label="${esc(i.label)}" min="${i.min ?? 0}" max="${sliderMax}" step="${i.step ?? 1}" value="${blank ? (i.min ?? 0) : esc(v)}">` : '';
     return `<div class="field${i.main ? ' main' : ''}"><label for="${id}">${esc(i.label)}</label>${input}${slider}${help}</div>`;
   };
-  const basic = inputs.filter(i => !i.advanced).map(field).join('');
+  // showIf: { field, is: [values] } shows the field only while another input has one of those values.
+  const wrap = i => { const h = field(i); if (!i.showIf) return h; const on = shown(i, k => values[k]); return h.replace('<div class="field', `<div data-show="${esc(i.showIf.field)}:${esc(i.showIf.is.join('|'))}"${on ? '' : ' hidden'} class="field`); };
+  const basic = inputs.filter(i => !i.advanced).map(wrap).join('');
   const adv = inputs.filter(i => i.advanced);
-  return basic + (adv.length ? `<details class="adv"><summary>${esc(S.more)}</summary>${adv.map(field).join('')}</details>` : '');
+  return basic + (adv.length ? `<details class="adv"><summary>${esc(S.more)}</summary>${adv.map(wrap).join('')}</details>` : '');
 }
 
 
@@ -153,7 +155,9 @@ export function filled(i, raw) {
 }
 // Inputs still needed before a result can show: the main input and every required one.
 const PICK = new Set(['select', 'checkbox']);
-export function missing(inputs, rawOf) {
+export const shown = (i, valueOf) => !i.showIf || i.showIf.is.map(String).includes(String(valueOf(i.showIf.field) ?? ''));
+export function missing(all, rawOf) {
+  const inputs = all.filter(i => shown(i, k => rawOf(all.find(x => x.id === k) || { id: k })));
   const gate = i => (i.main && !PICK.has(i.type)) || i.required;
   const need = inputs.filter(i => gate(i) && !filled(i, rawOf(i)));
   if (inputs.some(gate)) return need;

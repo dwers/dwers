@@ -119,11 +119,13 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>`;
 }
+const NAV = [['/income-tax-calculator', 'Tax', 'Steuern'], ['/mortgages-and-loans', 'Loans', 'Kredite'], ['/health-and-fitness', 'Health', 'Gesundheit'], ['/math', 'Math', 'Mathe'], ['/#all', 'All', 'Alle']];
+const POPULAR = ['income-tax-calculator', 'mortgage-calculator', 'bmi-calculator', 'percentage-calculator', 'age-calculator', 'loan-calculator', 'compound-interest-calculator', 'scientific-calculator', 'calorie-calculator', 'gpa-calculator'];
 function top(lang = 'en') {
   const de = lang === 'de';
   return `<body><a class="skip" href="#main">${de ? 'Zum Inhalt' : 'Skip to content'}</a>
 <header class="top"><div class="wrap"><nav aria-label="${de ? 'Hauptmenü' : 'Main'}"><a class="logo" href="/"><span class="cube" aria-hidden="true">D</span>Dwers</a>
-<div class="navl">${USED.includes('pay-and-salary') ? `<a href="/pay-and-salary">${de ? 'Gehalt' : 'Pay'}</a>` : ''}${USED.includes('income-tax') ? `<a href="/income-tax">${de ? 'Steuern' : 'Tax'}</a>` : ''}<a href="/#all">${de ? 'Alle Rechner' : 'All calculators'}</a><a href="https://app.dwers.com">${de ? 'App' : 'Money app'}</a></div></nav></div></header>`;
+<div class="navl">${NAV.map(([href, en, d]) => `<a href="${href}">${de ? d : en}</a>`).join('')}</div></nav></div></header>`;
 }
 function foot(lang = 'en') {
   const de = lang === 'de';
@@ -216,10 +218,10 @@ if (heroE) {
 const countries = ['ALL', ...['US', 'UK', 'CA', 'AU', 'DE'].filter(c => engines.some(e => e.meta.country === c))];
 const usedCats = USED;
 const homeLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Dwers', url: SITE + '/', publisher: org },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Dwers', alternateName: ['Dwers Calculators', 'dwers.com'], url: SITE + '/', description: 'Free online calculators for tax, pay, loans, health, math, dates and conversions.', inLanguage: 'en', publisher: org },
   { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: engines.map((e, k) => ({ '@type': 'ListItem', position: k + 1, url: `${SITE}/${e.meta.id}`, name: e.meta.title })) },
 ];
-await write('index.html', `${head({ title: 'Free online calculators: money, tax, health, math and more | Dwers', desc: `${engines.length} free calculators for pay, tax, mortgages, health, math, dates and conversions, checked against official sources, with answers as you type.`, path: '/', jsonld: homeLd })}
+await write('index.html', `${head({ title: 'Dwers: Free Online Calculators for Tax, Loans, Health and Math', desc: `${engines.length} free calculators for pay, tax, mortgages, health, math, dates and conversions, checked against official sources, with answers as you type.`, path: '/', jsonld: homeLd })}
 ${top()}
 <main id="main">
 <section class="hero"><div class="wrap">
@@ -229,7 +231,9 @@ ${top()}
 ${heroHtml}
 </div></section>
 <section class="sec"><div class="wrap">
-<h2 id="all-h">All calculators</h2>
+<h2>Popular calculators</h2>
+<nav class="chips popular" aria-label="Popular calculators">${POPULAR.map(id => engines.find(e => e.meta.id === id)).filter(Boolean).map(e => `<a class="chip" href="/${e.meta.id}">${esc(e.meta.short)}</a>`).join('')}</nav>
+<h2 id="all-h" style="margin-top:28px">All calculators</h2>
 <div class="chips" role="group" aria-label="Filter by country">${countries.map(c => `<button type="button" class="chip" data-country="${c}" aria-pressed="${c === 'ALL'}">${esc(c === 'ALL' ? 'All' : COUNTRY[c])}</button>`).join('')}</div>
 <div class="chips cats">${usedCats.map(c => `<a class="chip" href="/${c}">${esc(CATS[c].en)}</a>`).join('')}</div>
 <p id="none" class="none" hidden>No calculator for that yet. <a class="btn" id="req-link" href="/request-a-calculator">Request it</a></p>
@@ -315,6 +319,9 @@ self.addEventListener('fetch', e => {
 });
 `);
 
+// Rates list for the daily check: every calculator that depends on official rates, with its tax year, sources and check date.
+const RATE_CATS = ['pay-and-salary', 'income-tax', 'pensions-and-loans', 'mortgages-and-loans', 'savings-and-investing', 'everyday', 'health-and-fitness'];
+await writeFile(join(ROOT, 'rates-manifest.json'), JSON.stringify(engines.filter(e => e.meta.country !== 'ALL' || /tax|vat|stamp/.test(e.meta.id)).filter(e => RATE_CATS.includes(e.cat)).map(e => ({ id: e.meta.id, country: e.meta.country, taxYear: e.meta.year, checked: e.meta.checked, sources: (e.meta.sources || []).map(x => x.url) })), null, 1) + '\n');
 console.log(`Built ${engines.length} calculators: ${engines.map(e => e.meta.id).join(', ')}`);
 if (held.length) console.log(`Held for later release (${held.length}): ${held.join(', ')}`);
 if (skipped.length) console.log(`Skipped:\n  ${skipped.join('\n  ')}`);

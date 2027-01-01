@@ -1,5 +1,5 @@
 // Calculator page behaviour: live results, period toggle, compare, save, share, print.
-import { renderResult, coerce, money, pickPeriod, divisor, STR, esc, promptHtml, fmtLine, isBlank, headText, missing, NUMERIC, STRING_TYPES } from './render.js';
+import { renderResult, coerce, money, pickPeriod, divisor, STR, esc, promptHtml, fmtLine, isBlank, headText, missing, NUMERIC, STRING_TYPES, shown } from './render.js';
 const tag = document.querySelector('script[data-engine]');
 const lang = document.documentElement.lang === 'de' ? 'de' : 'en';
 const S = STR[lang];
@@ -30,7 +30,17 @@ const safeCalc = v => { try { return calculate(v); } catch (e) { console.error(e
 const cur = r => (r && r.currency) || META.currency;
 
 const need = () => missing(INPUTS, i => form.elements[i.id]?.value ?? '');
+// Fields that depend on another choice (showIf), and a currency symbol that follows a choice (META.currencyBy).
+const valOf = k => { const el = form.elements[k]; return el ? (el.type === 'checkbox' ? el.checked : el.value) : ''; };
+function syncForm() {
+  for (const w of form.querySelectorAll?.('[data-show]') || []) { const [f, list] = w.dataset.show.split(':'); w.hidden = !list.split('|').includes(String(valOf(f))); }
+  const cb = META.currencyBy; if (!cb) return;
+  const code = cb.map[valOf(cb.field)] || META.currency;
+  let sym = code; try { sym = new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find(p => p.type === 'currency')?.value || code; } catch { /* keep code */ }
+  for (const p of form.querySelectorAll?.('.pre') || []) p.textContent = sym;
+}
 function render() {
+  syncForm();
   const miss = need();
   if (miss.length) { last = null; answer.innerHTML = promptHtml(INPUTS, lang, miss); if (mini) mini.hidden = true; if (cmpOut) cmpOut.innerHTML = ''; return; }
   const v = read();
@@ -115,6 +125,7 @@ function snapshot() {
   const dv = divisor(period, r);
   const inputs = [];
   for (const i of INPUTS) {
+    if (!shown(i, valOf)) continue;
     const el = form.elements[i.id]; if (!el) continue;
     let val;
     if (i.type === 'select') val = i.options.find(o => String(o.value) === String(v[i.id]))?.label ?? String(v[i.id]);
