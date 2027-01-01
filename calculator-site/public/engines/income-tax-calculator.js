@@ -12,15 +12,28 @@ import * as SA from './saudi-salary-calculator.js';
 import * as ZA from './south-africa-income-tax-calculator.js';
 import * as IE from './ireland-take-home-pay-calculator.js';
 import * as NZ from './new-zealand-pay-calculator.js';
+import * as QA from './qatar-salary-calculator.js';
+import * as KW from './kuwait-salary-calculator.js';
+import * as OM from './oman-salary-calculator.js';
+import * as BH from './bahrain-salary-calculator.js';
+import * as PH from './philippines-income-tax-calculator.js';
+import * as MY from './malaysia-income-tax-calculator.js';
+import * as SG from './singapore-income-tax-calculator.js';
+import * as NG from './nigeria-income-tax-calculator.js';
+import * as KE from './kenya-income-tax-calculator.js';
+import * as BD from './bangladesh-income-tax-calculator.js';
+import * as EG from './egypt-income-tax-calculator.js';
 
 // Order = how the list shows. name is what visitors pick; page is the country's own calculator.
 const C = [
   ['US', 'United States', US], ['UK', 'United Kingdom', UK], ['CA', 'Canada', CA], ['AU', 'Australia', AU],
   ['DE', 'Germany', DE], ['IN', 'India', IN], ['PK', 'Pakistan', PK], ['AE', 'United Arab Emirates', AE],
-  ['SA', 'Saudi Arabia', SA], ['IE', 'Ireland', IE], ['NZ', 'New Zealand', NZ], ['ZA', 'South Africa', ZA],
+  ['SA', 'Saudi Arabia', SA], ['QA', 'Qatar', QA], ['KW', 'Kuwait', KW], ['OM', 'Oman', OM], ['BH', 'Bahrain', BH],
+  ['PH', 'Philippines', PH], ['MY', 'Malaysia', MY], ['SG', 'Singapore', SG], ['BD', 'Bangladesh', BD], ['NG', 'Nigeria', NG], ['KE', 'Kenya', KE], ['EG', 'Egypt', EG],
+  ['IE', 'Ireland', IE], ['NZ', 'New Zealand', NZ], ['ZA', 'South Africa', ZA],
 ].map(([code, name, mod]) => ({ code, name, mod, main: mod.INPUTS.find(i => i.main) }));
 const BY = Object.fromEntries(C.map(c => [c.code, c]));
-export const COMING_SOON = ['Philippines', 'Nigeria', 'Malaysia', 'Singapore', 'Qatar', 'Kuwait', 'Oman', 'Bahrain', 'Bangladesh', 'Egypt', 'Kenya', 'Netherlands', 'France', 'Spain', 'Italy', 'Switzerland', 'Japan', 'Brazil', 'Mexico', 'Indonesia'];
+export const COMING_SOON = ['Netherlands', 'France', 'Spain', 'Italy', 'Switzerland', 'Japan', 'Brazil', 'Mexico', 'Indonesia', 'Turkey', 'Sri Lanka', 'Nepal', 'Ghana', 'Poland', 'Sweden', 'Belgium', 'Portugal', 'Austria', 'Thailand', 'Vietnam'];
 
 // English wording for the German engine's own fields and lines (the German page keeps its German text).
 const DE_LABEL = { steuerklasse: 'Tax class', kinderfreibetraege: 'Child allowances', bundesland: 'State (Bundesland)', kirche: 'Church tax', kv: 'Health insurance', zusatzbeitrag: 'Health insurance top-up rate', kinderPV: 'Children for care insurance', geburtsjahr: 'Year of birth', pkvBeitrag: 'Private health insurance (month)', ppvBeitrag: 'Private care insurance (month)', pkvZuschuss: 'Employer pays half of private cover', rv: 'Pension insurance', alv: 'Unemployment insurance' };
@@ -47,9 +60,9 @@ export const META = {
   lang: 'en',
   currency: 'USD',
   currencyBy: { field: 'country', map: Object.fromEntries(C.map(c => [c.code, c.mod.META.currency])) },
-  year: 'Current tax year of each country',
+  year: 'each country\'s current tax year',
   periods: ['year', 'month', 'week'],
-  description: 'Pick your country and state to see income tax, social contributions and take-home pay at the current official rates for 12 countries.',
+  description: 'Pick your country and state to see income tax, social contributions and take-home pay at the current official rates for 23 countries.',
   checked: C.map(c => c.mod.META.checked).sort()[0],
   sources: C.flatMap(c => (c.mod.META.sources || []).slice(0, 2).map(s => ({ label: `${c.name}: ${s.label}`, url: s.url }))),
   assumptions: [
@@ -67,7 +80,7 @@ export const META = {
     { q: 'Why are the UAE and Saudi Arabia results close to my salary?', a: 'Neither country taxes salaries. Only pension or social insurance contributions are taken, and mostly from citizens, so expats usually keep their full gross pay.' },
     { q: 'My country is missing. Can you add it?', a: 'Yes. Use Request a calculator at the bottom of the page. Countries are added in order of demand, once their official rates are confirmed and tested.' },
   ],
-  guide: 'Income tax works differently in every country, so one number rarely fits everyone. This calculator lets you choose your country first, then the things that change your tax there: your state in the US, your province in Canada, Scotland or the rest of the UK, your German tax class, the new or old regime in India, or whether you are a citizen or an expat in the Gulf.\n\nBehind each country is its own calculator, tested against the tax authority\'s published tables and worked examples: the IRS and state revenue departments, HMRC, the Canada Revenue Agency, the Australian Taxation Office, Germany\'s Federal Ministry of Finance, FBR in Pakistan, the Income Tax Department in India, SARS, Revenue in Ireland and Inland Revenue in New Zealand. For the UAE and Saudi Arabia, where salaries are not taxed, it applies the official pension and social insurance rules.\n\nThe answer shows your take-home pay and every deduction, with the tax year it uses. Rates are checked regularly, and each country\'s page shows the date it was last checked. For more options, open the country\'s own calculator from the result.',
+  guide: 'Income tax works differently in every country, so one number rarely fits everyone. This calculator lets you choose your country first, then the things that change your tax there: your state in the US, your province in Canada, Scotland or the rest of the UK, your German tax class, the new or old regime in India, or whether you are a citizen or an expat in the Gulf.\n\nBehind each country is its own calculator, tested against the tax authority\'s published tables and worked examples: the IRS and state revenue departments, HMRC, the Canada Revenue Agency, the Australian Taxation Office, Germany\'s Federal Ministry of Finance, FBR in Pakistan, the Income Tax Department in India, SARS, Revenue in Ireland and Inland Revenue in New Zealand. For the UAE and Saudi Arabia, where salaries are not taxed, it applies the official pension and social insurance rules. Qatar, Kuwait, Oman, Bahrain, the Philippines, Malaysia, Singapore, Bangladesh, Nigeria, Kenya and Egypt are covered the same way, each from its own tax or social insurance authority.\n\nThe answer shows your take-home pay and every deduction, with the tax year it uses. Rates are checked regularly, and each country\'s page shows the date it was last checked. For more options, open the country\'s own calculator from the result.',
 };
 
 export const INPUTS = [
@@ -87,7 +100,7 @@ export function calculate(v) {
   const headline = { ...r.headline, label: c.code === 'DE' ? 'Take-home pay' : r.headline.label };
   return {
     ...r, headline, lines, currency: r.currency || c.mod.META.currency,
-    notes: [...(r.notes || []), `${c.name}: ${c.mod.META.year} tax year, rates checked ${c.mod.META.checked}. More options on the ${c.mod.META.short || c.name} calculator: dwers.com/${c.mod.META.id}`],
+    notes: [...(r.notes || []), `${c.name}: ${/tax year/i.test(c.mod.META.year) ? c.mod.META.year : c.mod.META.year + ' tax year'}, rates checked ${c.mod.META.checked}. More options on the ${c.mod.META.short || c.name} calculator: dwers.com/${c.mod.META.id}`],
     summary: c.code === 'DE' ? `On a yearly gross salary of ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(dv.brutto)}, you keep ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(r.headline.amount)} a year in Germany.` : r.summary,
   };
 }

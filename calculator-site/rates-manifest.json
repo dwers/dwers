@@ -276,6 +276,40 @@
   ]
  },
  {
+  "id": "bahrain-salary-calculator",
+  "country": "BH",
+  "taxYear": "2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://www.lloc.gov.bh/FullEn/K1422.docx",
+   "https://www.gpssa.gov.ae/pages/en/media-center/news/kingdom-bahrain-announces-increase-contribution-rate-insured-individuals",
+   "https://docs.oracle.com/en/cloud/saas/readiness/hcm/24b/payr-24b/24B-payroll-wn-f33023.htm",
+   "https://www.newsofbahrain.com/en/article/bahrain-to-gradually-raise-employer-insurance-contributions-wk_post-118098",
+   "https://www.issa.int/sites/default/files/documents/2025-10/The%20Kingdom%20of%20Bahrain_0.pdf",
+   "https://taxsummaries.pwc.com/bahrain/individual/other-taxes",
+   "https://taxsummaries.pwc.com/bahrain/individual/taxes-on-personal-income",
+   "https://global.lockton.com/us/en/news-insights/bahrain-introduces-social-insurance-pension-reforms",
+   "https://taxnews.ey.com/news/2026-2735-bahrain-introduces-monthly-wage-based-social-insurance-contributions-effective-1-january-2027",
+   "https://www.aaptaxlaw.com/bahrain/social-insurance-sio.html"
+  ]
+ },
+ {
+  "id": "bangladesh-income-tax-calculator",
+  "country": "BD",
+  "taxYear": "Income year 2026-27 (AY 2027-28)",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://www.pwc.com/bd/en/assets/pdfs/budget/finance-act-2026-key-amendments.pdf",
+   "https://taxsummaries.pwc.com/bangladesh/individual/taxes-on-personal-income",
+   "https://taxsummaries.pwc.com/bangladesh/individual/deductions",
+   "https://taxsummaries.pwc.com/bangladesh/individual/sample-personal-income-tax-calculation",
+   "https://unb.com.bd/category/Bangladesh/parliament-passes-finance-bill-tax-free-threshold-set-at-tk-4-lakh-for-next-year/189471",
+   "https://assets.kpmg.com/content/dam/kpmg/bd/pdf/Salient_features_of_Finance_Bill_2026(Tax-and_VAT).pdf",
+   "https://thefinancialexpress.com.bd/home/minimum-income-tax-tk-5000-tk-1000-for-first-time-taxpayers",
+   "https://nbr.gov.bd/uploads/acts/Income_tax_act_2023.pdf"
+  ]
+ },
+ {
   "id": "boat-loan-calculator",
   "country": "US",
   "taxYear": "2027",
@@ -332,6 +366,21 @@
   ]
  },
  {
+  "id": "egypt-income-tax-calculator",
+  "country": "EG",
+  "taxYear": "2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://www.deloitte.com/middle-east/en/services/tax/perspectives/amendment-to-tax-brackets-and-annual-personal-exemption.html",
+   "https://taxsummaries.pwc.com/egypt/individual/taxes-on-personal-income",
+   "https://taxsummaries.pwc.com/Egypt/Individual/Other-taxes",
+   "https://www.nosi.gov.eg/ar/News/Pages/2026-12-22.aspx",
+   "https://www.eta.gov.eg/sites/default/files/2026-05/faqs-payroll-system-v4.pdf",
+   "https://almaal.org/egypt-social-insurance-rates-2027",
+   "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2026/egypt-second-tax-facilitation-package.html"
+  ]
+ },
+ {
   "id": "estate-tax-calculator",
   "country": "US",
   "taxYear": "2027",
@@ -384,7 +433,7 @@
  {
   "id": "income-tax-calculator",
   "country": "ALL",
-  "taxYear": "Current tax year of each country",
+  "taxYear": "each country's current tax year",
   "checked": "2026-12-31",
   "sources": [
    "https://www.irs.gov/pub/irs-prior/p15t--2027.pdf",
@@ -405,6 +454,28 @@
    "https://mof.gov.ae/en/news/ministry-of-finance-announces-issuance-of-uae-cabinet-decision-on-treatment-of-natural-persons-undertaking-a-business-or-business-activity/",
    "https://qanoniah.com/en/File/MO1KpeND47mmRed7VbAa2dZxE-Social-Insurance-Law-1445",
    "https://www.gosi.gov.sa/GOSIOnline/Saudi_Workers&locale=en_US",
+   "https://assets.kpmg.com/content/dam/kpmg/qa/pdf/2024/12/qatars-tax-law-and-regulations_feb1_digital-2024.pdf",
+   "https://gta.gov.qa/en/taxes-info",
+   "https://www.pifss.gov.kw/Lists/BriefLegislationGuideList/Attachments/1/%d8%af%d9%84%d9%8a%d9%84%20%d8%a7%d9%84%d8%aa%d8%a7%d9%94%d9%85%d9%8a%d9%86%d8%a7%d8%aa-%20%d8%b9%d8%b1%d8%a8%d9%8a%2010.pdf",
+   "http://www.pifss.gov.kw/sites/Ar/pages/pensionsocialsecuritysector/brieflegislationguide.aspx",
+   "https://tms.taxoman.gov.om/portal/web/taxportal/personal-income-tax-law-and-regulation",
+   "https://tms.taxoman.gov.om/portal/web/taxportal//personal-income-tax-faqs",
+   "https://www.lloc.gov.bh/FullEn/K1422.docx",
+   "https://www.gpssa.gov.ae/pages/en/media-center/news/kingdom-bahrain-announces-increase-contribution-rate-insured-individuals",
+   "https://assets.kpmg.com/content/dam/kpmg/ph/pdf/InTAX/2018/RR%20No.%2011-2018.pdf",
+   "https://oca.judiciary.gov.ph/wp-content/uploads/2024/02/OCA-Circular-No.-35-2024.pdf",
+   "https://www.hasil.gov.my/wp-content/uploads/Spesifikasi-Kaedah-Pengiraan-Berkomputer-PCB-2027.pdf",
+   "https://www.hasil.gov.my/en/individu/kadar-cukai/",
+   "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates",
+   "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/sample-income-tax-calculations",
+   "https://www.pwc.com/bd/en/assets/pdfs/budget/finance-act-2026-key-amendments.pdf",
+   "https://taxsummaries.pwc.com/bangladesh/individual/taxes-on-personal-income",
+   "https://africacheck.org/sites/default/files/media/documents/2025-07/NIGERIA-TAX-ACT-2025.pdf",
+   "https://assets.kpmg.com/content/dam/kpmg/ng/pdf/2025/06/The%20Nigeria%20Tax%20Act%20(NTA),%202025.pdf",
+   "https://www.kra.go.ke/images/publications/PAYE-Brochure-2026.pdf",
+   "https://www.kra.go.ke/images/publications/PAYE-AS-YOU-EARN-PAYE_4-01-2025.pdf",
+   "https://www.deloitte.com/middle-east/en/services/tax/perspectives/amendment-to-tax-brackets-and-annual-personal-exemption.html",
+   "https://taxsummaries.pwc.com/egypt/individual/taxes-on-personal-income",
    "https://www.revenue.ie/en/life-events-and-personal-circumstances/marital-status/marriage-and-civil-partnerships/joint-assessment.aspx",
    "https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/marital-and-civil-status/exemption-and-marginal-relief/marginal-relief.aspx",
    "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals",
@@ -470,6 +541,64 @@
   ]
  },
  {
+  "id": "kenya-income-tax-calculator",
+  "country": "KE",
+  "taxYear": "2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://www.kra.go.ke/images/publications/PAYE-Brochure-2026.pdf",
+   "https://www.kra.go.ke/images/publications/PAYE-AS-YOU-EARN-PAYE_4-01-2025.pdf",
+   "https://www.kra.go.ke/finance-act-2026-what-it-means-for-you?tmpl=component",
+   "https://www.pwc.com/ke/en/assets/pdf/tax-alert-finance-act-2026.pdf",
+   "https://gaa.go.ke/sites/default/files/2026-02/Notice%20To%20Employers%20%E2%80%94%20Year%204%20%282026%29%20NSSF%20Contribution%20Rates%20.pdf",
+   "https://www.nssf.or.ke/notice-to-employers-year-4-2026-nssf-contribution-rates",
+   "https://assets.kpmg.com/content/dam/kpmgsites/ke/pdf/thought_leaderships/tax/2026/Phase-4-of-NSSF-Contribution-Rates-effective-February-2026.pdf.coredownload.inline.pdf",
+   "https://www.pwc.com/ke/en/assets/pdf/tax-alert-year-4nssf-rates-2026.pdf",
+   "https://www.refworld.org/sites/default/files/2026-09/kenya_the_social_health_insurance_regulations.pdf"
+  ]
+ },
+ {
+  "id": "kuwait-salary-calculator",
+  "country": "KW",
+  "taxYear": "2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://www.pifss.gov.kw/Lists/BriefLegislationGuideList/Attachments/1/%d8%af%d9%84%d9%8a%d9%84%20%d8%a7%d9%84%d8%aa%d8%a7%d9%94%d9%85%d9%8a%d9%86%d8%a7%d8%aa-%20%d8%b9%d8%b1%d8%a8%d9%8a%2010.pdf",
+   "http://www.pifss.gov.kw/sites/Ar/pages/pensionsocialsecuritysector/brieflegislationguide.aspx",
+   "https://www.issa.int/sites/default/files/documents/2025-10/Kuwait_0.pdf",
+   "https://docs.oracle.com/en/cloud/saas/human-resources/faakw/social-insurance-calculation-for-kuwait.html",
+   "https://www.tamimi.com/law-update-articles/introduction-of-unemployment-insurance-law-in-kuwait",
+   "https://taxsummaries.pwc.com/kuwait/individual/taxes-on-personal-income",
+   "https://taxsummaries.pwc.com/Kuwait/Individual/Other-taxes",
+   "https://assets.kpmg.com/content/dam/kpmgsites/kw/pdf/insights/2026/kuwait-tax-guide-2026-web.pdf.coredownload.inline.pdf",
+   "https://www.teamed.global/gulf-employment-law/kuwait-end-of-service-indemnity",
+   "https://commoner-law.com/kuwait/tools/end-of-service-indemnity-calculator",
+   "https://www.aaptaxlaw.com/kuwait/end-of-service-indemnity-calculator.html"
+  ]
+ },
+ {
+  "id": "malaysia-income-tax-calculator",
+  "country": "MY",
+  "taxYear": "YA 2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://www.hasil.gov.my/wp-content/uploads/Spesifikasi-Kaedah-Pengiraan-Berkomputer-PCB-2027.pdf",
+   "https://www.hasil.gov.my/en/individu/kadar-cukai/",
+   "https://www.hasil.gov.my/en/individual/individual-life-cycle/income-declaration/tax-reliefs/",
+   "https://www.hasil.gov.my/wp-content/uploads/bi-tp1-form-2026-1.pdf",
+   "https://www.hasil.gov.my/en/individual/individual-life-cycle/income-declaration/rebates/",
+   "https://mof.gov.my/portal/images/2026/10/09/Budget-2027-Speech.pdf",
+   "https://assets.kpmg.com/content/dam/kpmgsites/xx/pdf/2026/11/fa26-282.pdf.coredownload.pdf",
+   "https://www.thestar.com.my/business/business-news/2026/11/30/dewan-rakyat-passes-finance-bill-2026",
+   "https://www.kwsp.gov.my/en/employer/responsibilities/mandatory-contribution",
+   "https://www.kwsp.gov.my/en/employer/responsibilities/non-malaysian-citizen-employees",
+   "https://www.kwsp.gov.my/documents/d/guest/jadual_ketiga_bi__new_2012-pdf?preview=",
+   "https://www.perkeso.gov.my/en/contribution-rate/",
+   "https://perkeso.gov.my/en/our-services/protection/pekerja-bermajikan.html",
+   "https://www.perkeso.gov.my/images/lindung/lindung-24-jam/130826-FAQ%20_LINDUNG24Jam_EN_version.pdf"
+  ]
+ },
+ {
   "id": "mortgage-calculator",
   "country": "US",
   "taxYear": "2027",
@@ -495,6 +624,42 @@
   ]
  },
  {
+  "id": "nigeria-income-tax-calculator",
+  "country": "NG",
+  "taxYear": "2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://africacheck.org/sites/default/files/media/documents/2025-07/NIGERIA-TAX-ACT-2025.pdf",
+   "https://assets.kpmg.com/content/dam/kpmg/ng/pdf/2025/06/The%20Nigeria%20Tax%20Act%20(NTA),%202025.pdf",
+   "https://taxsummaries.pwc.com/nigeria/individual/taxes-on-personal-income",
+   "https://taxsummaries.pwc.com/nigeria/individual/significant-developments",
+   "https://www.pencom.gov.ng/wp-content/uploads/2020/06/FREQUENTLY-ASK-QUESTION-2020-ENGLISH-MAIN-VISUAL.pdf",
+   "https://fmbn.gov.ng/documents/National_Housing_Fund_Act.pdf",
+   "https://www.thisdaylive.com/2026/10/16/minimum-wage-review-due-in-june-2027-fg-tells-labour/",
+   "https://www.legit.ng/business-economy/money/1749186-tinubu-announces-major-personal-income-tax/"
+  ]
+ },
+ {
+  "id": "oman-salary-calculator",
+  "country": "OM",
+  "taxYear": "2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://tms.taxoman.gov.om/portal/web/taxportal/personal-income-tax-law-and-regulation",
+   "https://tms.taxoman.gov.om/portal/web/taxportal//personal-income-tax-faqs",
+   "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2025/oman-introduces-personal-income-tax.html",
+   "https://kpmg.com/om/en/home/insights/2025/07/oman-publishes-the-personal-income-tax-law.html",
+   "https://www.spf.gov.om/en",
+   "https://www.issa.int/sites/default/files/documents/2025-10/Oman.pdf",
+   "https://cms.law/en/omn/legal-updates/the-new-oman-social-protection-fund-law-key-changes",
+   "https://www.pwc.com/m1/en/tax/documents/2026/gcc-social-security-employment-updates.pdf",
+   "https://www.pwc.com/m1/en/tax/documents/2026/social-security-alert-gcc-q1-2026.pdf",
+   "https://www.omanobserver.om/article/1173396/oman/his-majesty/amendments-made-to-social-protection-law-related-to-expats",
+   "https://www.omanobserver.om/article/1194067/oman/labour/labour-ministry-clarifies-end-of-service-gratuity",
+   "https://www.aaptaxlaw.com/oman/labour-law-end-of-service-2023.html"
+  ]
+ },
+ {
   "id": "pakistan-income-tax-calculator",
   "country": "PK",
   "taxYear": "Tax Year 2027",
@@ -506,6 +671,43 @@
    "https://fbr.gov.pk/Categ/Income-Tax-Ordinance/620",
    "https://download1.fbr.gov.pk/Docs/2024630146346801FinanceAct-2024.pdf",
    "https://assets.kpmg.com/content/dam/kpmgsites/pk/pdf/2026/07/A%20Brief%20of%20Finance%20Act%202026.pdf.coredownload.inline.pdf"
+  ]
+ },
+ {
+  "id": "philippines-income-tax-calculator",
+  "country": "PH",
+  "taxYear": "2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://assets.kpmg.com/content/dam/kpmg/ph/pdf/InTAX/2018/RR%20No.%2011-2018.pdf",
+   "https://oca.judiciary.gov.ph/wp-content/uploads/2024/02/OCA-Circular-No.-35-2024.pdf",
+   "https://mirror.pia.gov.ph/press-releases/2022/12/28/individual-taxpayers-to-have-lower-income-tax-rates-in-2023",
+   "https://www.sss.gov.ph/?p=2292",
+   "https://www.sss.gov.ph/?p=74788",
+   "https://assets.kpmg.com/content/dam/kpmgsites/xx/pdf/2025/01/fa25-026.pdf.coredownload.inline.pdf",
+   "https://www.philhealth.gov.ph/circulars/2020/TS_circ2020-0005.pdf",
+   "https://www.philhealth.gov.ph/advisories/2025/PA2025-0002.pdf",
+   "https://www.grantthornton.com.ph/contentassets/3696729c37164538add37945681d7d6f/circular-no.-460---guidelines-on-the-pag-ibig-funds-implementation-of-increase-in-the-mfs-effective-february-2024-1.pdf",
+   "https://pia.gov.ph/news/2024/02/25/pag-ibig-fund-contribution-rate-increase-effective-february-2024"
+  ]
+ },
+ {
+  "id": "qatar-salary-calculator",
+  "country": "QA",
+  "taxYear": "2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://assets.kpmg.com/content/dam/kpmg/qa/pdf/2024/12/qatars-tax-law-and-regulations_feb1_digital-2024.pdf",
+   "https://gta.gov.qa/en/taxes-info",
+   "https://taxsummaries.pwc.com/qatar/individual/taxes-on-personal-income",
+   "https://www.issa.int/sites/default/files/documents/2025-10/Qatar.pdf",
+   "https://www.paulhastings.com/thought-leadership/2026/02/qatar",
+   "https://www.tamimi.com/news/state-of-qatar-qatar-financial-centre-2025-roundup-what-employers-need-to-know/",
+   "https://www.clydeco.com/en/insights/2022/09/qatar-announces-new-retirement-pension-plan",
+   "https://docs.oracle.com/en/cloud/saas/human-resources/faapq/social-insurance-calculation-for-qatar.html",
+   "https://www4.aucegypt.edu/CMRS/Files/Law_14_2004_3961%20(1).pdf",
+   "https://www.dohaguides.com/calculate-end-of-service-gratuity-qatar",
+   "https://commoner-law.com/qatar/workers-rights/end-of-service-gratuity"
   ]
  },
  {
@@ -571,6 +773,24 @@
    "https://www.pwc.com/m1/en/tax/documents/2026/gcc-social-security-employment-updates.pdf",
    "https://taxsummaries.pwc.com/saudi-arabia/individual/taxes-on-personal-income",
    "https://zatca.gov.sa/en/RulesRegulations/Taxes/Pages/IncomeTaxLaw.aspx"
+  ]
+ },
+ {
+  "id": "singapore-income-tax-calculator",
+  "country": "SG",
+  "taxYear": "YA 2027",
+  "checked": "2026-12-31",
+  "sources": [
+   "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates",
+   "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/sample-income-tax-calculations",
+   "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-reliefs-rebates-and-deductions/tax-reliefs/earned-income-relief",
+   "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-reliefs-rebates-and-deductions/tax-reliefs/central-provident-fund(cpf)-relief-for-employees",
+   "https://www.iras.gov.sg/taxes/individual-income-tax/employees/deductions-for-individuals/personal-reliefs-and-tax-rebates/personal-tax-rebate",
+   "https://isomer-user-content.by.gov.sg/137/9b54e0c5-c8d6-4b71-9e6f-9e057b551f3a/fy2026_budget_statement.pdf",
+   "https://www.cpf.gov.sg/content/dam/web/employer/employer-obligations/documents/jan2027cpfcontributionrates.pdf",
+   "https://www.cpf.gov.sg/service/article/what-are-the-changes-to-the-cpf-contribution-rates-for-senior-workers-that-will-take-effect-from-1-january-2027",
+   "https://www.cpf.gov.sg/service/article/what-is-the-ordinary-wage-ow-ceiling",
+   "https://www.cpf.gov.sg/service/article/what-is-the-additional-wage-aw-ceiling"
   ]
  },
  {
